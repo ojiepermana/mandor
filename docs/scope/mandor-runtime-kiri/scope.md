@@ -1,0 +1,41 @@
+# Scope: mandor-runtime-kiri
+
+[Indeks monorepo](../index.md) memuat pemilik dan urutan kerja lintas area.
+
+**Build approach:** Tracer Bullet (satu tindakan nyata melewati setiap lapisan sebelum menambah kemampuan).
+
+**Workflow:** GA (verifikasi, pengujian, tinjauan independen dan dokumentasi).
+
+Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID tetap. Bukti penerimaan produk mengikuti [PRD](../../prd.md).
+
+## At a glance
+
+| # | Feature | Phase | Status |
+| --- | --- | --- | --- |
+| 1 | Membuktikan pemulihan container pada Worker Linux · `SCP-0001` | M0 · P0 | in-progress |
+
+## M0
+
+<a id="scp-0001"></a>
+
+### 1. Membuktikan pemulihan container pada Worker Linux · in-progress
+
+Menentukan runtime yang layak untuk aplikasi privat sebelum memberi akses host.
+
+**Done when:** Seluruh batas wajib efektif, inventaris pulih sesudah tiga jenis restart dan tidak ada salinan tambahan.
+
+`SCP-0001` · M0 · P0 · Dependensi tanpa pendahulu · PRD 07, 32, KIR-01, KIR-02 · Area sasaran `crates/mandor-runtime-kiri/`, `tests/contract/` · Needs spec: yes
+
+- [x] Design it (spec): `/architect SCP-0001 Membuktikan pemulihan container pada Worker Linux` · [docs/specs/mandor-runtime-kiri/0001-pemulihan-linux.md](../../specs/mandor-runtime-kiri/0001-pemulihan-linux.md)
+- [ ] Build it: `/develop SCP-0001 Membuktikan pemulihan container pada Worker Linux`
+  - [ ] Inventaris Linux sebelum dan sesudah serta sembilan jejak boot dan probe (AC-1)
+  - [ ] Hasil penolakan serta bukti stop (AC-2)
+  - [ ] Keputusan per kemampuan dan prosedur pengulangan (AC-3)
+- [ ] Verify it: `/check verify SCP-0001 Membuktikan pemulihan container pada Worker Linux`
+- [ ] Test it: `/test SCP-0001 Membuktikan pemulihan container pada Worker Linux`
+- [ ] Review it: `/check review SCP-0001 Membuktikan pemulihan container pada Worker Linux`
+- [ ] Document it: `/document SCP-0001 Membuktikan pemulihan container pada Worker Linux`
+
+## Legend
+
+`planned` berarti tercatat. `in-progress` dengan hanya kotak desain tercentang berarti desain sudah dikonfirmasi dan implementasi belum dimulai. `done` memerlukan bukti implementasi dan verifikasi. `existing` menandai pekerjaan sebelum alur ini dan `dropped` menandai pembatalan. Langkah yang disarankan adalah kotak kosong pertama setelah dependensi terpenuhi. Area sasaran menunjukkan lokasi rencana saja. Semua fitur aktif memerlukan spec sesuai mandat perencanaan. P2 menunggu keputusan produk setelah pilot.
