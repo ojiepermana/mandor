@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sesi operator lokal</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header><strong>Lab operator</strong><span>Simulasi lokal</span></header>
+<main>
+  <p id="notice" role="alert" hidden></p>
+  <article id="guide">
+    <h1 tabindex="-1">Petunjuk sesi</h1>
+    <p>Anda akan memeriksa empat kasus secara mandiri dengan cara kerja sehari-hari.
+       Gunakan satu tab di komputer ini. Semua data berasal dari rekaman simulasi.</p>
+    <ol>
+      <li>Gunakan Dokploy, log aplikasi dan permintaan HTTP untuk memeriksa gejala.</li>
+      <li>Catat revisi yang menjawab. Setelah disimpan, identifikasi pertama menjadi tetap.</li>
+      <li>Tulis diagnosis dan tindakan yang Anda pilih. Kirim sebelum waktu habis.
+          Setiap kasus berlangsung paling lama lima menit.</li>
+    </ol>
+    <p>Gunakan hanya alat di halaman ini. Laporkan bantuan atau SSH jika terjadi.
+       Semua tindakan berupa usulan. Jangan melakukan perubahan pada layanan nyata.</p>
+    <p>Waktu mulai saat Anda memilih mulai pada tiap kasus. Anda dapat beristirahat di antara kasus.
+       Selama kasus berlangsung, waktu tetap berjalan saat halaman ditutup atau dimuat ulang.</p>
+    <p id="status" role="status">Memeriksa ketersediaan sesi…</p>
+    <button id="start" data-op="start" hidden></button>
+    <button id="resume" data-op="resume" hidden>Ambil alih kasus aktif dan catat interupsi</button>
+  </article>
+  <article id="case" hidden>
+    <div class="row">
+      <h1 id="number" tabindex="-1"></h1>
+      <strong id="clock" role="timer" aria-label="Sisa waktu"></strong>
+    </div>
+    <p id="symptom"></p>
+    <div class="columns">
+      <section>
+        <h2>Pemeriksaan</h2>
+        <div class="row">
+          <button data-op="dokploy">Dokploy</button>
+          <button data-op="logs">Log aplikasi</button>
+        </div>
+        <form id="http" class="row" autocomplete="off">
+          <label for="path">GET</label>
+          <select id="path"></select>
+          <button>Kirim HTTP</button>
+        </form>
+        <pre id="output" tabindex="0" aria-label="Hasil pemeriksaan" aria-live="polite"></pre>
+      </section>
+      <section>
+        <h2>Catatan Anda</h2>
+        <form id="identify" autocomplete="off">
+          <label for="revision">Revisi yang menjawab</label>
+          <input id="revision" required maxlength="2000">
+          <button>Simpan identifikasi pertama</button>
+        </form>
+        <p id="saved" hidden>Identifikasi pertama tersimpan.</p>
+        <form id="submit" autocomplete="off">
+          <label for="diagnosis">Diagnosis dan bukti</label>
+          <textarea id="diagnosis" required maxlength="2000" rows="4"></textarea>
+          <label for="action">Tindakan yang Anda pilih</label>
+          <textarea id="action" required maxlength="2000" rows="3"></textarea>
+          <div class="row">
+            <label><input id="assisted" type="checkbox"> Menerima bantuan</label>
+            <label><input id="ssh" type="checkbox"> Memakai SSH</label>
+          </div>
+          <button id="finish" disabled>Kirim jawaban akhir</button>
+        </form>
+      </section>
+    </div>
+  </article>
+</main>
+</body>
+</html>

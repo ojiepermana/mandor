@@ -21,7 +21,7 @@
 
 Spesifikasi baru terakhir adalah [SCP-0060](../specs/_root/0012-prototipe-diagnosis.md). Gerbang akhir tetap [SCP-0051](../specs/_root/0010-rilis-produksi/index.md). Matriks web [SCP-0003 selesai](../scope/index/SCP-0003/final-report.md). Penerimaan produk masih terbuka.
 
-[SCP-0059 B01](../engineering/scp-0059-b01.md) lulus di lab sintetis. Berikutnya siapkan [protokol B02](../specs/_root/0011-baseline-diagnosis.md) untuk pengesahan QA independen. Rekam pembanding sebelum operator melihat prototipe. [SCP-0001 selesai](../scope/index/SCP-0001/final-report.md) untuk lab lokal dengan filter PREROUTING aktif sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
+[SCP-0059 B01](../engineering/scp-0059-b01.md) lulus di lab sintetis. Berikutnya QA manusia independen perlu meninjau [protokol B02](../engineering/scp-0059-b02.md) dan paket privat lalu mengesahkan versi sebelum sesi OP-01. Rekam pembanding sebelum operator melihat prototipe. [SCP-0001 selesai](../scope/index/SCP-0001/final-report.md) untuk lab lokal dengan filter PREROUTING aktif sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
 
 | Gerbang | Scope | Tugas | HO tambahan | Minggu selesai realistis |
 | --- | ---: | ---: | ---: | ---: |
@@ -349,3 +349,19 @@ Pengukuran pertama selama 300.001 ms mencatat 1.000 respons sintetis termasuk 50
 ### 2026-12-28T21:03:15+07:00 · M0 · SCP-0059 · B01 selesai
 
 [AC-1 dan bukti](../scope/index/SCP-0059/development-report.md) lulus. Dua jendela lima menit menghasilkan hitungan yang sama. Satu peringatan penjadwalan Node tanpa respons terlambat. Tinjauan ulang disetujui, empat uji luring dan uji singkat terpisah lulus. Estimasi 1 HO, durasi beban sekitar 10 menit di luar persiapan. Realisasi HO belum dikalibrasi. Berikutnya B02 untuk QA manusia. B03 dan M0b tertahan.
+
+### 2026-12-28T21:05:07+07:00 · M0 · SCP-0059 · B02 persiapan berjalan
+
+B01 terintegrasi pada dd49d53. Rencana B02 1 HO untuk protokol dan persiapan kasus. Siapkan pembanding lokal untuk OP-01, pisahkan materi privat dan tahan pengukuran sampai pengesahan QA manusia. Belum ada hasil manusia.
+
+### 2026-12-28T21:08:08+07:00 · M0 · SCP-0059 · B02 draf tersedia
+
+[Protokol v1](../engineering/scp-0059-b02.md) dan empat pasangan simulasi disiapkan sebagai draf. Berkas privat berada di luar repo. Validasi bentuk oleh pendamping teknis tidak menggantikan penilaian kesetaraan oleh QA manusia. Tanpa pengesahan atau sesi OP-01. Selanjutnya uji layanan dengan contoh terpisah.
+
+### 2026-12-28T21:12:23+07:00 · M0 · SCP-0059 · B02 verifikasi peramban
+
+Contoh temporer terpisah terkunci saat versi alat berubah di tengah latihan. Pada pengulangan dengan versi tetap, halaman petunjuk tanpa timer, mulai eksplisit, Dokploy, log, HTTP, pemuatan ulang, identifikasi dan pengiriman berfungsi. Alat berhenti sebelum kasus berikutnya. Peninjau meminta uji kemunduran jam lintas restart. Belum ada sesi OP-01.
+
+### 2026-12-28T21:14:06+07:00 · M0 · SCP-0059 · B02 tertahan untuk QA manusia
+
+[Laporan persiapan](../scope/index/SCP-0059/development-report.md) memuat tinjauan teknis, 12 uji contoh lulus serta [halaman petunjuk lokal](http://127.0.0.1:59059/) yang terkunci tanpa timer. Batas 300 detik merupakan usulan sebelum pembekuan. QA manusia independen perlu memeriksa paket, menyetujui rubrik dan mengesahkan versi di mesin lab yang diawasi. Belum ada pengesahan atau pengukuran manusia. B03 dan M0b tertahan. Estimasi B02 1 HO, realisasi belum dikalibrasi. Catat waktu tunggu QA terpisah. Commit persiapan teknis tidak menutup scope.

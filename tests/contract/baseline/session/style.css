@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light;
+  font: 1rem/1.55 system-ui, sans-serif;
+  color: #142d39;
+  background: #f1f4f6;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0 }
+header, .row { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem }
+header { background: #143542; color: white; justify-content: space-between; padding: .9rem 5% }
+main { margin: 3vw auto; width: min(94%, 76rem) }
+article { background: white; border: 1px solid #cbd6dc; padding: clamp(1rem, 3vw, 2.6rem); border-radius: .65rem }
+#guide { max-width: 48rem; margin: auto }
+h1, h2 { margin: 0; line-height: 1.2 }
+h1 { font-size: clamp(1.55rem, 4vw, 2.2rem) }
+h2 { font-size: 1.2rem; margin-bottom: 1rem }
+li { margin-block: .45rem }
+ol { padding-left: 1.5rem }
+#status, #notice, #symptom { padding: 1rem; background: #e9f1f4; white-space: pre-wrap }
+#notice { background: #fff0d5; color: #723112 }
+#clock { margin-left: auto; font-size: 1.5rem; font-variant-numeric: tabular-nums }
+.columns { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem }
+section { min-width: 0 }
+form { display: grid; gap: .5rem; margin-block: 1rem }
+button, input, textarea, select {
+  border-radius: .35rem;
+  font: inherit;
+  padding: .6rem .8rem;
+  border: 1px solid #718692;
+  min-width: 0;
+}
+textarea { resize: vertical }
+select { flex: 1 }
+button { background: #00685e; border-color: #00685e; color: white; font-weight: 600; cursor: pointer }
+button:hover { background: #004d46 }
+button:disabled { background: #e2e9eb; color: #42505a; border-color: #e2e9eb; cursor: default }
+:focus-visible { outline: 3px solid #ab4700; outline-offset: 3px }
+pre {
+  background: #112c38;
+  color: #edfbff;
+  padding: 1rem;
+  font: .92rem/1.55 ui-monospace, monospace;
+  min-height: 15rem;
+  max-height: 60vh;
+  white-space: pre-wrap;
+  overflow: auto;
+}
+pre:empty { display: none }
+article { overflow-wrap: anywhere }
+@media (max-width: 48rem) {
+  .columns { grid-template-columns: 1fr }
+  select { flex-basis: 60% }
+}
