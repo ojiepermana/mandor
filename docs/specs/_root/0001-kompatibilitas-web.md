@@ -111,7 +111,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/_root/0001-kompatib
 
 ## Follow-up
 
-- [ ] Pemilik Frontend mencatat versi, cakupan lulus, kegagalan dan keputusan sebelum fondasi disetujui untuk implementasi.
+- [x] Pemilik Frontend mencatat versi, cakupan lulus, kegagalan dan keputusan sebelum fondasi disetujui untuk implementasi.
 
 ## References
 

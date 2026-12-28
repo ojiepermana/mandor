@@ -49,3 +49,17 @@ Dalam salinan terpisah, Leader mengganti listDeployments menjadi browseDeploymen
 Pemeriksaan awal mencari stats.json dan gagal karena Angular memisahkan browser-stats.json dan server-stats.json. Setelah membaca kedua graf, Leader menemukan nol input client.ts atau generated/ di Website dan Docs. Console memuat keduanya. String rute privat hanya ada dalam JavaScript Console. Simulasi manifest 22.3.40 dengan lock 22.3.41 ditolak Bun dengan pesan lockfile beku. Perbandingan lock sesudahnya tetap cocok.
 
 Pada salinan lain, `node sdk.mjs` menghasilkan SHA256 `8fc4e80975fc38dd6dc2f165ce32d0dc8ca73e3da14dbb8cab5621d90bdc38c1` dua kali. Pemeriksaan tambahan dengan operationId otherList menghasilkan kegagalan yang diharapkan, SDK berubah. Gunakan model DeploymentList bernama dan origin sintetis https://mandor.invalid agar pemeriksaan URL dan tipe klien tidak bergantung pada normalisasi SSR.
+
+## B05 dan verifikasi terpadu
+
+Leader menjalankan `cd /tmp && PATH=/tmp:$PATH node /fixture/matrix.mjs` di lab Linux arm64 dengan satu mount hanya baca dan pengguna node tanpa hak istimewa. Proses selesai pada 2026-12-28T11:30:27.678Z dengan exit 0 dan bun.lock identik. Data sintetis berasal dari fixture. Pencatatan waktu menggunakan UTC.
+
+| Kriteria | Pemeriksaan dan harapan | Pengamatan | Exit | Hasil |
+| --- | --- | --- | --- | --- |
+| AC-1 | npm ls, cek ekspor, tiga build teroptimasi dan render shell | 14 ekspor, nol konflik, Website dan Docs memuat ShellWeb. Console memuat ShellApp dan kedua grafik pada prerender tambahan. | 0 | Lulus |
+| AC-2 | SDK, kompilasi, kegagalan pembaruan, graf dan isi publik | Dua hash identik, tsc lulus, tiga simulasi ditolak. Website dan Docs masing masing 356 modul browser dan 349 server tanpa SDK privat. Console memiliki 396 modul browser dengan layanan aktif. | 0 | Lulus |
+| AC-3 | Satu pemasangan beku untuk semua target dan regenerasi berulang | 259 paket terpasang, bun.lock identik sebelum dan sesudah, hasil Console menunjukkan nol, data usang, 202 dan 503. | 0 | Lulus |
+
+Keputusan Frontend untuk eksperimen M0 adalah mempertahankan kombinasi terkunci selama semua pemeriksaan lulus. Setiap perubahan tag memerlukan pemeriksaan ulang. Pengujian mencakup bagian web dari T27. Binary, interaksi browser produk, layanan Manager nyata, migrasi data dan penerimaan pilot berada di luar percobaan ini. Tidak ada perubahan produksi.
+
+Setelah menambah pemeriksaan HTML untuk dialog, tombol, input dan tabel, Leader mengulang `node prepare.mjs && node build.mjs` pada keluaran SDK kedua. Exit 0 pada 11:31:21 UTC, termasuk build Console dan HTML tambahan. Panduan eksekusi dan pemulihan tersedia di [README web](../../../../tests/contract/web/README.md).

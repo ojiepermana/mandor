@@ -51,11 +51,11 @@ Mencari satu kombinasi paket yang dapat dipasang ulang untuk tiga aplikasi.
 `SCP-0003` · M0 · P0 · Dependensi tanpa pendahulu · PRD 19, 32, UI-00A, UI-01, WEB-02 · Area sasaran `tests/contract/`, `packages/mandor-sdk/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0003 Membuktikan komponen web dan generator SDK kompatibel` · [docs/specs/_root/0001-kompatibilitas-web.md](../../specs/_root/0001-kompatibilitas-web.md)
-- [ ] Build it: `/develop SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
+- [x] Build it: `/develop SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
   - [x] Matriks peer dari registry serta laporan ekspor dan render (AC-1)
-  - [ ] Diff kosong serta kompilasi SDK serta lockfile tetap dan pesan pemblokiran (AC-2)
-  - [ ] Matriks kompatibilitas untuk CI (AC-3)
-- [ ] Verify it: `/check verify SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
+  - [x] Diff kosong serta kompilasi SDK serta lockfile tetap dan pesan pemblokiran (AC-2)
+  - [x] Matriks kompatibilitas untuk CI (AC-3)
+- [x] Verify it: `/check verify SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
 - [ ] Test it: `/test SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
 - [ ] Review it: `/check review SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
 - [ ] Document it: `/document SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
