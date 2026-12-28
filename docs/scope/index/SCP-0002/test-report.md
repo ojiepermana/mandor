@@ -16,4 +16,4 @@ Sesi test02 memakai gpt-6.2-sol medium sesuai metadata Codex. Tester mengekstrak
 - AC-3 lulus. Setelah SIGKILL, dua kasus memulihkan v1 dan sepuluh memulihkan v2. B tetap v1. ACK pengiriman ulang identik dengan penanda dan cocok dengan hasil klien. Snapshot rusak dan penanda hilang masing-masing menggagalkan startup.
 - Regresi BUG-001 lulus. Tester menjalankan simulasi Python sementara di container terisolasi. Penundaan respons 1.150 ms tidak menimbulkan pembacaan bersamaan pada 200 permintaan. Masing-masing dari delapan penghilangan kelompok TLS terdeteksi. Pemeriksaan ulang checksum, sidik, jumlah dan ACK di kedua log keluar 0.
 
-SHA256 log uji independen `748a8c5cb8baa18ed3a6b619efb65ba4f52d06db1c4a137c80fa52d21e0f001e`. [Bukti pengembangan](../../../../tests/contract/gateway/evidence.jsonl) berasal dari putaran terpisah. Tiap putaran memakai CA uji baru.
+SHA256 [log uji independen](test-evidence.jsonl) `748a8c5cb8baa18ed3a6b619efb65ba4f52d06db1c4a137c80fa52d21e0f001e`. [Bukti pengembangan](../../../../tests/contract/gateway/evidence.jsonl) berasal dari putaran terpisah. Tiap putaran memakai CA uji baru.

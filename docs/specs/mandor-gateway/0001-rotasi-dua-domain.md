@@ -1,7 +1,7 @@
 # 0001. Mengganti sertifikat satu dari dua domain saat trafik aktif
 
 **Date**: 2026-12-27  
-**Status**: Proposed
+**Status**: Accepted
 
 ## Summary
 
@@ -12,7 +12,7 @@ Menguji isolasi domain serta kesinambungan koneksi. Rotasi di memori per nama do
 Prasyarat teknis · profil lab terisolasi, akses uji dan izin pemilik sarana.<br>
 Area sasaran · `crates/mandor-gateway/`, `tests/contract/`.
 
-Rencana percobaan. Belum ada hasil. Batasnya lab sintetis dan keputusan kompatibilitas.
+[Hasil lab lokal 28 Desember 2026](../../scope/index/SCP-0002/final-report.md) mencakup keputusan kompatibilitas M0. Profil Kiri Linux arm64 menggantikan VM Proxmox untuk percobaan ini.
 
 ## Context
 
@@ -115,7 +115,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-gateway/0001
 
 ## Follow-up
 
-- [ ] Pemilik Jaringan mencatat versi, cakupan lulus, kegagalan dan keputusan sebelum fondasi disetujui untuk implementasi.
+- [x] Pemilik Jaringan mencatat versi, cakupan lulus, kegagalan dan keputusan sebelum fondasi disetujui untuk implementasi.
 
 ## References
 
@@ -123,4 +123,4 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-gateway/0001
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 
-**Links** · [Dokumentasi Pingora](https://docs.rs/pingora/latest/pingora/). Cakupan sumber sebatas mekanisme, versi menunggu pengujian.
+**Links** · [Dokumentasi Pingora](https://docs.rs/pingora/latest/pingora/). Cakupan sumber sebatas mekanisme, versi yang diuji tercantum di laporan lab.

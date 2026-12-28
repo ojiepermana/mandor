@@ -12,7 +12,7 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 | # | Feature | Phase | Status |
 | --- | --- | --- | --- |
-| 2 | Mengganti sertifikat satu dari dua domain saat trafik aktif · `SCP-0002` | M0 · P0 | in-progress |
+| 2 | Mengganti sertifikat satu dari dua domain saat trafik aktif · `SCP-0002` | M0 · P0 | done |
 | 23 | Mengaktifkan rute privat dan publik secara atomik · `SCP-0023` | M2 · P0 | in-progress |
 | 24 | Melayani HTTPS dengan sertifikat impor · `SCP-0024` | M2 · P0 | in-progress |
 | 44 | Melayani koneksi panjang melalui dua Gateway · `SCP-0044` | M4 · P1 | in-progress |
@@ -21,9 +21,9 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 <a id="scp-0002"></a>
 
-### 2. Mengganti sertifikat satu dari dua domain saat trafik aktif · in-progress
+### 2. Mengganti sertifikat satu dari dua domain saat trafik aktif · done
 
-Menguji isolasi domain serta kesinambungan koneksi.
+Menguji isolasi domain serta kesinambungan koneksi. [Hasil lab](../index/SCP-0002/final-report.md) · [Cara mengulang](../../../tests/contract/gateway/README.md)
 
 **Done when:** Rotasi A mempertahankan koneksi dan sertifikat B. Setelah crash, klien hanya melihat pasangan rute dan sertifikat yang disahkan, dan ACK cocok dengan pasangan aktif.
 
@@ -37,7 +37,7 @@ Menguji isolasi domain serta kesinambungan koneksi.
 - [x] Verify it: `/check verify SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
 - [x] Test it: `/test SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
 - [x] Review it: `/check review SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
-- [ ] Document it: `/document SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
+- [x] Document it: `/document SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
 
 
 ## M2
