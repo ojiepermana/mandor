@@ -7,9 +7,9 @@
 
 Mencari satu kombinasi paket yang dapat dipasang ulang untuk tiga aplikasi. Matriks artefak terbit dan build beku menjadi pendekatan yang diusulkan. Ketiga aplikasi memakai satu hasil resolusi.
 
-[SCP-0003](../../scope/_root/fondasi.md#scp-0003) · M0 · P0 · _root · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 19, 32, UI-00A, UI-01, WEB-02  
-Prasyarat teknis · profil lab terisolasi, akses uji dan izin pemilik sarana.  
+[SCP-0003](../../scope/_root/fondasi.md#scp-0003) · M0 · P0 · _root · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 19, 32, UI-00A, UI-01, WEB-02<br>
+Prasyarat teknis · profil lab terisolasi, akses uji dan izin pemilik sarana.<br>
 Area sasaran · `tests/contract/`, `packages/mandor-sdk/`.
 
 Rencana percobaan. Belum ada hasil. Batasnya lab sintetis dan keputusan kompatibilitas.
@@ -87,7 +87,7 @@ Satu baris per versi, peer dan ekspor. Terlihat → diuji → terkunci atau dibl
 
 - AC-1 · Rekam metadata dan bentuk contoh minimal tiga target. Periksa matriks peer dari registry.
 - AC-2 · Simulasikan tag bergeser, registry tidak tersedia dan operationId berubah. CI harus menjelaskan perbedaan dan menolak drift.
-- AC-3 · Tinjau bukti lab sebelum mengusulkan konfigurasi untuk T27. Akses di luar izin tidak boleh membuka data privat.
+- AC-3 · Regenerasikan SDK bersama contoh respons diagnosis dengan data usang dan nilai nol. Kedua putaran harus identik dan tiga kerangka web harus tetap terpisah.
 
 ## Build plan
 
@@ -115,7 +115,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/_root/0001-kompatib
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 19, 32, UI-00A, UI-01, WEB-02 dan [SCP-0003](../../scope/_root/fondasi.md#scp-0003).
+**Project sources** · [PRD v1.2](../../prd.md), 19, 32, UI-00A, UI-01, WEB-02 dan [SCP-0003](../../scope/_root/fondasi.md#scp-0003).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

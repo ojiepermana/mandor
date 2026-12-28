@@ -22,15 +22,15 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 Menyediakan kerangka publik dan privat yang konsisten dan terpisah.
 
-**Done when:** Navigasi keyboard, fokus dan kontras lolos dalam dua tema pada ketiga lebar layar.
+**Done when:** Enam kombinasi layar dan tema menjaga fokus, kontras AA dan label status. Ketiga kerangka terpisah dapat dibangun sejak M1.
 
 `SCP-0009` · M1 · P0 · Dependensi [SCP-0005](../_root/fondasi.md#scp-0005) · PRD 19, 20, UI-00, UI-01, UI-02, UI-05, WEB-02 · Area sasaran `packages/brand/`, `packages/web-shared/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0009 Menyatukan tema dan aksesibilitas tiga aplikasi` · [docs/specs/brand/0001-bahasa-tampilan/index.md](../../specs/brand/0001-bahasa-tampilan/index.md)
 - [ ] Build it: `/develop SCP-0009 Menyatukan tema dan aksesibilitas tiga aplikasi`
-  - [ ] Pedoman tema brand serta tiga shell terpisah (AC-1)
-  - [ ] Matriks fokus dan label (AC-2)
-  - [ ] Laporan aksesibilitas serta inventaris komponen (AC-3)
+  - [ ] Pedoman tema dan tiga kerangka terpisah (AC-1)
+  - [ ] Matriks fokus, waktu dan label status (AC-2)
+  - [ ] Laporan aksesibilitas dan inventaris komponen (AC-3)
 - [ ] Verify it: `/check verify SCP-0009 Menyatukan tema dan aksesibilitas tiga aplikasi`
 - [ ] Test it: `/test SCP-0009 Menyatukan tema dan aksesibilitas tiga aplikasi`
 - [ ] Review it: `/check review SCP-0009 Menyatukan tema dan aksesibilitas tiga aplikasi`

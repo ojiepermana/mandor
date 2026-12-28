@@ -8,6 +8,8 @@
 
 Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID tetap. Bukti penerimaan produk mengikuti [PRD](../../prd.md).
 
+Tinjau permintaan tambahan dengan bukti T29 dan T30 serta hasil pilot. P2 tidak mengubah dukungan v1 yang terbatas pada aplikasi HTTP stateless.
+
 ## At a glance
 
 | # | Feature | Phase | Status |

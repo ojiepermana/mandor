@@ -7,9 +7,9 @@
 
 Menjaga layanan ketika slot kedua gagal dan mendukung cancel serta rollback lewat terminal. Kompensasi sebagai deployment baru menjadi pendekatan yang diusulkan. Riwayat versi campuran tetap dapat dijelaskan.
 
-[SCP-0029](../../scope/mandor-manager/scope.md#scp-0029) · M3 · P0 · mandor-manager · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 01, 03, 11, US-02, REL-01, REL-02, REL-03, CLI-03  
-Prasyarat teknis · [SCP-0028](../mandor-console/0003-linimasa-https.md).  
+[SCP-0029](../../scope/mandor-manager/scope.md#scp-0029) · M3 · P0 · mandor-manager · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 01, 03, 11, 14, US-02, REL-01, REL-02, REL-03, CLI-03, DX-01, REL-04, REL-05, GW-04<br>
+Prasyarat teknis · [SCP-0028](../mandor-console/0003-linimasa-https.md).<br>
 Area sasaran · `crates/mandor-manager/`, `crates/mandor-jobs/`, `crates/mandor-cli/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,7 +18,7 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Backend menangani bagian ini di `mandor-manager`. Menjaga layanan ketika slot kedua gagal dan mendukung cancel serta rollback lewat terminal.
 
-Target M3 memerlukan bukti pada batas komponen ini. Rollback lokal selesai dalam lima menit. ACK yang hilang tidak melepas slot. Jika rollback gagal, versi sehat tetap tersedia dan status menjadi NeedsIntervention.
+Target M3 memerlukan bukti pada batas komponen ini. Perubahan skema ERP atau pencabutan secret setelah preview menghentikan otomasi yang tidak lagi layak. Kedua klien menampilkan mode, alasan, bukti dan tindakan aman.
 
 ## Requirements
 
@@ -28,9 +28,9 @@ Sebagai operator, saya ingin mengembalikan revisi sehat setelah kegagalan sebagi
 
 **Acceptance criteria**
 
-- **AC-1**: Gagal readiness slot kedua memperlihatkan versi campuran lalu semua rute sehat kembali dalam lima menit dengan image lokal.
-- **AC-2**: Pembatalan sebelum alih menjaga versi aktif. Saat ACK hilang, kedua slot tetap terlindungi sampai versi aktif terbukti dan rute aman diakui. Rollback gagal menyisakan endpoint sehat dan menghasilkan NeedsIntervention.
-- **AC-3**: Rollback lokal selesai dalam lima menit. ACK yang hilang tidak melepas slot. Jika rollback gagal, versi sehat tetap tersedia dan status menjadi NeedsIntervention.
+- **AC-1**: Jika slot kedua gagal, tampilkan versi campuran dan pulihkan rute sehat dengan image lokal dalam lima menit sejak persetujuan. Kompensasi A mempertahankan rute B yang lebih baru.
+- **AC-2**: Cancel sebelum alih menjaga versi lama. Jika ACK hilang atau uji baca gagal, lindungi slot yang masih diperlukan. Saat pemulihan gagal, pertahankan endpoint sehat dan tampilkan NeedsIntervention.
+- **AC-3**: Perubahan skema ERP atau pencabutan secret setelah preview menghentikan otomasi yang tidak lagi layak. Kedua klien menampilkan mode, alasan, bukti dan tindakan aman.
 
 ## Options considered
 
@@ -64,6 +64,16 @@ Manager menyimpan identitas snapshot pemindahan dan daftar anggota wajib sesuai 
 
 Saat Cancel, ambil bukti versi aktif dari tiap Gateway. Jika semua masih memakai versi lama dan tidak ada pemindahan yang dapat tiba terlambat, tarik kandidat melalui snapshot baru. Jika salah satu sudah beralih atau hasilnya meragukan, pulihkan target sehat melalui snapshot kompensasi bernomor lebih tinggi. Ikuti aturan generation dan izin rollback. Tunggu ACK yang cocok dari seluruh anggota wajib atau bukti isolasi sesuai kebijakan, lalu drain dan periksa penghentian sebelum membersihkan. Bukti tidak lengkap mempertahankan karantina. Bila tidak ada target aman, tampilkan NeedsIntervention.
 
+### Penilaian ulang dan pemulihan lintas layanan
+
+Baca ulang bukti [SCP-0018](0003-draft-dan-preview.md) sebelum mengirim perintah pemulihan. Periksa revisi atau digest asal dan tujuan, environment, versi skema ERP, masa berlaku dan pencabutan bukti pemilik, ketersediaan image, konfigurasi, versi secret, izin dan kapasitas. Cocokkan keadaan yang diperiksa dengan versi tersimpan dalam transaksi. Jika penilaian berubah, hentikan otomasi dan jelaskan perubahan. Pada P1 periksa juga rencana yang disetujui. Pada mode `manual`, pemilik harus mengikuti prosedur skema sebelum evaluasi ulang. Mode `blocked` memerlukan pemenuhan prasyarat, misalnya penggantian secret yang dicabut melalui revisi sah. Otomasi hanya boleh berlanjut pada mode `automatic`. Tanpa target layak, pertahankan versi sehat dan arahkan operator ke prosedur intervensi yang berlaku.
+
+Untuk A dan B yang berbagi grup, baca snapshot penuh terbaru di bawah kunci grup dan epoch menurut [SCP-0025](0005-rilis-dua-slot/index.md). Susun ulang bila versi dasar telah berubah. Ubah hanya rute A yang dipulihkan, termasuk ketika ACK lama A tiba setelah B berhasil. Simpan snapshot bernomor lebih tinggi beserta outbox dan anggota wajib. Konfirmasikan bahwa trafik B tetap di revisi barunya. Periksa bukti aktivasi, drain dan stop sebelum melepaskan reservasi atau port A.
+
+### Waktu yang dilihat operator
+
+Catat saat gejala pertama terlihat, diagnosis benar, permintaan pemulihan, persetujuan atau pemicu otomatis, ACK sehat terakhir dan konfirmasi klien. Pisahkan durasi diagnosis, menunggu persetujuan dan eksekusi. Untuk otomasi, tandai tahap persetujuan yang tidak berlaku. Laporkan durasi dari gejala sampai layanan terbukti pulih di sisi klien di samping KPI lima menit dari persetujuan sampai ACK sehat terakhir dengan image lokal. Tandai durasi yang tidak dapat dihitung bila bukti waktunya hilang.
+
 **Data model sketch** dan **State transitions**
 
 Deployment lama → Cancelled atau Failed dengan rollback_of pada deployment pemulihan → Succeeded atau NeedsIntervention. Satu operasi aktif per service.
@@ -78,11 +88,11 @@ Deployment lama → Cancelled atau Failed dengan rollback_of pada deployment pem
 
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
-| POST /api/v1/deployments/{id}/rollback | deployment_id baru, generation, hasil per slot | Revision dari services dan riwayat Succeeded, snapshot aktif dan probe. Durasi sejak persetujuan sampai ACK sehat terakhir |
+| POST /api/v1/deployments/{id}/rollback | deployment_id baru, generation, hasil per slot | Riwayat Succeeded, snapshot aktif, probe, hasil baca ERP dan bukti REL-05. Durasi sejak persetujuan sampai ACK sehat terakhir |
 | Batalkan pemindahan | Status per Gateway dan hak melepas slot | Snapshot pemindahan tersimpan, daftar anggota saat terbit, versi aktif beserta epoch, checksum dan identitas sertifikat pada Applied. Koneksi tersisa dari Gateway dan hasil stop dari Agent. |
-| Verifikasi | panduan rollback dan intervensi | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T06, T24 |
+| Verifikasi | mode, alasan dan prosedur manual di dua klien | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T06, T09, T24, T29 |
 
-**Key invariants** · Pembatalan sebelum alih menjaga versi aktif. Saat ACK hilang, kedua slot tetap terlindungi sampai versi aktif terbukti dan rute aman diakui. Rollback gagal menyisakan endpoint sehat dan menghasilkan NeedsIntervention.
+**Key invariants** · Cancel sebelum alih menjaga versi lama. Jika ACK hilang atau uji baca gagal, lindungi slot yang masih diperlukan. Saat pemulihan gagal, pertahankan endpoint sehat dan tampilkan NeedsIntervention.
 
 **Security model** · Operator berizin. Otomatis hanya menuju revisi sehat kompatibel yang terikat pada rilis asal.
 
@@ -92,9 +102,9 @@ Deployment lama → Cancelled atau Failed dengan rollback_of pada deployment pem
 
 **Critical test scenarios**
 
-- AC-1 · Tautkan deployment asal dan kompensasi. Periksa generation baru tanpa dua operasi aktif.
-- AC-2 · Hilangkan ACK sesudah aktivasi, hentikan Manager, lalu batalkan saat tersambung kembali. Tahan port sampai seluruh bukti kompensasi cocok. Ulangi sebelum alih, setelah slot lama berhenti, serta dengan secret dicabut.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T06, T24. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Di grup bersama, tunda ACK A sesudah aktivasi, selesaikan B dan mulai ulang Manager. Gagalkan slot kedua A, pulihkan A dan cocokkan respons kedua layanan dari luar. Ukur durasi sejak persetujuan hingga ACK sehat terakhir.
+- AC-2 · Batalkan sebelum alih, sesudah aktivasi tanpa ACK dan setelah slot lama berhenti. Bandingkan lease, rute dan bukti stop. Ulangi dengan /ready 200 tetapi uji baca kandidat gagal. Jika kompensasi gagal, periksa NeedsIntervention dan jangkau endpoint sehat.
+- AC-3 · T06, T09, T24, T29 · Setelah preview, ubah versi skema ERP. Pada putaran lain cabut secret revisi target. Coba rollback, bandingkan alasan serta panduan di CLI dan Console dan verifikasi tidak ada perintah pemulihan otomatis. Ulangi setelah bukti sah diperbarui.
 
 ## Build plan
 
@@ -104,10 +114,10 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0006
 | --- | --- | --- | --- | --- | --- |
 | B01 | SCP-0028 | Tautkan deployment asal dan kompensasi | generation baru tanpa dua operasi aktif | AC-1 | 1 |
 | B02 | B01 | Rekonsiliasi versi aktif sebelum memproses cancel | kedua slot ditahan saat hasil belum pasti | AC-1 | 3 |
-| B03 | B02 | Pulihkan revisi sehat lewat snapshot kompensasi | versi lebih tinggi diakui sebelum cleanup | AC-1 | 2 |
+| B03 | B02 | Pulihkan hanya rute A di atas versi grup terkini | A pulih, B tetap baru dan ACK cocok | AC-1 | 3 |
 | B04 | B03 | Hubungkan CLI cancel dan rollback | hasil terminal sesuai CLI-05 | AC-1 | 2 |
-| B05 | B04 | Uji batas lima menit, ACK hilang dan rollback gagal | jejak ACK, lease dan NeedsIntervention | AC-2 | 2 |
-| B06 | B05 | Susun prosedur skema manual | panduan rollback dan intervensi | AC-3 | 1 |
+| B05 | B04 | Uji lima menit, kehilangan ACK dan gagal fungsi | waktu pemulihan, lease aman dan intervensi | AC-2 | 3 |
+| B06 | B05 | Uji perubahan skema dan secret lalu tulis panduan | mode, alasan dan prosedur manual di dua klien | AC-3 | 2 |
 
 ## Consequences
 
@@ -119,11 +129,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0006
 
 ## Follow-up
 
-- [ ] Sertakan panduan rollback dan intervensi dalam tinjauan GA dan catatan rilis.
+- [ ] Sertakan mode, alasan dan prosedur manual di dua klien dalam tinjauan GA dan catatan rilis.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 01, 03, 11, US-02, REL-01, REL-02, REL-03, CLI-03 dan [SCP-0029](../../scope/mandor-manager/scope.md#scp-0029).
+**Project sources** · [PRD v1.2](../../prd.md), 01, 03, 11, 14, US-02, REL-01, REL-02, REL-03, CLI-03, DX-01, REL-04, REL-05, GW-04 dan [SCP-0029](../../scope/mandor-manager/scope.md#scp-0029).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

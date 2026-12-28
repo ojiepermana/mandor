@@ -7,9 +7,9 @@
 
 Memberi pengguna hasil validasi yang sama di semua antarmuka. Model domain bertipe dengan satu skema manifest menjadi pendekatan yang diusulkan. Kesalahan bidang dapat dijelaskan sama di CLI dan Console.
 
-[SCP-0006](../../scope/mandor-core/scope.md#scp-0006) · M1 · P0 · mandor-core · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 08, 23, 24, APP-01, SPEC-01, SPEC-02  
-Prasyarat teknis · [SCP-0005](../_root/0003-standar-perubahan.md).  
+[SCP-0006](../../scope/mandor-core/scope.md#scp-0006) · M1 · P0 · mandor-core · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 08, 23, 24, APP-01, SPEC-01, SPEC-02<br>
+Prasyarat teknis · [SCP-0005](../_root/0003-standar-perubahan.md).<br>
 Area sasaran · `crates/mandor-core/`, `contracts/schema/`, `examples/approval-api/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,7 +18,7 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Backend menangani bagian ini di `mandor-core`. Memberi pengguna hasil validasi yang sama di semua antarmuka.
 
-Target M1 memerlukan bukti pada batas komponen ini. Contoh dua slot dan satu cadangan lolos, kunci ganda dan nilai tidak sah menunjuk bidang yang tepat.
+Target M1 memerlukan bukti pada batas komponen ini. Kedua klien memperoleh tiga slot puncak untuk contoh HTTP stateless dan bidang kesalahan yang sama untuk kunci ganda, nilai salah dan beban di luar cakupan.
 
 ## Requirements
 
@@ -29,8 +29,8 @@ Sebagai operator, saya ingin memvalidasi satu manifest layanan bersama. Saya per
 **Acceptance criteria**
 
 - **AC-1**: Fixture menghasilkan dua slot aktif, satu sementara, 1500 mCPU dan 1536 MiB pada puncak dengan tiga slot 256 PID.
-- **AC-2**: Kunci ganda, port 65536, CPU nol, timeout berlebih dan strategi buntu ditolak tanpa menyimpan draft sebagai revisi.
-- **AC-3**: Contoh dua slot dan satu cadangan lolos, kunci ganda dan nilai tidak sah menunjuk bidang yang tepat.
+- **AC-2**: Tolak kunci ganda, port 65536, CPU nol, timeout berlebih, strategi buntu dan beban selain HTTP stateless sebelum resolusi image atau mutasi layanan.
+- **AC-3**: Kedua klien memperoleh tiga slot puncak untuk contoh HTTP stateless dan bidang kesalahan yang sama untuk kunci ganda, nilai salah dan beban di luar cakupan.
 
 ## Options considered
 
@@ -62,7 +62,9 @@ Kesalahan bidang dapat dijelaskan sama di CLI dan Console. Pilihan ini penting p
 
 **Data model sketch** dan **State transitions**
 
-Project → Application dan Environment → Service → Revision. Model masukan wajib sesuai skema, rute dan probe HTTP khusus aplikasi web, secret berupa referensi. Validasi sintaks → domain → kebijakan.
+Project → Application dan Environment → Service → Revision. Sepanjang v1, manifest pengguna hanya mewakili layanan HTTP stateless. Wajibkan port, rute dan readiness HTTP. Tolak proses latar mandiri, job sekali jalan, kebutuhan volume persisten dan protokol selain HTTP dengan lokasi bidang dan penjelasan batas dukungan. Operator mengonfirmasi sifat stateless bersama pemilik aplikasi. Keberadaan probe saja tidak membuktikannya. Jalur satu slot tanpa rute pada [SCP-0014](../mandor-agent/0001-replica-pertama.md) hanya menerima fixture internal.
+
+Validasi sintaks → domain → kebijakan. Secret berupa referensi. Manager memeriksa bukti kompatibilitas skema dan pendaftaran uji baca milik layanan secara terpisah. Tolak bidang tambahan yang mengklaim persetujuan rollback. Tag tetap masukan sampai Manager mengikat digest saat preview. Ekspor revisi memakai digest terikat.
 
 **API surface**
 
@@ -75,7 +77,7 @@ Project → Application dan Environment → Service → Revision. Model masukan 
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | Validasi manifest | spec efektif, daftar bidang bermasalah, kebutuhan surge | Metadata dan spec tervalidasi. Kebutuhan puncak berasal dari replicas ditambah maxSurge |
-| Verifikasi | laporan validasi dan panduan skema | Bukti B01, B02, B03, B04 dan bukti lokal terkait T22, T27 |
+| Verifikasi | matriks hasil validasi lintas antarmuka | Bukti B01, B02, B03, B04 dan bukti lokal terkait T22, T27. Saat penerimaan, catat candidate_id, kasus, putaran, inventaris sebelum dan sesudah serta hasil klien tersanitasi. |
 
 **Key invariants** · Kunci ganda, port 65536, CPU nol, timeout berlebih dan strategi buntu ditolak tanpa menyimpan draft sebagai revisi.
 
@@ -87,9 +89,9 @@ Project → Application dan Environment → Service → Revision. Model masukan 
 
 **Critical test scenarios**
 
-- AC-1 · Definisikan nilai dan identitas domain. Periksa tipe service dan revisi tanpa dependensi proses.
-- AC-2 · Bandingkan hasil fixture dengan varian tak sah serta ekspor yang memuat referensi tanpa nilai.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T22, T27. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Hitung tiga slot puncak pada contoh bagian 24. Cocokkan total CPU, memori dan PID serta hasil ekspor tanpa nilai secret.
+- AC-2 · Uji port, CPU, timeout, strategi, kunci ganda dan berkas yang mencoba menyatakan kelayakan rollback sendiri. Periksa lokasi kesalahan dan tidak adanya mutasi.
+- AC-3 · T22 dan T27 · Uji contoh yang sama melalui Core lalu kedua klien saat tersedia. Bandingkan kebutuhan tiga slot dan digest pada ekspor revisi. Ganti contoh dengan proses latar tanpa readiness, volume persisten dan layanan non-HTTP. Pastikan API mengembalikan 422 dan kedua klien menunjuk bidang yang sama.
 
 ## Build plan
 
@@ -99,9 +101,9 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-core/0001-id
 | --- | --- | --- | --- | --- | --- |
 | B01 | SCP-0005 | Definisikan nilai dan identitas domain | tipe service dan revisi tanpa dependensi proses | AC-1 | 1 |
 | B02 | B01 | Validasi contoh melalui schema dan Core | fixture bersama dan tiga slot terhitung | AC-1 | 2 |
-| B03 | B02 | Tolak duplikasi serta kombinasi buntu | korpus kesalahan per bidang | AC-2 | 1 |
+| B03 | B02 | Tolak masukan ambigu, strategi buntu dan beban di luar P0 | korpus kesalahan HTTP stateless per bidang | AC-2 | 2 |
 | B04 | B03 | Periksa kebijakan dan ekspor | contoh keluaran tersanitasi | AC-2 | 1 |
-| B05 | B04 | Uji kompatibilitas konsumen dan tulis referensi | laporan validasi dan panduan skema | AC-3 | 1 |
+| B05 | B04 | Bandingkan kontrak konsumen dan tulis batas manifest | matriks hasil validasi lintas antarmuka | AC-3 | 1 |
 
 ## Consequences
 
@@ -117,7 +119,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-core/0001-id
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 08, 23, 24, APP-01, SPEC-01, SPEC-02 dan [SCP-0006](../../scope/mandor-core/scope.md#scp-0006).
+**Project sources** · [PRD v1.2](../../prd.md), 08, 23, 24, APP-01, SPEC-01, SPEC-02 dan [SCP-0006](../../scope/mandor-core/scope.md#scp-0006).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

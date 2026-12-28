@@ -7,9 +7,9 @@
 
 Mengikat peran dan kemampuan tiap host pada satu sesi sah. Token sekali pakai dan sertifikat per identitas menjadi pendekatan yang diusulkan. Peran node dapat dicabut tanpa mengganggu host lain.
 
-[SCP-0013](../../scope/mandor-manager/scope.md#scp-0013) · M1 · P0 · mandor-manager · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 05, 06, 22, NODE-02, NODE-03, NET-01, RPC-01, RPC-02  
-Prasyarat teknis · [SCP-0012](../mandor-cli/0001-konteks-dan-node.md).  
+[SCP-0013](../../scope/mandor-manager/scope.md#scp-0013) · M1 · P0 · mandor-manager · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 01, 05, 06, 22, NODE-02, NODE-03, NET-01, RPC-01, RPC-02, DX-02<br>
+Prasyarat teknis · [SCP-0012](../mandor-cli/0001-konteks-dan-node.md).<br>
 Area sasaran · `crates/mandor-manager/`, `crates/mandor-agent/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,7 +18,7 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Backend menangani bagian ini di `mandor-manager`. Mengikat peran dan kemampuan tiap host pada satu sesi sah.
 
-Target M1 memerlukan bukti pada batas komponen ini. Dua pemakai token yang sama menghasilkan tepat satu identitas dan reboot mempertahankan identitas sah.
+Target M1 memerlukan bukti pada batas komponen ini. Setelah respons join hilang, Worker yang sah mendapat kembali sertifikat yang sama. Pencabutan mengakhiri sesi dan menolak koneksi ulang.
 
 ## Requirements
 
@@ -28,9 +28,9 @@ Sebagai operator, saya ingin mendaftarkan dua Worker dengan identitas terpisah. 
 
 **Acceptance criteria**
 
-- **AC-1**: Dua Worker berbeda terdaftar dengan satu sesi per identitas, reboot mempertahankan node_id dan proses tidak menampilkan token.
-- **AC-2**: Dua CSR memakai token yang sama menghasilkan tepat satu sertifikat. Token lewat TTL, salah CA dan role keliru ditolak.
-- **AC-3**: Dua pemakai token yang sama menghasilkan tepat satu identitas dan reboot mempertahankan identitas sah.
+- **AC-1**: Dua Worker memiliki identitas berbeda dan masing-masing satu sesi aktif. Reboot mempertahankan node_id. Nilai token tidak tampil dalam daftar proses.
+- **AC-2**: Dua CSR dengan token sama menghasilkan satu sertifikat. Token lewat TTL, CA salah dan peran keliru ditolak.
+- **AC-3**: Setelah respons join hilang, Worker yang sah mendapat kembali sertifikat yang sama. Pencabutan mengakhiri sesi dan menolak koneksi ulang.
 
 ## Options considered
 
@@ -50,7 +50,7 @@ Sebagai operator, saya ingin mendaftarkan dua Worker dengan identitas terpisah. 
 
 **Chosen option**: Option 1, Token sekali pakai dan sertifikat per identitas. (basis: PRD 05, 06, 22, NODE-02)
 
-Admin mengikat nama, peran worker atau gateway, label lokasi dan batas alamat privat pada token berumur 10 menit. Build baru P1. Simpan hash saja dan tampilkan nilai sekali di kanal terlindung. worker join dan gateway join membaca --token-stdin dan --ca-file, memeriksa Manager, membuat kunci lokal dan mengirim CSR beserta inventaris. Konsumsi atomik saat penerbitan. Tulis konfigurasi hanya setelah berhasil dan hapus berkas token sementara. Preflight memeriksa runtime, disk, jam, DNS dan jaringan sesuai peran. Rotasi sebelum tersisa 8 jam dari masa 24 jam. Tolak identitas berbeda sampai revoke atau pemulihan admin.
+Admin mengikat nama, peran worker atau gateway, label lokasi dan batas alamat privat pada token berumur 10 menit. Build baru P1. Simpan hash saja dan tampilkan nilai sekali di kanal terlindung. worker join dan gateway join membaca --token-stdin dan --ca-file, memeriksa Manager, membuat kunci lokal dan mengirim CSR beserta inventaris. Konsumsi atomik saat penerbitan. Tulis konfigurasi hanya setelah berhasil dan hapus berkas token sementara. Preflight memeriksa runtime, disk, jam, DNS dan jaringan sesuai peran. Rotasi sebelum tersisa 8 jam dari masa 24 jam. Pada T30, cocokkan kegagalan preflight dengan `mandor doctor` lokal dan pemeriksaan `--online` berizin. Inspeksi tidak boleh mengonsumsi token atau menerbitkan identitas. Tolak identitas berbeda sampai revoke atau pemulihan admin.
 
 ## Rationale
 
@@ -83,21 +83,21 @@ node_tokens memiliki role, name, expires_at dan consumed_at opsional. Pending �
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | POST /api/v1/node-tokens | token sekali, waktu habis, node_id saat join | Token dari Manager, expiry dari UTC Manager, ID dari nodes dan identitas CSR yang disahkan |
-| Verifikasi | prosedur join dan revoke | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T01, T21 |
+| Verifikasi | satu penerbitan dan bukti sesi ditutup | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T01, T21, T30 |
 
-**Key invariants** · Dua CSR memakai token yang sama menghasilkan tepat satu sertifikat. Token lewat TTL, salah CA dan role keliru ditolak.
+**Key invariants** · Dua CSR dengan token sama menghasilkan satu sertifikat. Token lewat TTL, CA salah dan peran keliru ditolak.
 
 **Security model** · Admin platform menerbitkan atau mencabut. mTLS memverifikasi CA dan peran. Registrasi tidak membutuhkan SSH.
 
 **Failure modes** · Token bekas atau salah peran ditolak dan diaudit. Sertifikat habis memerlukan pemulihan. Revoke memutus stream, menarik rute dan mencatat pembersihan lokal.
 
-**Observability** · Catat waktu UTC, hasil dan alasan. Gunakan token sekali, waktu habis, node_id saat join sebagai bukti setelah penyaringan. Hilangkan token, nilai secret dan isi permintaan.
+**Observability** · Catat waktu UTC, hasil dan alasan. Catat ID permintaan, waktu habis, node_id dan sidik sertifikat publik sebagai bukti join. Hilangkan token, nilai secret dan isi permintaan.
 
 **Critical test scenarios**
 
-- AC-1 · Migrasikan token dan sesi node. Periksa kendala konsumsi atomik.
-- AC-2 · Ulangi setelah reboot, simulasi rotasi, pencabutan serta reconnect sesi lama.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T01, T21. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Daftarkan dua Worker, reboot keduanya dan cocokkan node_id serta sesi aktif dengan inventaris. Periksa daftar proses selama join.
+- AC-2 · Kirim dua CSR serentak untuk satu token. Hitung penerbitan dan audit penolakan. Ulangi dengan token kedaluwarsa, CA keliru dan peran berbeda.
+- AC-3 · T01, T21, T30 · Putus sambungan setelah commit join, ulangi dari host yang sama, lalu cabut identitas. Cocokkan sidik sertifikat sebelum pencabutan dan buktikan sesi lama maupun percobaan sambung ulang sesudahnya tertolak.
 
 ## Build plan
 
@@ -110,7 +110,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0002
 | B03 | B02 | Buka sesi dua arah dan preflight | dua Worker dengan inventaris | AC-1 | 2 |
 | B04 | B03 | Uji balapan dan TTL | tepat satu pemenang dan denial tercatat | AC-2 | 1 |
 | B05 | B04 | Uji rotasi, revoke serta reboot | tidak ada sesi lama aktif | AC-2 | 2 |
-| B06 | B05 | Dokumentasikan pemulihan identitas | prosedur join dan revoke | AC-3 | 1 |
+| B06 | B05 | Latih pemulihan join, lalu cabut akses | satu penerbitan dan bukti sesi ditutup | AC-3 | 1 |
 
 ## Consequences
 
@@ -122,11 +122,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0002
 
 ## Follow-up
 
-- [ ] Sertakan prosedur join dan revoke dalam tinjauan GA dan catatan rilis.
+- [ ] Sertakan satu penerbitan dan bukti sesi ditutup dalam tinjauan GA dan catatan rilis.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 05, 06, 22, NODE-02, NODE-03, NET-01, RPC-01, RPC-02 dan [SCP-0013](../../scope/mandor-manager/scope.md#scp-0013).
+**Project sources** · [PRD v1.2](../../prd.md), 01, 05, 06, 22, NODE-02, NODE-03, NET-01, RPC-01, RPC-02, DX-02 dan [SCP-0013](../../scope/mandor-manager/scope.md#scp-0013).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

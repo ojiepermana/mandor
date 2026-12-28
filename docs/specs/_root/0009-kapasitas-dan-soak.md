@@ -7,9 +7,9 @@
 
 Memberi tim rilis bukti kinerja yang bisa diulang. Tiga putaran identik dan observasi kontinu menjadi pendekatan yang diusulkan. Hasil dapat dibandingkan dan penyimpangan lambat terlihat.
 
-[SCP-0050](../../scope/_root/operasi.md#scp-0050) · M4 · P1 · _root · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 28, 30, NFR-01, NFR-02  
-Prasyarat teknis · [SCP-0048](../mandor-console/0006-integrasi-produksi.md).  
+[SCP-0050](../../scope/_root/operasi.md#scp-0050) · M4 · P1 · _root · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 28, 30, NFR-01, NFR-02<br>
+Prasyarat teknis · [SCP-0048](../mandor-console/0006-integrasi-produksi.md).<br>
 Area sasaran · `tests/e2e/`, `tests/failure/`.
 
 Tambahan produksi sesudah pilot. Semua syarat P0 tetap berlaku.
@@ -104,7 +104,7 @@ Run unik per digest, profil dan nomor putaran. Pemanasan → pengukuran → eval
 
 - AC-1 · Kunci kandidat, profil dan alat ukur. Periksa identitas kandidat dan profil terukur.
 - AC-2 · Bandingkan inventaris dan panjang antrean per menit dengan perubahan sah, lalu periksa seluruh selisih setelah drain.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T20. Akses di luar izin tidak boleh membuka data privat.
+- AC-3 · Saat T20 jalankan lima deployment satu grup. Pulihkan satu layanan dan pastikan keempat layanan lain tetap pada versi mereka hingga soak berakhir.
 
 ## Build plan
 
@@ -133,7 +133,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/_root/0009-kapasita
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 28, 30, NFR-01, NFR-02 dan [SCP-0050](../../scope/_root/operasi.md#scp-0050).
+**Project sources** · [PRD v1.2](../../prd.md), 28, 30, NFR-01, NFR-02 dan [SCP-0050](../../scope/_root/operasi.md#scp-0050).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

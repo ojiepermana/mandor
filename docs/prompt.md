@@ -6,7 +6,7 @@ Jalankan ketiga tahap secara berurutan. Tulis hasilnya sebagai file Markdown di 
 
 ## Persiapan
 
-1. Cari `prd.md` di lampiran dan repositori. Baca seluruh PRD, termasuk tabel, manifest, bagian 29 sampai 32 dan T01 sampai T28. Jika tidak ditemukan, minta lokasi atau lampiran. Jangan mengganti isi PRD dengan ringkasan dari ingatan.
+1. Cari `prd.md` di lampiran dan repositori. Baca seluruh PRD v1.2, termasuk tabel, manifest, bagian 29 sampai 32 dan T01 sampai T30. Jika tidak ditemukan, minta lokasi atau lampiran. Jangan mengganti isi PRD dengan ringkasan dari ingatan.
 2. Baca aturan repositori, `AGENTS.md` yang berlaku, struktur workspace, serta scope, specs dan rencana yang sudah ada. Identifikasi fitur yang sudah dibangun, parsial dan belum ada berdasarkan bukti. Jika repositori masih kosong, gunakan rancangan monorepo di bagian 31 sebagai struktur tujuan.
 3. Gunakan basis dokumen internal sesuai skill dan konvensi repositori. Dalam prompt ini `<base>` berarti `docs` secara default atau `.workflow` bila aturan skill mengharuskannya. Pisahkan dokumen internal dari situs pengguna `apps/docs` dan konten publik `content/docs`.
 4. Pertahankan keputusan PRD. Rust dan Axum untuk backend, Kiri Runtime pada Worker, Pingora untuk Gateway, PostgreSQL dan SQLite, gRPC dengan mTLS, serta Angular dengan `@ojiepermana/angular@latest` untuk Website, Docs dan Console. Tanpa Docker Swarm maupun Kubernetes. Tentukan nomor versi paket terbit hanya jika dapat diverifikasi. Jika belum, masukkan validasi kompatibilitas ke M0.
@@ -29,13 +29,14 @@ Gunakan skill `$scope` yang terpasang beserta mode dan template yang sesuai. Cak
 
 | Fase | Hasil minimum |
 | --- | --- |
-| M0 | Rencana pembuktian kompatibilitas runtime Linux, proxy, TLS dan library Angular. Catat hasil uji yang kelak diperlukan sebelum memilih konfigurasi produksi. |
-| M1 | Fondasi monorepo dan identitas, dua Worker terdaftar, satu aplikasi contoh berjalan, serta perbedaan Running dan Ready terlihat. |
-| M2 | Deploy melalui CLI dan Console menghasilkan respons HTTPS dari dua replica sehat. |
-| M3 | Pilot internal dengan drain, rollback, pemulihan, backup dan observabilitas. Syarat uji T01 sampai T16 serta T21 sampai T28. |
-| M4 | Rilis produksi P1 dengan build, approval, ACME, dua Gateway, pemulihan data dan pengujian T01 sampai T28 beserta NFR. |
+| M0 | SCP-0059 menetapkan pembanding operator dan profil sampel calon pilot. Uji Kiri termasuk reboot tanpa tmpfs, rotasi Pingora, kompatibilitas Angular dan SDK. |
+| M0b | Setelah baseline dan tiga matriks, SCP-0060 menguji insiden dua revisi, satu Manager minimal, satu Gateway dan dua Worker lab. Batasi satu putaran pada 4 HO. Tahan fondasi bila diagnosis atau tindakan aman belum terbukti. |
+| M1 | Fondasi monorepo dan identitas, dua Worker terdaftar, satu aplikasi contoh berjalan, doctor baca saja dan perbedaan Running dan Ready terlihat. Website dan Docs sebatas kerangka. |
+| M2 | Deploy melalui CLI dan Console menghasilkan respons HTTPS dari dua replica sehat. Uji atribusi trafik per revisi, diagnosis, uji baca bisnis, konflik snapshot dan status rollback sejak preview. |
+| M3 | Pilot internal dengan drain, rollback, pemulihan, backup, observabilitas, Website dan Docs. Syarat lulus mencakup 10 KPI dan 26 kasus T01 sampai T16 serta T21 sampai T30. |
+| M4 | Rilis produksi P1 dengan build, approval, ACME, dua Gateway, pemulihan data dan pengujian T01 sampai T30 beserta 10 KPI dan NFR. |
 
-P0 mencakup M0 sampai M3. P1 melengkapi M4. Pisahkan P2 sebagai backlog tertunda dan jangan menghitungnya dalam target v1. Pastikan setiap requirement aktif punya pemilik dan setiap dependensi mengarah pada pekerjaan yang valid. Tandai konflik atau siklus sebelum lanjut.
+P0 mencakup M0, M0b, M1, M2 dan M3. P1 melengkapi M4. Pisahkan P2 sebagai backlog tertunda dan jangan menghitungnya dalam target v1. Pastikan setiap requirement aktif punya pemilik dan setiap dependensi mengarah pada pekerjaan yang valid. Tandai konflik atau siklus sebelum lanjut.
 
 ## Tahap 2. Susun specs dengan $architect
 
@@ -45,9 +46,11 @@ Gunakan skill `$architect` untuk setiap keputusan dan fitur aktif yang membutuhk
 2. Simpan di `<base>/specs/_root/` atau `<base>/specs/<workspace>/`. Gunakan nomor bebas berikutnya per direktori, misalnya `0001-nama-spec.md` atau `0001-nama-spec/index.md` dan `rationale.md` untuk keputusan besar. Gunakan path lengkap relatif repo sebagai identitas spec lintas workspace. Jangan menyamakan nomor spec dengan nomor scope.
 3. Gunakan template resmi skill. Sertakan ID scope terkait, sumber PRD, batas cakupan, acceptance criteria bernomor, keputusan desain, dependensi, kontrak antarkomponen, kondisi gagal, strategi pemulihan, dampak keamanan, observabilitas dan cara verifikasi sesuai relevansi. Untuk UI sertakan alur, izin, state kosong, loading, error, aksesibilitas dan komponen publik library.
 4. Isi `## Build plan` dengan tugas atomik berurutan yang mempunyai ID lokal, hasil yang dapat diperiksa, prasyarat dan bukti selesai. Pisahkan kontrak, migrasi, backend, UI, CLI, integrasi, testing dan dokumentasi jika relevan. Tulis rujukan tugas dengan pasangan path spec dan ID tugas.
-5. Untuk M0, buat spec percobaan yang menyebut lingkungan, skenario, ambang lulus, bukti yang dibutuhkan dan keputusan jika gagal. Jangan mengklaim eksperimen sudah dilakukan. Tandai keputusan hilir yang bergantung pada hasilnya sebagai bersyarat. Tetap susun bagian yang sudah diketahui.
+5. Untuk M0 dan M0b, buat spec percobaan yang menyebut lingkungan, skenario, ambang lulus, bukti yang dibutuhkan dan keputusan jika gagal. Jangan mengklaim eksperimen sudah dilakukan. Tandai keputusan hilir yang bergantung pada hasilnya sebagai bersyarat. Tetap susun bagian yang sudah diketahui.
 6. Ikuti proses konfirmasi dan pemeriksaan silang skill. Setelah dikonfirmasi, perbarui fitur terkait di scope dengan tautan spec dan 2 sampai 5 milestone ringkas hasil rangkuman Build plan. Pertahankan status `Proposed` untuk spec fitur baru sampai tahapan implementasi yang sesuai. Jangan menandai scope `done` karena dokumennya selesai.
 7. Periksa konsistensi lintas spec. Contohnya, ID deployment, generation, aturan retry, ACK Gateway, reservasi port, versi secret serta rollback harus mempunyai definisi dan sumber data yang sama di seluruh komponen.
+
+8. Jaga definisi DX-01, DX-02, OBS-04, REL-04, REL-05 dan GW-04 sesuai PRD. Uji kasus negatif secara spesifik per AC. Pisahkan simulasi, bukti kandidat dan hasil pilot. T29 mengukur diagnosis berpasangan, T30 mengukur instalasi dari VM bersih. Jangan mengklaim percepatan tanpa pembanding atau menggabungkan bukti dari kandidat berbeda.
 
 ## Tahap 3. Rencana development dan timeline dari specs
 
@@ -71,7 +74,7 @@ Tentukan urutan minimum untuk demo pertama, pilot dan produksi. Jelaskan depende
 
 ### 3. traceability.md
 
-Petakan `Bagian atau ID PRD → ID scope → path spec → AC → tugas → skenario uji → milestone`. Cakup requirement fungsional, NFR dan seluruh T01 sampai T28. Beri pemetaan tersendiri untuk P2 yang ditunda. Tampilkan jumlah requirement terpetakan, yang belum punya spec, yang belum punya uji dan daftar konflik. Jangan menyatakan seluruhnya tercakup tanpa pemeriksaan.
+Petakan `Bagian atau ID PRD → ID scope → path spec → AC → tugas → skenario uji → milestone`. Cakup requirement fungsional, NFR dan seluruh T01 sampai T30. Beri pemetaan tersendiri untuk P2 yang ditunda. Tampilkan jumlah requirement terpetakan, yang belum punya spec, yang belum punya uji dan daftar konflik. Jangan menyatakan seluruhnya tercakup tanpa pemeriksaan.
 
 ### 4. progress.md
 
@@ -79,7 +82,7 @@ Catat fase perencanaan, scope terakhir yang selesai dirancang, spec terakhir, ke
 
 ## Pemeriksaan akhir dan laporan
 
-- Periksa semua tautan relatif, keunikan ID, dependensi tanpa siklus, kesesuaian scope dengan spec, cakupan T01 sampai T28, konsistensi milestone dan total kapasitas. Perbaiki kesalahan dokumentasi yang ditemukan.
+- Periksa semua tautan relatif, keunikan ID, dependensi tanpa siklus, kesesuaian scope dengan spec, cakupan T01 sampai T30, konsistensi milestone dan total kapasitas. Perbaiki kesalahan dokumentasi yang ditemukan.
 - Jika keputusan penting masih menunggu, tandai bagian terkait sebagai sementara dan pisahkan estimasi bersyarat dari jadwal yang sudah punya dasar. Jangan menyatakan rencana final bila bagian wajib masih kosong.
 - Laporkan lokasi indeks, jumlah scope per fase, jumlah spec per workspace, jalur kritis, estimasi durasi, tiga risiko utama dan satu scope pertama yang siap dikerjakan beserta alasan serta perintah skill berikutnya. Jika belum ada yang siap, sebutkan keputusan pertama yang membukanya.
 - Berhenti setelah dokumen dan laporan selesai. Implementasi dimulai pada sesi berikutnya atas instruksi saya.

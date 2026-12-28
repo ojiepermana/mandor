@@ -22,7 +22,7 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 Menghindari rilis ganda saat respons hilang atau pemilik tugas mati.
 
-**Done when:** Seratus replay menghasilkan satu perubahan dan pemegang sewa lama tidak bisa menyelesaikan job.
+**Done when:** Seratus replay sesudah respons 202 hilang memberi satu deployment dan satu efek per langkah. Klaim lama tertolak dan retry manual meninggalkan jejak audit.
 
 `SCP-0020` · M2 · P0 · Dependensi [SCP-0018](../mandor-manager/scope.md#scp-0018) · PRD 10, 21, 22, 23, REC-01, REC-02, REC-03, API-02, DATA-02 · Area sasaran `crates/mandor-jobs/`, `crates/mandor-manager/` · Needs spec: yes
 
@@ -30,7 +30,7 @@ Menghindari rilis ganda saat respons hilang atau pemilik tugas mati.
 - [ ] Build it: `/develop SCP-0020 Memulihkan job tanpa mengulangi efek`
   - [ ] Antrean jatuh tempo terindeks serta command tetap lintas percobaan (AC-1)
   - [ ] Jumlah efek dan jadwal terbukti (AC-2)
-  - [ ] Prosedur retry manual teraudit (AC-3)
+  - [ ] Pemulihan manual memakai kunci efek semula dan tercatat di audit (AC-3)
 - [ ] Verify it: `/check verify SCP-0020 Memulihkan job tanpa mengulangi efek`
 - [ ] Test it: `/test SCP-0020 Memulihkan job tanpa mengulangi efek`
 - [ ] Review it: `/check review SCP-0020 Memulihkan job tanpa mengulangi efek`

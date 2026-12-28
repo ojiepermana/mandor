@@ -12,11 +12,33 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 | # | Feature | Phase | Status |
 | --- | --- | --- | --- |
+| 59 | Mengukur diagnosis awal dan memilih calon pilot · `SCP-0059` | M0 · P0 | in-progress |
 | 3 | Membuktikan komponen web dan generator SDK kompatibel · `SCP-0003` | M0 · P0 | in-progress |
+| 60 | Menguji diagnosis rilis campuran di lab · `SCP-0060` | M0b · P0 | in-progress |
 | 4 | Membangun satu binary dan tiga aplikasi terpisah · `SCP-0004` | M1 · P0 | in-progress |
 | 5 | Menolak perubahan yang melanggar standar proyek · `SCP-0005` | M1 · P0 | in-progress |
 
 ## M0
+
+<a id="scp-0059"></a>
+
+### 59. Mengukur diagnosis awal dan memilih calon pilot · in-progress
+
+Menyiapkan pembanding yang adil dan memeriksa apakah trafik API cukup untuk keputusan pilot.
+
+**Done when:** Baseline proses saat ini memuat durasi, hasil setiap percobaan dan batas interpretasi.
+
+`SCP-0059` · M0 · P0 · Dependensi tanpa pendahulu · PRD 01, 27, 32, DX-01, MIG-02 · Area sasaran `docs/engineering/` · Needs spec: yes
+
+- [x] Design it (spec): `/architect SCP-0059 Mengukur diagnosis awal dan memilih calon pilot` · [docs/specs/_root/0011-baseline-diagnosis.md](../../specs/_root/0011-baseline-diagnosis.md)
+- [ ] Build it: `/develop SCP-0059 Mengukur diagnosis awal dan memilih calon pilot`
+  - [ ] Pemilik menetapkan API HTTP stateless, profil trafik dan keputusan kecukupan sampel. (AC-1)
+  - [ ] QA menyepakati pasangan kasus, rubrik, timeout dan penilaian tindakan berbahaya sebelum sesi. (AC-2)
+  - [ ] Baseline proses saat ini memuat durasi, hasil setiap percobaan dan batas interpretasi. (AC-3)
+- [ ] Verify it: `/check verify SCP-0059 Mengukur diagnosis awal dan memilih calon pilot`
+- [ ] Test it: `/test SCP-0059 Mengukur diagnosis awal dan memilih calon pilot`
+- [ ] Review it: `/check review SCP-0059 Mengukur diagnosis awal dan memilih calon pilot`
+- [ ] Document it: `/document SCP-0059 Mengukur diagnosis awal dan memilih calon pilot`
 
 <a id="scp-0003"></a>
 
@@ -39,17 +61,39 @@ Mencari satu kombinasi paket yang dapat dipasang ulang untuk tiga aplikasi.
 - [ ] Document it: `/document SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
 
 
+## M0b
+
+<a id="scp-0060"></a>
+
+### 60. Menguji diagnosis rilis campuran di lab · in-progress
+
+Menguji apakah operator dapat memilih langkah aman dari satu ringkasan sebelum membangun fondasi lengkap.
+
+**Done when:** Operator independen mengenali revisi terdampak, menjelaskan bukti dan memilih langkah aman tanpa SSH. Simulasi ditandai.
+
+`SCP-0060` · M0b · P0 · Dependensi [SCP-0001](../mandor-runtime-kiri/scope.md#scp-0001), [SCP-0002](../mandor-gateway/scope.md#scp-0002), [SCP-0003](fondasi.md#scp-0003), [SCP-0059](fondasi.md#scp-0059) · PRD 01, 11, 14, 25, DX-01, OBS-04, REL-04, REL-05 · Area sasaran `tests/e2e/`, `tests/failure/` · Needs spec: yes
+
+- [x] Design it (spec): `/architect SCP-0060 Menguji diagnosis rilis campuran di lab` · [docs/specs/_root/0012-prototipe-diagnosis.md](../../specs/_root/0012-prototipe-diagnosis.md)
+- [ ] Build it: `/develop SCP-0060 Menguji diagnosis rilis campuran di lab`
+  - [ ] Dua versi sintetis pada dua Worker memberi respons pembeda melalui satu Gateway. Manager minimal mencatat pilihan dan hasil. (AC-1)
+  - [ ] Ringkasan memisahkan respons per revisi, probe, nol dan data usang saat satu versi gagal uji bisnis. (AC-2)
+  - [ ] Operator independen mengenali revisi terdampak, menjelaskan bukti dan memilih langkah aman tanpa SSH. Simulasi ditandai. (AC-3)
+- [ ] Verify it: `/check verify SCP-0060 Menguji diagnosis rilis campuran di lab`
+- [ ] Test it: `/test SCP-0060 Menguji diagnosis rilis campuran di lab`
+- [ ] Review it: `/check review SCP-0060 Menguji diagnosis rilis campuran di lab`
+- [ ] Document it: `/document SCP-0060 Menguji diagnosis rilis campuran di lab`
+
 ## M1
 
 <a id="scp-0004"></a>
 
 ### 4. Membangun satu binary dan tiga aplikasi terpisah · in-progress
 
-Memberi tim struktur yang dapat dijalankan dari satu checkout.
+Setelah prototipe M0b lulus, siapkan struktur yang dapat dijalankan dari satu checkout.
 
 **Done when:** Binary menampilkan versi secara lokal dan tiga target menghasilkan keluaran terpisah tanpa dependensi privat di situs publik.
 
-`SCP-0004` · M1 · P0 · Dependensi [SCP-0001](../mandor-runtime-kiri/scope.md#scp-0001), [SCP-0002](../mandor-gateway/scope.md#scp-0002), [SCP-0003](fondasi.md#scp-0003) · PRD 04, 31, REPO-01, REPO-02, REPO-03, UI-00 · Area sasaran `apps/mandor/`, `crates/`, `packages/` · Needs spec: yes
+`SCP-0004` · M1 · P0 · Dependensi [SCP-0060](fondasi.md#scp-0060) · PRD 04, 31, REPO-01, REPO-02, REPO-03, UI-00 · Area sasaran `apps/mandor/`, `crates/`, `packages/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0004 Membangun satu binary dan tiga aplikasi terpisah` · [docs/specs/_root/0002-fondasi-monorepo/index.md](../../specs/_root/0002-fondasi-monorepo/index.md)
 - [ ] Build it: `/develop SCP-0004 Membangun satu binary dan tiga aplikasi terpisah`

@@ -7,9 +7,9 @@
 
 Mengukur kehilangan data dan waktu pemulihan pada skala acuan. Pencadangan dasar mingguan dan arsip WAL kontinu menjadi pendekatan yang diusulkan. Pemulihan dapat diarahkan ke titik sebelum insiden.
 
-[SCP-0047](../../scope/_root/operasi.md#scp-0047) · M4 · P1 · _root · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 26, DR-01, DR-02  
-Prasyarat teknis · [SCP-0041](0007-pilot-internal/index.md).  
+[SCP-0047](../../scope/_root/operasi.md#scp-0047) · M4 · P1 · _root · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 26, DR-01, DR-02<br>
+Prasyarat teknis · [SCP-0041](0007-pilot-internal/index.md).<br>
 Area sasaran · `tests/failure/`, `docs/engineering/`.
 
 Tambahan produksi sesudah pilot. Semua syarat P0 tetap berlaku.
@@ -91,7 +91,7 @@ Arsip diperiksa → restore terpisah → baca saja → rekonsiliasi → verifika
 
 - AC-1 · Siapkan salinan dasar mingguan serta retensi. Periksa arsip terenkripsi di lokasi kedua.
 - AC-2 · Hilangkan satu segmen dari salinan latihan lalu ulangi dengan arsip lengkap dan CA yang dipulihkan.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T19. Akses di luar izin tidak boleh membuka data privat.
+- AC-3 · Ukur RPO dan RTO T19. Setelah restore, pastikan data trafik lama tampak usang sampai laporan baru diterima dan bukti skema diverifikasi kembali.
 
 ## Build plan
 
@@ -119,7 +119,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/_root/0008-pemuliha
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 26, DR-01, DR-02 dan [SCP-0047](../../scope/_root/operasi.md#scp-0047).
+**Project sources** · [PRD v1.2](../../prd.md), 26, DR-01, DR-02 dan [SCP-0047](../../scope/_root/operasi.md#scp-0047).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

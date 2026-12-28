@@ -7,9 +7,9 @@
 
 Membuat hasil pemeriksaan lokal dan integrasi otomatis dapat dibandingkan. Satu pemeriksaan lokal dan CI yang setara menjadi pendekatan yang diusulkan. Kesalahan dapat diulang oleh penulis perubahan.
 
-[SCP-0005](../../scope/_root/fondasi.md#scp-0005) · M1 · P0 · _root · CROSS-CUTTING · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 31, REPO-03, REPO-04  
-Prasyarat teknis · [SCP-0004](0002-fondasi-monorepo/index.md).  
+[SCP-0005](../../scope/_root/fondasi.md#scp-0005) · M1 · P0 · _root · CROSS-CUTTING · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 31, REPO-03, REPO-04<br>
+Prasyarat teknis · [SCP-0004](0002-fondasi-monorepo/index.md).<br>
 Area sasaran · `scripts/`, `.github/workflows/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -95,7 +95,7 @@ Satu laporan per commit, target dan pemeriksaan. Menunggu → lulus atau gagal.
 
 - AC-1 · Catat standar dari fondasi aktual. Periksa konvensi dan pemilik per area.
 - AC-2 · Bandingkan laporan sebelum dan sesudah memperbaiki impor terlarang.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T27, T28. Akses di luar izin tidak boleh membuka data privat.
+- AC-3 · Jalankan ulang T27 dan T28 dengan kontrak trafik yang berubah. CI dan pemeriksaan lokal harus mendeteksi konsumen usang yang sama.
 
 ## Build plan
 
@@ -122,7 +122,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/_root/0003-standar-
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 31, REPO-03, REPO-04 dan [SCP-0005](../../scope/_root/fondasi.md#scp-0005).
+**Project sources** · [PRD v1.2](../../prd.md), 31, REPO-03, REPO-04 dan [SCP-0005](../../scope/_root/fondasi.md#scp-0005).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

@@ -7,9 +7,9 @@
 
 Memberi tim struktur yang dapat dijalankan dari satu checkout. Satu workspace per bahasa dan proses terpisah menjadi pendekatan yang diusulkan. Satu perubahan kontrak dapat diuji terhadap semua konsumen.
 
-[SCP-0004](../../../scope/_root/fondasi.md#scp-0004) · M1 · P0 · _root · ARCHITECTURE · GA · Tracer Bullet  
-[PRD v1.1](../../../prd.md) · 04, 31, REPO-01, REPO-02, REPO-03, UI-00  
-Prasyarat teknis · [SCP-0001](../../mandor-runtime-kiri/0001-pemulihan-linux.md), [SCP-0002](../../mandor-gateway/0001-rotasi-dua-domain.md), [SCP-0003](../0001-kompatibilitas-web.md).  
+[SCP-0004](../../../scope/_root/fondasi.md#scp-0004) · M1 · P0 · _root · ARCHITECTURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../../prd.md) · 04, 31, REPO-01, REPO-02, REPO-03, UI-00<br>
+Prasyarat teknis · [SCP-0060](../0012-prototipe-diagnosis.md).<br>
 Area sasaran · `apps/mandor/`, `crates/`, `packages/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -30,7 +30,7 @@ Sebagai pengelola platform, saya ingin membangun satu binary dan tiga aplikasi t
 
 **Chosen option**: Option 1, Satu workspace per bahasa dan proses terpisah. (basis: PRD 04, 31, REPO-01, REPO-02)
 
-Satu Cargo workspace dengan apps/mandor sebagai perangkai binary, satu Angular workspace dengan tiga keluaran. Manager memuat aset Console sesuai versi pada origin admin. Gateway memproses trafik tanpa panggilan Manager atau database per permintaan. Node memulai koneksi kendali. Registry memisahkan distribusi image dari kontrol. Tidak ada Docker Engine wajib, Swarm, Kubernetes, Redis atau broker. Pada M1 binary hanya mengaktifkan jalur yang sudah tersedia. Proses P1 tetap dinonaktifkan. Kontrak dan model berdiri sendiri, tanpa impor silang implementasi daemon. Bagian ini membatasi hasil integrasi yang harus bisa didemokan, rincian scaffold diturunkan saat implementasi.
+Satu Cargo workspace dengan apps/mandor sebagai perangkai binary, satu Angular workspace dengan tiga keluaran. Manager memuat aset Console sesuai versi pada origin admin. Gateway memproses trafik tanpa panggilan Manager atau database per permintaan. Node memulai koneksi kendali. Registry memisahkan distribusi image dari kontrol. Tidak ada Docker Engine wajib, Swarm, Kubernetes, Redis atau broker. M1 membuktikan pemisahan tiga kerangka. Isi kedua situs masuk M3. Pada M1 binary hanya mengaktifkan jalur yang sudah tersedia. Proses P1 tetap dinonaktifkan. Kontrak dan model berdiri sendiri, tanpa impor silang implementasi daemon. Bagian ini membatasi hasil integrasi yang harus bisa didemokan, rincian scaffold diturunkan saat implementasi.
 
 ## Rationale
 
@@ -82,8 +82,8 @@ Satu revisi sumber menghasilkan binary dan tiga direktori keluaran. Identitas ri
 **Critical test scenarios**
 
 - AC-1 · Satukan target Rust dan bukti versi lokal. Periksa binary mandor dapat diidentifikasi.
-- AC-2 · Putus akses Manager, buka kedua situs dan jalankan bantuan terminal.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T27. Akses di luar izin tidak boleh membuka data privat.
+- AC-2 · Putus akses Manager, buka kedua kerangka statis dan jalankan bantuan terminal.
+- AC-3 · T27 membangun tiga kerangka dari checkout bersih setelah M0b. Pastikan artefak publik bebas dari fixture privat prototipe.
 
 ## Build plan
 
@@ -91,7 +91,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/_root/0002-fondasi-
 
 | ID | Prasyarat | Pekerjaan | Bukti selesai | AC | HO |
 | --- | --- | --- | --- | --- | --- |
-| B01 | SCP-0001, SCP-0002, SCP-0003 | Satukan target Rust dan bukti versi lokal | binary mandor dapat diidentifikasi | AC-1 | 1 |
+| B01 | SCP-0060 | Satukan target Rust dan bukti versi lokal | binary mandor dapat diidentifikasi | AC-1 | 1 |
 | B02 | B01 | Buktikan tiga target web terisolasi | tiga keluaran terpisah | AC-1 | 2 |
 | B03 | B02 | Periksa batas dependensi dan jalur aset | graf konsumen tervalidasi | AC-2 | 1 |
 | B04 | B03 | Ulangi build bersih dan catat cara reproduksi | laporan build monorepo | AC-3 | 1 |

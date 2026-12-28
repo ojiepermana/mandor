@@ -22,15 +22,15 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 Menentukan runtime yang layak untuk aplikasi privat sebelum memberi akses host.
 
-**Done when:** Seluruh batas wajib efektif, inventaris pulih sesudah tiga jenis restart dan tidak ada salinan tambahan.
+**Done when:** Sembilan restart memenuhi batas resource dan menghasilkan satu assignment per putaran. Setelah reboot, proses yang memerlukan berkas menunggu pemulihan tmpfs, lalu lulus tiga probe baru.
 
-`SCP-0001` · M0 · P0 · Dependensi tanpa pendahulu · PRD 07, 32, KIR-01, KIR-02 · Area sasaran `crates/mandor-runtime-kiri/`, `tests/contract/` · Needs spec: yes
+`SCP-0001` · M0 · P0 · Dependensi tanpa pendahulu · PRD 07, 17, 32, KIR-01, KIR-02, SEC-03 · Area sasaran `crates/mandor-runtime-kiri/`, `tests/contract/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0001 Membuktikan pemulihan container pada Worker Linux` · [docs/specs/mandor-runtime-kiri/0001-pemulihan-linux.md](../../specs/mandor-runtime-kiri/0001-pemulihan-linux.md)
 - [ ] Build it: `/develop SCP-0001 Membuktikan pemulihan container pada Worker Linux`
-  - [ ] Inventaris Linux sebelum dan sesudah serta sembilan jejak boot dan probe (AC-1)
+  - [ ] Sembilan jejak restart, batas resource dan probe pada satu assignment (AC-1)
   - [ ] Hasil penolakan serta bukti stop (AC-2)
-  - [ ] Keputusan per kemampuan dan prosedur pengulangan (AC-3)
+  - [ ] Keputusan per versi dengan bukti start sesudah pemulihan tmpfs (AC-3)
 - [ ] Verify it: `/check verify SCP-0001 Membuktikan pemulihan container pada Worker Linux`
 - [ ] Test it: `/test SCP-0001 Membuktikan pemulihan container pada Worker Linux`
 - [ ] Review it: `/check review SCP-0001 Membuktikan pemulihan container pada Worker Linux`

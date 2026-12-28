@@ -25,15 +25,15 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 Menguji isolasi domain serta kesinambungan koneksi.
 
-**Done when:** Rotasi tidak memutus koneksi yang sudah terbentuk, domain kedua tetap sama dan kunci salah ditolak.
+**Done when:** Rotasi A mempertahankan koneksi dan sertifikat B. Setelah crash, klien hanya melihat pasangan rute dan sertifikat yang disahkan, dan ACK cocok dengan pasangan aktif.
 
-`SCP-0002` · M0 · P0 · Dependensi tanpa pendahulu · PRD 14, 15, 32, GW-01, TLS-01 · Area sasaran `crates/mandor-gateway/`, `tests/contract/` · Needs spec: yes
+`SCP-0002` · M0 · P0 · Dependensi tanpa pendahulu · PRD 14, 15, 32, GW-01, GW-02, TLS-01 · Area sasaran `crates/mandor-gateway/`, `tests/contract/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif` · [docs/specs/mandor-gateway/0001-rotasi-dua-domain.md](../../specs/mandor-gateway/0001-rotasi-dua-domain.md)
 - [ ] Build it: `/develop SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
-  - [ ] Dua respons dengan identitas pembeda serta jejak handshake serta kontinuitas A dan B (AC-1)
-  - [ ] Matriks penolakan TLS serta catatan pemilihan versi terakhir (AC-2)
-  - [ ] Batas dukungan dan prosedur rotasi (AC-3)
+  - [ ] Identitas backend, sidik sertifikat dan kontinuitas koneksi A dan B (AC-1)
+  - [ ] Matriks penolakan TLS dan crash pada kedua urutan kedatangan (AC-2)
+  - [ ] Kecocokan pasangan aktif dengan ACK setelah restart (AC-3)
 - [ ] Verify it: `/check verify SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
 - [ ] Test it: `/test SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
 - [ ] Review it: `/check review SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
@@ -48,15 +48,15 @@ Menguji isolasi domain serta kesinambungan koneksi.
 
 Menjaga permintaan tetap pada konfigurasi sah saat versi berganti.
 
-**Done when:** Snapshot rusak ditolak, host privat di listener publik memberi 404 dan tujuan tidak sehat tidak dipilih.
+**Done when:** Gateway menolak snapshot rusak. Saat A dipulihkan, rute baru B bertahan. Jumlah respons per revisi cocok dengan klien meski rute berubah, dan laporan usang dapat dibedakan dari nol.
 
-`SCP-0023` · M2 · P0 · Dependensi [SCP-0018](../mandor-manager/scope.md#scp-0018) · PRD 13, 14, 15, NET-06, GW-01, GW-02, GW-03 · Area sasaran `crates/mandor-gateway/`, `crates/mandor-manager/` · Needs spec: yes
+`SCP-0023` · M2 · P0 · Dependensi [SCP-0018](../mandor-manager/scope.md#scp-0018) · PRD 11, 13, 14, 15, 25, NET-06, GW-01, GW-02, GW-03, GW-04, OBS-04, REL-04, DX-01 · Area sasaran `crates/mandor-gateway/`, `crates/mandor-manager/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0023 Mengaktifkan rute privat dan publik secara atomik` · [docs/specs/mandor-gateway/0002-snapshot-dan-rute.md](../../specs/mandor-gateway/0002-snapshot-dan-rute.md)
 - [ ] Build it: `/develop SCP-0023 Mengaktifkan rute privat dan publik secara atomik`
-  - [ ] Tujuan kanonik unik serta respons host dan prefix benar (AC-1)
-  - [ ] Konfigurasi lama tetap sah (AC-2)
-  - [ ] Matriks respons proxy (AC-3)
+  - [ ] Pemilihan sehat dan respons per revisi cocok dengan klien (AC-1)
+  - [ ] Penolakan snapshot rusak dan pemulihan A tanpa mengubah B (AC-2)
+  - [ ] Matriks trafik campuran, nol dan data usang (AC-3)
 - [ ] Verify it: `/check verify SCP-0023 Mengaktifkan rute privat dan publik secara atomik`
 - [ ] Test it: `/test SCP-0023 Mengaktifkan rute privat dan publik secara atomik`
 - [ ] Review it: `/check review SCP-0023 Mengaktifkan rute privat dan publik secara atomik`
@@ -68,7 +68,7 @@ Menjaga permintaan tetap pada konfigurasi sah saat versi berganti.
 
 Mengikat domain terverifikasi ke sertifikat yang dapat diganti tanpa mengganggu domain lain.
 
-**Done when:** Nama asing dan sertifikat kedaluwarsa ditolak, rotasi yang sah mempertahankan koneksi aktif.
+**Done when:** Rotasi sah mempertahankan koneksi. Setelah restart, kedua domain memakai pasangan rute dan sertifikat sesuai penanda aktif. Nama asing dan sertifikat kedaluwarsa tertolak.
 
 `SCP-0024` · M2 · P0 · Dependensi [SCP-0019](../mandor-manager/scope.md#scp-0019), [SCP-0023](scope.md#scp-0023) · PRD 15, TLS-01, GW-02 · Area sasaran `crates/mandor-gateway/`, `crates/mandor-manager/` · Needs spec: yes
 
@@ -76,7 +76,7 @@ Mengikat domain terverifikasi ke sertifikat yang dapat diganti tanpa mengganggu 
 - [ ] Build it: `/develop SCP-0024 Melayani HTTPS dengan sertifikat impor`
   - [ ] Kepemilikan domain tersimpan serta dua handshake sah (AC-1)
   - [ ] Penolakan tanpa salah sertifikat (AC-2)
-  - [ ] Panduan dan jejak aktivasi (AC-3)
+  - [ ] Kecocokan pasangan, penanda dan ACK setelah restart (AC-3)
 - [ ] Verify it: `/check verify SCP-0024 Melayani HTTPS dengan sertifikat impor`
 - [ ] Test it: `/test SCP-0024 Melayani HTTPS dengan sertifikat impor`
 - [ ] Review it: `/check review SCP-0024 Melayani HTTPS dengan sertifikat impor`
@@ -91,15 +91,15 @@ Mengikat domain terverifikasi ke sertifikat yang dapat diganti tanpa mengganggu 
 
 Memastikan seluruh jalur trafik berpindah bersama atau berhenti dengan aman.
 
-**Done when:** Konfirmasi yang hilang membekukan drain, koneksi panjang dapat tersambung lagi dan port lama tetap terlindungi.
+**Done when:** Hilang satu ACK menahan drain dan port lama. Setelah konvergen, klien SSE dan WebSocket dapat tersambung kembali dan penghitung dua Gateway tetap sesuai hasil klien.
 
-`SCP-0044` · M4 · P1 · Dependensi [SCP-0041](../_root/operasi.md#scp-0041) · PRD 05, 13, 14, 15, NET-03, NET-05, GW-01, GW-02 · Area sasaran `crates/mandor-gateway/`, `crates/mandor-manager/` · Needs spec: yes
+`SCP-0044` · M4 · P1 · Dependensi [SCP-0041](../_root/operasi.md#scp-0041) · PRD 05, 13, 14, 15, 25, NET-03, NET-05, GW-01, GW-02, GW-04, OBS-04 · Area sasaran `crates/mandor-gateway/`, `crates/mandor-manager/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0044 Melayani koneksi panjang melalui dua Gateway` · [docs/specs/mandor-gateway/0004-dua-gateway.md](../../specs/mandor-gateway/0004-dua-gateway.md)
 - [ ] Build it: `/develop SCP-0044 Melayani koneksi panjang melalui dua Gateway`
   - [ ] Daftar wajib per snapshot serta klien SSE dan WebSocket pulih (AC-1)
-  - [ ] Rekaman ACK serta putus paksa (AC-2)
-  - [ ] Panduan kembali ke kelompok (AC-3)
+  - [ ] Bukti ACK, penghitung dua Gateway dan rute layanan lain (AC-2)
+  - [ ] Hasil reconnect, perlindungan port dan kelengkapan laporan (AC-3)
 - [ ] Verify it: `/check verify SCP-0044 Melayani koneksi panjang melalui dua Gateway`
 - [ ] Test it: `/test SCP-0044 Melayani koneksi panjang melalui dua Gateway`
 - [ ] Review it: `/check review SCP-0044 Melayani koneksi panjang melalui dua Gateway`

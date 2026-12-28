@@ -7,9 +7,9 @@
 
 Mencocokkan riwayat, slot dan rute dengan respons dari luar. Linimasa tunggal berbasis ID Manager menjadi pendekatan yang diusulkan. Terminal dan browser dapat mengamati operasi yang sama.
 
-[SCP-0028](../../scope/mandor-console/scope.md#scp-0028) · M2 · P0 · mandor-console · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 01, 03, 20, 21, US-01, UI-03, UI-04, UI-05, CLI-06  
-Prasyarat teknis · [SCP-0026](../mandor-cli/0002-deploy-terminal.md), [SCP-0027](0002-proyek-dan-layanan.md).  
+[SCP-0028](../../scope/mandor-console/scope.md#scp-0028) · M2 · P0 · mandor-console · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 01, 03, 20, 21, US-01, UI-03, UI-04, UI-05, CLI-06, DX-01, OBS-04, REL-04, REL-05<br>
+Prasyarat teknis · [SCP-0026](../mandor-cli/0002-deploy-terminal.md), [SCP-0027](0002-proyek-dan-layanan.md).<br>
 Area sasaran · `apps/mandor-console/`, `tests/e2e/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,19 +18,19 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Frontend menangani bagian ini di `mandor-console`. Mencocokkan riwayat, slot dan rute dengan respons dari luar.
 
-Target M2 memerlukan bukti pada batas komponen ini. Kedua cara deploy menghasilkan HTTPS dua slot dalam target 15 menit dan ID tiap operasi cocok di kedua klien.
+Target M2 memerlukan bukti pada batas komponen ini. CLI dan Console membuktikan HTTPS dua slot dalam 15 menit. Untuk 100 permintaan lab, hitungan per revisi sama dengan hasil klien. Keduanya membedakan nol dari data usang.
 
 ## Requirements
 
 **User stories**
 
-Sebagai operator, saya ingin membuktikan rilis HTTPS yang sama di dua antarmuka. Tujuan saya adalah mencocokkan riwayat, slot dan rute dengan respons dari luar.
+Sebagai operator, saya perlu membedakan revisi yang siap dari revisi yang benar-benar menjawab pengguna, meski rute berubah saat permintaan masih berjalan.
 
 **Acceptance criteria**
 
-- **AC-1**: Rilis pertama dari setiap antarmuka mencapai HTTPS dalam 15 menit pada lingkungan awal setara dengan dua replica sehat.
-- **AC-2**: ID, digest, slot dan audit per operasi sama di CLI dan Console. Submit ganda menghasilkan satu job.
-- **AC-3**: Kedua cara deploy menghasilkan HTTPS dua slot dalam target 15 menit dan ID tiap operasi cocok di kedua klien.
+- **AC-1**: Masing-masing klien merilis dua replica sehat dengan HTTPS pertama dalam 15 menit sejak Worker dan image siap, di luar propagasi DNS. Linimasa memisahkan readiness, rute aktif, respons pengguna dan uji baca.
+- **AC-2**: ID, digest yang ditinjau, slot dan audit sama di CLI dan Console walau tag berpindah. Submit ganda menghasilkan satu job.
+- **AC-3**: CLI dan Console membuktikan HTTPS dua slot dalam 15 menit. Untuk 100 permintaan lab, hitungan per revisi sama dengan hasil klien. Keduanya membedakan nol dari data usang.
 
 ## Options considered
 
@@ -64,6 +64,20 @@ Acuan [desain bersama SCP-0009](../brand/0001-bahasa-tampilan/index.md). ShellAp
 
 **Replay B02 dan pengujian kehilangan respons.** Sebelum submit, klien menyimpan rekaman lokal terlindung per aktor dan instalasi berisi target, preview_id, If-Match, alasan tersanitasi yang sama dengan kiriman dan Idempotency-Key. Tanpa nilai secret atau token akses. Setelah restart CLI atau muat ulang browser, pastikan aktor sama dan kirim ulang permintaan identik tanpa preview baru. Manager memeriksa hak saat ini lalu hasil idempotensi sebelum expiry preview dan versi. Selama 24 jam hasil commit lama tetap berlaku. Jika tidak ada bukti dan preview habis, minta preview serta konfirmasi baru. Hapus rekaman setelah ID tersimpan atau batas replay berlalu.
 
+### Bukti yang dilihat operator
+
+Buka satu halaman untuk melihat layanan, environment, revisi sasaran, slot dan revisi yang menjawab dalam lima menit terakhir. Gunakan GET layanan atau deployment menurut [SCP-0008](../mandor-contracts/0001-kontrak-kendali/index.md). Muat ulang dari Manager setelah resync. Pertahankan izin tampilan saat memilih detail. Tampilkan tiga kelompok bukti.
+
+| Data Manager | Tampilan dan keputusan |
+| --- | --- |
+| `traffic` | Untuk tiap revisi dan slot, tampilkan `forwarded`, `responses`, `app_5xx`, `gateway_errors`, `last_response_at` dan `observed_at`. Gunakan identitas saat Gateway memilih upstream. Pisahkan `user`, `synthetic` dan `probe`. Kegagalan sebelum pemilihan tetap di tingkat rute. |
+| `diagnosis` | Tampilkan tahap, `code`, `evidence`, `observed_at` dan `next_action`. Bedakan proses hidup, probe lokal, probe Gateway, ACK rute, hasil fungsi bisnis dan respons aplikasi. Jelaskan bukti yang kurang bila hasil belum pasti. |
+| `rollback` | Sajikan `mode`, `target_revision_id`, `reasons` dan `evidence_id` menurut [preview](0002-proyek-dan-layanan.md). Bila target atau bukti null, tampilkan alasannya. Hanya tawarkan tindakan yang diizinkan Manager. |
+
+Gateway mengirim laporan setiap lima detik. Saat laporan lengkap dan segar, bedakan “Rute aktif, belum ada trafik pengguna” dari “Permintaan diteruskan, belum ada respons aplikasi”. Sembunyikan rasio bila penyebut nol. Jika laporan hilang, parsial atau berumur lebih dari 15 detik, tampilkan cakupan serta waktu terakhir dan tandai usang meski SSE masih terhubung. Ketiadaan pengguna tidak menghambat rilis teknis.
+
+Perlihatkan hasil uji baca terdaftar selama observasi tiap slot 30 detik dan observasi akhir 60 detik. Uji wajib yang gagal atau belum tersedia menahan langkah berikutnya. Tampilkan versi yang dilindungi dan alasan dari Manager. Satu respons pengguna gagal saja tidak memicu rollback. T29 mengukur waktu operator menyebut seluruh revisi yang menjawab sejak halaman dibuka sesuai §01.
+
 **Data model sketch** dan **State transitions**
 
 Timeline per deployment_id dan cursor. Menunggu → diterima → berjalan → berhasil atau gagal. Jendela baru membaca status yang sama.
@@ -72,16 +86,16 @@ Timeline per deployment_id dan cursor. Menunggu → diterima → berjalan → be
 
 | Endpoint atau tindakan | Method | Key inputs | Key outputs | Auth | Key errors |
 | --- | --- | --- | --- | --- | --- |
-| /api/v1/deployments/{id} | GET | deployment_id dan cursor | langkah, slot, status rute, aktor dan durasi | Alamat upstream disamarkan menurut izin. Hak aksi berasal dari Manager, sumber audit console atau cli. | Koneksi terputus menampilkan waktu terakhir, baca ulang sesudah resync. Klik ulang mempertahankan kunci asli. |
+| /api/v1/deployments/{id} | GET | deployment_id dan cursor | langkah, slot, status rute, aktor, durasi, traffic, diagnosis dan rollback | Alamat upstream disamarkan menurut izin. Hak aksi berasal dari Manager, sumber audit console atau cli. | Koneksi terputus menampilkan waktu terakhir, baca ulang sesudah resync. Klik ulang mempertahankan kunci asli. |
 
 **Value sourcing**
 
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
-| GET /api/v1/deployments/{id} | langkah, slot, status rute, aktor dan durasi | Deployment, deployment_steps, gateway_acks dan audit Manager. Durasi sejak Worker siap dan image tersedia sampai respons HTTPS klien |
-| Verifikasi | penerimaan M2 | Bukti B01, B02, B03, B04 dan bukti lokal terkait T12, T22 |
+| GET /api/v1/deployments/{id} | langkah, slot, status rute, aktor, durasi, traffic, diagnosis dan rollback | Proyeksi deployment, langkah, ACK, audit, agregat Gateway, hasil uji baca dan keputusan pemulihan dari Manager. Durasi sejak Worker siap dan image tersedia sampai respons HTTPS klien |
+| Verifikasi | rekonsiliasi per revisi dan laporan M2 | Bukti B01–B05 untuk T06, T12, T22, T29. Saat penerimaan, sertakan candidate_id, kasus, putaran dan hasil klien serta inventaris sebelum dan sesudah yang telah disaring. |
 
-**Key invariants** · ID, digest, slot dan audit per operasi sama di CLI dan Console. Submit ganda menghasilkan satu job.
+**Key invariants** · ID, digest yang ditinjau, slot dan audit sama di CLI dan Console walau tag berpindah. Submit ganda menghasilkan satu job.
 
 **Security model** · Alamat upstream disamarkan menurut izin. Hak aksi berasal dari Manager, sumber audit console atau cli.
 
@@ -91,9 +105,9 @@ Timeline per deployment_id dan cursor. Menunggu → diterima → berjalan → be
 
 **Critical test scenarios**
 
-- AC-1 · Hubungkan aksi deploy dan status awal. Periksa satu ID terlihat di browser.
-- AC-2 · Reset sesi saat SSE aktif, ulangi submit dan cocokkan linimasa kedua klien dengan jejak server.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T12, T22. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Gunakan dua lingkungan setara dan ukur HTTPS dari klien eksternal. Saat kedua probe memberi 200, gagalkan uji baca revisi baru. Pastikan linimasa menampilkan alasan pergantian tertahan.
+- AC-2 · Reset sesi saat SSE aktif dan ulangi submit. Pindahkan tag setelah preview CLI, terapkan ID semula dan periksa digest, satu job, aktor, slot dan audit di kedua klien.
+- AC-3 · T22 · Kirim 100 permintaan lab selama dua revisi aktif. Selesaikan sebagian sesudah rute berubah dan cocokkan agregat dengan identitas revisi pada respons lab. Ulangi hanya dengan probe, lalu hentikan laporan selama lebih dari 15 detik. Periksa label nol, data usang dan pemulihan tanpa hitung ganda di kedua klien.
 
 ## Build plan
 
@@ -102,10 +116,10 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-console/0003
 | ID | Prasyarat | Pekerjaan | Bukti selesai | AC | HO |
 | --- | --- | --- | --- | --- | --- |
 | B01 | SCP-0026, SCP-0027 | Hubungkan aksi deploy dan status awal | satu ID terlihat di browser | AC-1 | 1 |
-| B02 | B01 | Tampilkan tahap, slot dan trafik | linimasa dari bukti Manager | AC-1 | 2 |
-| B03 | B02 | Pulihkan stream dan konflik | status sinkron sesudah resync | AC-1 | 2 |
-| B04 | B03 | Jalankan dua jalur deploy dan ukur HTTPS | dua transkrip serta durasi dari klien | AC-2 | 2 |
-| B05 | B04 | Tinjau demo dan dokumentasikan bukti | penerimaan M2 | AC-3 | 1 |
+| B02 | B01 | Pisahkan readiness, rute, uji baca dan respons per revisi | linimasa dengan usia serta cakupan data | AC-1 | 3 |
+| B03 | B02 | Pulihkan stream, konflik dan laporan terlambat | status sinkron sesudah resync | AC-1 | 2 |
+| B04 | B03 | Uji tag berpindah, replay dan HTTPS dari dua klien | dua transkrip dengan digest, audit dan durasi | AC-2 | 2 |
+| B05 | B04 | Bandingkan 100 respons, trafik sepi dan data usang | rekonsiliasi per revisi dan laporan M2 | AC-3 | 2 |
 
 ## Consequences
 
@@ -117,11 +131,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-console/0003
 
 ## Follow-up
 
-- [ ] Sertakan penerimaan M2 dalam tinjauan GA dan catatan rilis.
+- [ ] Sertakan rekonsiliasi per revisi dan laporan M2 dalam tinjauan GA dan catatan rilis.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 01, 03, 20, 21, US-01, UI-03, UI-04, UI-05, CLI-06 dan [SCP-0028](../../scope/mandor-console/scope.md#scp-0028).
+**Project sources** · [PRD v1.2](../../prd.md), 01, 03, 20, 21, US-01, UI-03, UI-04, UI-05, CLI-06, DX-01, OBS-04, REL-04, REL-05 dan [SCP-0028](../../scope/mandor-console/scope.md#scp-0028).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

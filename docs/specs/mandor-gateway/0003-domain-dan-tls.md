@@ -7,9 +7,9 @@
 
 Mengikat domain terverifikasi ke sertifikat yang dapat diganti tanpa mengganggu domain lain. Kunci terpisah dari snapshot rute menjadi pendekatan yang diusulkan. Material TLS hanya sampai ke Gateway berwenang.
 
-[SCP-0024](../../scope/mandor-gateway/scope.md#scp-0024) · M2 · P0 · mandor-gateway · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 15, TLS-01, GW-02  
-Prasyarat teknis · [SCP-0019](../mandor-manager/0004-versi-secret.md), [SCP-0023](0002-snapshot-dan-rute.md).  
+[SCP-0024](../../scope/mandor-gateway/scope.md#scp-0024) · M2 · P0 · mandor-gateway · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 15, TLS-01, GW-02<br>
+Prasyarat teknis · [SCP-0019](../mandor-manager/0004-versi-secret.md), [SCP-0023](0002-snapshot-dan-rute.md).<br>
 Area sasaran · `crates/mandor-gateway/`, `crates/mandor-manager/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,7 +18,7 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Jaringan menangani bagian ini di `mandor-gateway`. Mengikat domain terverifikasi ke sertifikat yang dapat diganti tanpa mengganggu domain lain.
 
-Target M2 memerlukan bukti pada batas komponen ini. Nama asing dan sertifikat kedaluwarsa ditolak, rotasi yang sah mempertahankan koneksi aktif.
+Target M2 memerlukan bukti pada batas komponen ini. Rotasi sah mempertahankan koneksi. Setelah restart, kedua domain memakai pasangan rute dan sertifikat sesuai penanda aktif. Nama asing dan sertifikat kedaluwarsa tertolak.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ Sebagai operator, saya ingin melayani HTTPS dengan sertifikat impor. Tujuan saya
 
 - **AC-1**: Kedua domain sah menjawab HTTPS dan rotasi A tidak mengubah koneksi yang sudah terbentuk atau sertifikat B.
 - **AC-2**: SNI asing, Host tidak sesuai, chain tidak sah dan sertifikat kedaluwarsa tertolak.
-- **AC-3**: Nama asing dan sertifikat kedaluwarsa ditolak, rotasi yang sah mempertahankan koneksi aktif.
+- **AC-3**: Rotasi sah mempertahankan koneksi. Setelah restart, kedua domain memakai pasangan rute dan sertifikat sesuai penanda aktif. Nama asing dan sertifikat kedaluwarsa tertolak.
 
 ## Options considered
 
@@ -58,7 +58,7 @@ Material TLS hanya sampai ke Gateway berwenang. Pilihan ini penting pada M2 kare
 
 ## Feature design
 
-**Aktivasi bersama.** Kandidat snapshot dan material sertifikat boleh tiba dalam urutan apa pun. Validasi keduanya dan simpan referensi pasangan yang cocok dengan penanda aktivasi tahan gagal SCP-0002 sebelum mengirim Applied. Saat restart, pulihkan hanya pasangan aktif yang sah. Jika salah satu belum tersedia, tahan kandidat, laporkan penyebab sebelum tenggat ACK dan pertahankan pasangan sah lama. Uji kedua urutan dan restart di antaranya.
+**Aktivasi bersama.** Kandidat snapshot dan material sertifikat boleh tiba dalam urutan apa pun. Ikuti [SCP-0002](0001-rotasi-dua-domain.md). Validasi dan simpan kedua bagian, tulis penanda persisten pasangan yang cocok, tukar referensi memori lalu konfirmasi versi aktif melalui Applied. Saat restart, pulihkan hanya pasangan aktif yang sah. Jika salah satu belum tersedia, tahan kandidat, laporkan penyebab sebelum tenggat ACK dan pertahankan pasangan sah lama. Uji kedua urutan dan restart di antaranya.
 
 ### Batas kepercayaan sertifikat
 
@@ -79,7 +79,7 @@ Domain pending → terverifikasi → aktif atau kedaluwarsa. certificates menyim
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | POST /api/v1/domains | domain_id, status verifikasi, versi sertifikat | TXT DNS atau zona admin, metadata chain dan ACK Gateway |
-| Verifikasi | panduan dan jejak aktivasi | Bukti B01, B02, B03, B04 dan bukti lokal terkait T10 |
+| Verifikasi | matriks pasangan aktif dari klien dan ACK | Bukti B01, B02, B03, B04 dan bukti lokal terkait T10. Saat penerimaan, catat candidate_id, kasus, putaran, inventaris sebelum dan sesudah serta hasil klien tersanitasi. |
 
 **Key invariants** · SNI asing, Host tidak sesuai, chain tidak sah dan sertifikat kedaluwarsa tertolak.
 
@@ -91,9 +91,9 @@ Domain pending → terverifikasi → aktif atau kedaluwarsa. certificates menyim
 
 **Critical test scenarios**
 
-- AC-1 · Tambah relasi domain dan sertifikat. Periksa kepemilikan domain tersimpan.
-- AC-2 · Ulangi matriks M0 memakai distribusi Manager dan cabut akses satu Gateway.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T10. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Hubungkan dua domain terverifikasi dan putar sertifikat A saat trafik aktif. Periksa sidik sertifikat A pada koneksi baru, koneksi lama A tetap hidup dan B tetap sama.
+- AC-2 · Ulangi matriks M0 memakai distribusi Manager, cabut akses satu Gateway dan pastikan material baru tidak dikirim ke sana. Uji SNI, Host dan pasangan kedaluwarsa.
+- AC-3 · T10 · Balik urutan pengiriman snapshot dan material TLS. Matikan Gateway di setiap sisi commit, pertukaran memori dan Applied. Bandingkan sidik sertifikat serta identitas backend dari dua klien dengan penanda dan ACK setelah restart. Jika sertifikat A kedaluwarsa saat mati, tolak handshake A dan periksa B masih dilayani.
 
 ## Build plan
 
@@ -105,7 +105,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-gateway/0003
 | B02 | B01 | Validasi TXT dan impor pasangan | rantai dan SAN sesuai | AC-1 | 2 |
 | B03 | B02 | Distribusikan referensi dan aktifkan SNI | dua handshake sah | AC-1 | 2 |
 | B04 | B03 | Uji rotasi dan kedaluwarsa | penolakan tanpa salah sertifikat | AC-2 | 2 |
-| B05 | B04 | Susun prosedur rotasi manual | panduan dan jejak aktivasi | AC-3 | 1 |
+| B05 | B04 | Verifikasi pemulihan dan tulis prosedur rotasi | matriks pasangan aktif dari klien dan ACK | AC-3 | 1 |
 
 ## Consequences
 
@@ -121,7 +121,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-gateway/0003
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 15, TLS-01, GW-02 dan [SCP-0024](../../scope/mandor-gateway/scope.md#scp-0024).
+**Project sources** · [PRD v1.2](../../prd.md), 15, TLS-01, GW-02 dan [SCP-0024](../../scope/mandor-gateway/scope.md#scp-0024).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

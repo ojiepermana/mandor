@@ -7,9 +7,9 @@
 
 Menghindari rilis ganda saat respons hilang atau pemilik tugas mati. Outbox transaksional dan sewa dengan token percobaan menjadi pendekatan yang diusulkan. Efek dapat dipulihkan setelah hasil jaringan hilang.
 
-[SCP-0020](../../scope/mandor-jobs/scope.md#scp-0020) · M2 · P0 · mandor-jobs · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 10, 21, 22, 23, REC-01, REC-02, REC-03, API-02, DATA-02  
-Prasyarat teknis · [SCP-0018](../mandor-manager/0003-draft-dan-preview.md).  
+[SCP-0020](../../scope/mandor-jobs/scope.md#scp-0020) · M2 · P0 · mandor-jobs · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 10, 21, 22, 23, REC-01, REC-02, REC-03, API-02, DATA-02<br>
+Prasyarat teknis · [SCP-0018](../mandor-manager/0003-draft-dan-preview.md).<br>
 Area sasaran · `crates/mandor-jobs/`, `crates/mandor-manager/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,7 +18,7 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Backend menangani bagian ini di `mandor-jobs`. Menghindari rilis ganda saat respons hilang atau pemilik tugas mati.
 
-Target M2 memerlukan bukti pada batas komponen ini. Seratus replay menghasilkan satu perubahan dan pemegang sewa lama tidak bisa menyelesaikan job.
+Target M2 memerlukan bukti pada batas komponen ini. Seratus replay sesudah respons 202 hilang memberi satu deployment dan satu efek per langkah. Klaim lama tertolak dan retry manual meninggalkan jejak audit.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ Sebagai operator, saya ingin memulihkan job tanpa mengulangi efek. Tujuan saya a
 
 - **AC-1**: Seratus replay identik dan koneksi hilang tepat setelah 202 menghasilkan satu deployment dan satu efek per langkah.
 - **AC-2**: Payload berbeda dengan kunci sama menghasilkan 409. Sewa lama tidak dapat menulis hasil baru dan kegagalan permanen tidak diulang.
-- **AC-3**: Seratus replay menghasilkan satu perubahan dan pemegang sewa lama tidak bisa menyelesaikan job.
+- **AC-3**: Seratus replay sesudah respons 202 hilang memberi satu deployment dan satu efek per langkah. Klaim lama tertolak dan retry manual meninggalkan jejak audit.
 
 ## Options considered
 
@@ -60,7 +60,7 @@ Efek dapat dipulihkan setelah hasil jaringan hilang. Pilihan ini penting pada M2
 
 ### Batas pengulangan untuk operasi eksternal
 
-Untuk pengiriman snapshot, catat versi tujuan dan anggota wajib bersama outbox sebelum pengiriman. Respons hilang memerlukan pembandingan status aktif menurut [SCP-0029](../mandor-manager/0006-pemulihan-rilis.md). Untuk order ACME dengan hasil belum pasti, hanya rekonsiliasi [SCP-0045](../mandor-manager/0011-pembaruan-sertifikat.md) yang boleh dijadwalkan kembali. Untuk drain, klaim job harus tunduk pada versi jadwal dan batas jendela [SCP-0046](../mandor-manager/0012-operasi-terjadwal.md). Pergantian pemilik lease tidak memperpanjang jendela.
+Untuk pengiriman snapshot, catat versi tujuan dan anggota wajib bersama outbox sebelum pengiriman. ACK hilang tidak mengizinkan penerbitan ulang isi lama dengan nomor lebih tinggi. Cocokkan versi grup terkini dan pertahankan perubahan layanan lain sesuai [SCP-0023](../mandor-gateway/0002-snapshot-dan-rute.md). Respons hilang memerlukan pembandingan status aktif menurut [SCP-0029](../mandor-manager/0006-pemulihan-rilis.md). Untuk order ACME dengan hasil belum pasti, hanya rekonsiliasi [SCP-0045](../mandor-manager/0011-pembaruan-sertifikat.md) yang boleh dijadwalkan kembali. Untuk drain, klaim job harus tunduk pada versi jadwal dan batas jendela [SCP-0046](../mandor-manager/0012-operasi-terjadwal.md). Pergantian pemilik lease tidak memperpanjang jendela.
 
 **Data model sketch** dan **State transitions**
 
@@ -77,7 +77,7 @@ jobs memiliki next_run_at, attempt, lease_until dan attempt_token. Pending → l
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | Klaim job jatuh tempo | attempt_token, command_id, hasil atau retry | Manager membuat token per klaim dan menyimpan command_id per langkah. Result berasal dari jurnal serta inspect Agent |
-| Verifikasi | prosedur retry manual teraudit | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T05, T12, T23 |
+| Verifikasi | kunci efek tetap dan jejak aktor retry manual | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T05, T12, T23. Saat penerimaan, catat candidate_id, kasus, putaran, inventaris sebelum dan sesudah serta hasil klien tersanitasi. |
 
 **Key invariants** · Payload berbeda dengan kunci sama menghasilkan 409. Sewa lama tidak dapat menulis hasil baru dan kegagalan permanen tidak diulang.
 
@@ -85,13 +85,13 @@ jobs memiliki next_run_at, attempt, lease_until dan attempt_token. Pending → l
 
 **Failure modes** · Pemilik lama ditolak. Jika ACK hilang, kirim command sama. Putus database membekukan mutasi sampai sinkronisasi.
 
-**Observability** · Catat waktu UTC, hasil dan alasan. Gunakan attempt_token, command_id, hasil atau retry sebagai bukti setelah penyaringan. Hilangkan token, nilai secret dan isi permintaan.
+**Observability** · Catat waktu UTC, hasil dan alasan. Gunakan nomor percobaan, command_id, hasil atau retry sebagai bukti setelah penyaringan. Hilangkan token, nilai secret dan isi permintaan.
 
 **Critical test scenarios**
 
-- AC-1 · Migrasikan indeks dan kunci idempotensi. Periksa antrean jatuh tempo terindeks.
-- AC-2 · Matikan pemilik sesudah commit dan sebelum ACK, ambil alih, lalu kirim hasil lama.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T05, T12, T23. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Hilangkan respons 202 lalu ulangi 100 permintaan identik. Bandingkan deployment_id, job, outbox dan hasil inspect agar setiap langkah hanya menghasilkan satu efek.
+- AC-2 · Matikan pemilik sesudah commit dan sebelum ACK. Ambil alih sewa lalu kirim hasil lama. Periksa penolakan pemilik lama, 409 untuk payload berbeda dan tidak ada retry untuk kegagalan permanen.
+- AC-3 · T05, T12 dan T23 · Putuskan pemantauan lalu sambung kembali dari klien kedua. Dalam putaran terpisah, habiskan lima retry sementara sebelum mencoba ulang secara manual. Cocokkan satu kunci efek, satu hasil aktual serta aktor dan alasan retry manual dalam audit.
 
 ## Build plan
 
@@ -104,7 +104,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-jobs/0001-an
 | B03 | B02 | Klaim dan perbarui lease | hanya token terbaru berlaku | AC-1 | 2 |
 | B04 | B03 | Hubungkan outbox ke jurnal | command tetap lintas percobaan | AC-1 | 2 |
 | B05 | B04 | Uji seratus replay dan lima retry | jumlah efek dan jadwal terbukti | AC-2 | 2 |
-| B06 | B05 | Tinjau antrean gagal dan panduan operator | prosedur retry manual teraudit | AC-3 | 1 |
+| B06 | B05 | Ulangi job gagal secara manual dan periksa audit | kunci efek tetap dan jejak aktor retry manual | AC-3 | 1 |
 
 ## Consequences
 
@@ -120,7 +120,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-jobs/0001-an
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 10, 21, 22, 23, REC-01, REC-02, REC-03, API-02, DATA-02 dan [SCP-0020](../../scope/mandor-jobs/scope.md#scp-0020).
+**Project sources** · [PRD v1.2](../../prd.md), 10, 21, 22, 23, REC-01, REC-02, REC-03, API-02, DATA-02 dan [SCP-0020](../../scope/mandor-jobs/scope.md#scp-0020).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

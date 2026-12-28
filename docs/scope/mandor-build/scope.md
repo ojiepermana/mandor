@@ -22,7 +22,7 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 Mengisolasi pembuatan image dari Worker dan kredensial produksi.
 
-**Done when:** Delivery berulang menghasilkan satu build. Hanya hasil yang cocok dengan HEAD dapat mengubah draft dan kegagalan tidak memengaruhi rilis aktif.
+**Done when:** Delivery berulang memberi satu build. Bila HEAD berganti, hasil lama dengan digest sama tetap Superseded. Kegagalan push mempertahankan rilis aktif dan operator dapat menelusuri asal image.
 
 `SCP-0042` · M4 · P1 · Dependensi [SCP-0041](../_root/operasi.md#scp-0041) · PRD 04, 16, 25, CLI-01, BLD-02, BLD-03, OBS-01 · Area sasaran `crates/mandor-build/`, `crates/mandor-manager/`, `deploy/systemd/` · Needs spec: yes
 
@@ -30,7 +30,7 @@ Mengisolasi pembuatan image dari Worker dan kredensial produksi.
 - [ ] Build it: `/develop SCP-0042 Menghasilkan digest dari satu commit tepercaya`
   - [ ] Hasil build terverifikasi dan sesuai HEAD saat ditautkan (AC-1)
   - [ ] Webhook lama dan kegagalan push tidak mengubah produksi (AC-2)
-  - [ ] Panduan build dan pemulihan CI tersedia (AC-3)
+  - [ ] Asal image terlacak dan digest produksi tetap saat push gagal (AC-3)
 - [ ] Verify it: `/check verify SCP-0042 Menghasilkan digest dari satu commit tepercaya`
 - [ ] Test it: `/test SCP-0042 Menghasilkan digest dari satu commit tepercaya`
 - [ ] Review it: `/check review SCP-0042 Menghasilkan digest dari satu commit tepercaya`

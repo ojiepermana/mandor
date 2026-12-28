@@ -24,11 +24,13 @@ Target M1 memerlukan bukti pada batas komponen ini. Binary menampilkan versi sec
 
 ## Rationale
 
+M0b memutuskan apakah diagnosis cukup jelas untuk membenarkan investasi fondasi. M1 hanya memerlukan tiga kerangka. Konten Website dan Docs menyusul pada M3.
+
 Satu perubahan kontrak dapat diuji terhadap semua konsumen. Pilihan ini penting pada M1 karena memberi tim struktur yang dapat dijalankan dari satu checkout. Paket mandiri dengan rilis kontrak per konsumen juga layak dipertimbangkan. Satu pengembang harus menyelaraskan lebih banyak versi.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../../prd.md), 04, 31, REPO-01, REPO-02, REPO-03, UI-00 dan [SCP-0004](../../../scope/_root/fondasi.md#scp-0004).
+**Project sources** · [PRD v1.2](../../../prd.md), 04, 31, REPO-01, REPO-02, REPO-03, UI-00 dan [SCP-0004](../../../scope/_root/fondasi.md#scp-0004).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

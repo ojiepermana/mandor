@@ -7,9 +7,9 @@
 
 Menguji isolasi domain serta kesinambungan koneksi. Rotasi di memori per nama domain menjadi pendekatan yang diusulkan. Satu domain bisa diperbarui tanpa mengganggu koneksi lain.
 
-[SCP-0002](../../scope/mandor-gateway/scope.md#scp-0002) · M0 · P0 · mandor-gateway · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 14, 15, 32, GW-01, TLS-01  
-Prasyarat teknis · profil lab terisolasi, akses uji dan izin pemilik sarana.  
+[SCP-0002](../../scope/mandor-gateway/scope.md#scp-0002) · M0 · P0 · mandor-gateway · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 14, 15, 32, GW-01, GW-02, TLS-01<br>
+Prasyarat teknis · profil lab terisolasi, akses uji dan izin pemilik sarana.<br>
 Area sasaran · `crates/mandor-gateway/`, `tests/contract/`.
 
 Rencana percobaan. Belum ada hasil. Batasnya lab sintetis dan keputusan kompatibilitas.
@@ -29,8 +29,8 @@ Sebagai operator, saya ingin mengganti sertifikat satu dari dua domain saat traf
 **Acceptance criteria**
 
 - **AC-1**: Semua koneksi baru ke A sesudah aktivasi mendapat sertifikat baru dan seluruh koneksi B tetap memakai sertifikat B.
-- **AC-2**: Tidak ada salah tujuan atau putus akibat rotasi. SNI asing, pasangan salah dan sertifikat kedaluwarsa tidak pernah dilayani.
-- **AC-3**: Rotasi tidak memutus koneksi yang sudah terbentuk, domain kedua tetap sama dan kunci salah ditolak.
+- **AC-2**: SNI asing, pasangan salah dan sertifikat kedaluwarsa ditolak. Rotasi normal tidak menyebabkan salah tujuan atau putus koneksi. Crash tidak boleh mengaktifkan pasangan parsial.
+- **AC-3**: Rotasi A mempertahankan koneksi dan sertifikat B. Setelah crash, klien hanya melihat pasangan rute dan sertifikat yang disahkan, dan ACK cocok dengan pasangan aktif.
 
 ## Options considered
 
@@ -58,11 +58,13 @@ Satu domain bisa diperbarui tanpa mengganggu koneksi lain. Pilihan ini penting p
 
 ## Feature design
 
-**Bukti B04.** Setelah kandidat tervalidasi tersimpan, kunci aktivasi per domain, blokir sejenak handshake baru untuk nama itu, lalu tulis penanda versi aktif secara atomik dan tahan gagal. Ini titik commit. Perbarui referensi memori, buka kembali handshake lalu konfirmasi. Uji proses mati sebelum dan sesudah commit. Recovery hanya memuat penanda persisten yang sertifikatnya masih sah. Jika tidak sah, tolak handshake domain tersebut.
+**Satu titik commit untuk rute dan sertifikat pada B04.** Kedua bagian boleh tiba dalam urutan apa pun. Validasi dan simpan kandidat lengkap secara tahan gagal. Periksa versi dasar di bawah kunci aktivasi grup dan tahan sejenak handshake serta pemilihan rute baru yang terdampak. Koneksi dan permintaan berjalan tetap memegang referensinya. Tulis satu penanda persisten secara atomik untuk grup, epoch, versi, checksum snapshot dan versi sertifikat per domain. Ini titik commit. Ganti referensi memori ke pasangan yang sama, buka kembali akses lalu kirim Applied setelah membaca versi aktif. Domain B yang tidak berubah tetap memakai sertifikat B. Jika gagal setelah commit, tahan akses terdampak sampai memori sesuai dengan penanda.
+
+Saat restart, baca hanya pasangan yang ditunjuk penanda. Sebelum commit gunakan pasangan lama, setelah commit gunakan yang baru meskipun ACK hilang. Jangan buka trafik tanpa snapshot sah. Tolak handshake nama yang sertifikatnya tidak sah. Ulangi pengiriman versi dan checksum identik untuk mengonfirmasi keadaan aktual tanpa aktivasi ganda. M0 memakai snapshot lab dan penerima ACK tiruan. Ulangi T10 pada distribusi Manager di M2.
 
 **Data model sketch** dan **State transitions**
 
-Kandidat per nama dan versi. Validasi → simpan → aktif → konfirmasi. Kandidat gagal mempertahankan versi aktif.
+Kandidat per nama dan versi. Validasi pasangan → simpan → commit penanda → tukar referensi → konfirmasi. Penolakan sebelum commit mempertahankan versi aktif.
 
 **API surface**
 
@@ -75,7 +77,7 @@ Kandidat per nama dan versi. Validasi → simpan → aktif → konfirmasi. Kandi
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | Lab listener Pingora | sertifikat aktif, kode HTTP, putus koneksi | Transkrip handshake klien, identitas backend, penghitung koneksi dan catatan aktivasi |
-| Verifikasi | batas dukungan dan prosedur rotasi | Bukti B01, B02, B03, B04 dan bukti lokal terkait T10 |
+| Verifikasi | matriks rotasi dan crash T10 lab | Bukti B01, B02, B03, B04 dan bukti lokal terkait T10. Saat penerimaan, catat candidate_id, kasus, putaran, inventaris sebelum dan sesudah serta hasil klien tersanitasi. |
 
 **Key invariants** · Tidak ada salah tujuan atau putus akibat rotasi. SNI asing, pasangan salah dan sertifikat kedaluwarsa tidak pernah dilayani.
 
@@ -87,9 +89,9 @@ Kandidat per nama dan versi. Validasi → simpan → aktif → konfirmasi. Kandi
 
 **Critical test scenarios**
 
-- AC-1 · Catat versi dan hubungkan dua nama lab. Periksa dua respons dengan identitas pembeda.
-- AC-2 · Coba kembali kandidat rusak setelah proses hidup lagi. Klien harus tetap menerima pasangan sah terakhir bila masih berlaku.
-- AC-3 · Tinjau bukti lab sebelum mengusulkan konfigurasi untuk T10. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Selama trafik A dan B, bandingkan sidik sertifikat baru A dan identitas backend dengan klien yang mempertahankan koneksi lama. Konfirmasi B tidak berubah.
+- AC-2 · Uji nama tidak dikenal, Host ambigu, pasangan salah dan sertifikat kedaluwarsa. Verifikasi penolakan serta kelangsungan pasangan sah sebelumnya.
+- AC-3 · T10 · Untuk kedua urutan kedatangan, matikan Gateway sebelum dan sesudah penulisan penanda, pertukaran memori dan pengiriman ACK. Setelah tiap restart, cocokkan penanda, identitas backend dari klien, sidik sertifikat A dan B serta ACK hasil sinkronisasi. Pisahkan putus saat crash dari uji rotasi normal.
 
 ## Build plan
 
@@ -100,8 +102,8 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-gateway/0001
 | B01 | Lab siap | Catat versi dan hubungkan dua nama lab | dua respons dengan identitas pembeda | AC-1 | 1 |
 | B02 | B01 | Putar A di bawah beban dan ukur koneksi | jejak handshake serta kontinuitas A dan B | AC-1 | 2 |
 | B03 | B02 | Uji ketidakcocokan nama, masa berlaku dan kunci | matriks penolakan TLS | AC-2 | 1 |
-| B04 | B03 | Pulihkan proses setelah aktivasi | catatan pemilihan versi terakhir | AC-2 | 1 |
-| B05 | B04 | Tinjau laporan dan dokumentasikan keputusan | batas dukungan dan prosedur rotasi | AC-3 | 1 |
+| B04 | B03 | Matikan proses di setiap batas aktivasi bersama | jejak penanda, pasangan aktif dan ACK dua urutan | AC-2 | 2 |
+| B05 | B04 | Bandingkan pemulihan dari sisi klien dan tulis prosedur | matriks rotasi dan crash T10 lab | AC-3 | 1 |
 
 ## Consequences
 
@@ -117,7 +119,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-gateway/0001
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 14, 15, 32, GW-01, TLS-01 dan [SCP-0002](../../scope/mandor-gateway/scope.md#scp-0002).
+**Project sources** · [PRD v1.2](../../prd.md), 14, 15, 32, GW-01, GW-02, TLS-01 dan [SCP-0002](../../scope/mandor-gateway/scope.md#scp-0002).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

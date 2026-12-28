@@ -6,7 +6,7 @@
 
 Tim Keamanan menangani bagian ini di `mandor-manager`. Memberi admin pertama akses terlacak dan melindungi proyek lain.
 
-Target M1 memerlukan bukti pada batas komponen ini. Mutasi tanpa izin atau tanpa audit tertolak dan pencabutan akses menutup sesi serta stream aktif.
+Target M1 memerlukan bukti pada batas komponen ini. Pencabutan peran mengakhiri sesi serta stream terkait. Audit menunjukkan keputusan dan cakupan tanpa membocorkan data proyek lain.
 
 ## Options considered
 
@@ -28,7 +28,7 @@ Pencabutan hak dapat langsung memutus stream. Pilihan ini penting pada M1 karena
 
 ## References
 
-**Project sources** · [PRD v1.1](../../../prd.md), 06, 18, NODE-01, IAM-01, IAM-02, IAM-04 dan [SCP-0011](../../../scope/mandor-manager/scope.md#scp-0011).
+**Project sources** · [PRD v1.2](../../../prd.md), 06, 18, NODE-01, IAM-01, IAM-02, IAM-04 dan [SCP-0011](../../../scope/mandor-manager/scope.md#scp-0011).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

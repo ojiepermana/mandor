@@ -7,9 +7,9 @@
 
 Menunjukkan dari browser apa yang benar terjadi pada aplikasi contoh. Ringkasan status berbasis observasi terakhir menjadi pendekatan yang diusulkan. Operator melihat selisih proses dan kesiapan.
 
-[SCP-0015](../../scope/mandor-console/scope.md#scp-0015) · M1 · P0 · mandor-console · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 01, 19, 20, 31, UI-01, UI-03, UI-05  
-Prasyarat teknis · [SCP-0009](../brand/0001-bahasa-tampilan/index.md), [SCP-0014](../mandor-agent/0001-replica-pertama.md).  
+[SCP-0015](../../scope/mandor-console/scope.md#scp-0015) · M1 · P0 · mandor-console · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 01, 19, 20, 31, UI-01, UI-03, UI-05<br>
+Prasyarat teknis · [SCP-0009](../brand/0001-bahasa-tampilan/index.md), [SCP-0014](../mandor-agent/0001-replica-pertama.md).<br>
 Area sasaran · `apps/mandor-console/`, `packages/mandor-sdk/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,19 +18,19 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Frontend menangani bagian ini di `mandor-console`. Menunjukkan dari browser apa yang benar terjadi pada aplikasi contoh.
 
-Target M1 memerlukan bukti pada batas komponen ini. Operator melihat dua identitas yang sama seperti di terminal serta transisi dari Running ke Ready setelah tiga probe.
+Target M1 memerlukan bukti pada batas komponen ini. Console dan CLI menampilkan dua Worker yang sama. Operator dapat membedakan Running, Ready, rute belum terbit dan data usang.
 
 ## Requirements
 
 **User stories**
 
-Sebagai operator, saya ingin melihat dua Worker dan membedakan Running dari Ready. Tujuan saya adalah menunjukkan dari browser apa yang benar terjadi pada aplikasi contoh.
+Sebagai operator, saya perlu tahu apakah proses yang hidup sudah siap dan apakah Gateway sudah bisa mengirim permintaan kepadanya.
 
 **Acceptance criteria**
 
 - **AC-1**: Dua Worker muncul di Console dan CLI. Probe 500 memperlihatkan proses hidup tanpa kesiapan, lalu tiga 200 mengubah tampilan.
 - **AC-2**: Saat stream lama ditutup, data proyek lama tidak muncul pada proyek baru. Fokus tetap dapat ditelusuri dengan keyboard.
-- **AC-3**: Operator melihat dua identitas yang sama seperti di terminal serta transisi dari Running ke Ready setelah tiga probe.
+- **AC-3**: Console dan CLI menampilkan dua Worker yang sama. Operator dapat membedakan Running, Ready, rute belum terbit dan data usang.
 
 ## Options considered
 
@@ -77,7 +77,7 @@ Proyeksi signal per scope dan event_seq. Memuat → kosong atau berisi → Terpu
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | GET /api/v1/nodes dan /services/{id} | dua identitas, Running, Ready, waktu terakhir | nodes.last_seen, inventaris Agent, hasil probe per assignment dan registri endpoint |
-| Verifikasi | demo M1 dari Console dan CLI | Bukti B01, B02, B03 dan bukti lokal terkait T13, T21 |
+| Verifikasi | demo M1 dari Console dan CLI | Bukti B01–B04 untuk T13, T21. Saat penerimaan, sertakan candidate_id, kasus, putaran dan hasil klien serta inventaris sebelum dan sesudah yang telah disaring. |
 
 **Key invariants** · Saat stream lama ditutup, data proyek lama tidak muncul pada proyek baru. Fokus tetap dapat ditelusuri dengan keyboard.
 
@@ -89,9 +89,9 @@ Proyeksi signal per scope dan event_seq. Memuat → kosong atau berisi → Terpu
 
 **Critical test scenarios**
 
-- AC-1 · Hubungkan login dan ringkasan ke SDK. Periksa halaman privat berisi data nyata.
-- AC-2 · Putus SSE ketika pindah proyek dan pulihkan menggunakan REST, periksa nilai terakhir dan urutan.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T13, T21. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Ubah probe menjadi 500 pada proses hidup. Bandingkan status lokal dengan ringkasan dan detail sebelum dan sesudah tiga 200.
+- AC-2 · Putus SSE saat berganti proyek, kirim event terlambat dari proyek lama lalu pulihkan dengan REST. Pastikan fokus dapat ditelusuri dan data lama tidak muncul.
+- AC-3 · T13, T21 · Bandingkan dua node_id dengan terminal. Ubah probe dari 500 ke dua 200, lalu 500. Pastikan proses tetap Running dan hitungan sukses mulai ulang. Tiga 200 baru menghasilkan Ready, dengan rute tetap belum terbit. Putuskan stream dan verifikasi cap waktu terakhir.
 
 ## Build plan
 
@@ -100,9 +100,9 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-console/0001
 | ID | Prasyarat | Pekerjaan | Bukti selesai | AC | HO |
 | --- | --- | --- | --- | --- | --- |
 | B01 | SCP-0009, SCP-0014 | Hubungkan login dan ringkasan ke SDK | halaman privat berisi data nyata | AC-1 | 1 |
-| B02 | B01 | Tampilkan tabel dan detail status | dua Worker dan satu replica teramati | AC-1 | 2 |
+| B02 | B01 | Pisahkan proses, kesiapan dan rute di detail | dua Worker dan status satu replica tanpa rute | AC-1 | 2 |
 | B03 | B02 | Uji putus sambung serta hak akses | banner dan filter sesuai peran | AC-2 | 1 |
-| B04 | B03 | Demokan perubahan probe serta rekam bantuan | demo M1 dari Console dan CLI | AC-3 | 1 |
+| B04 | B03 | Bandingkan urutan probe dan putus sambung di dua klien | demo M1 dari Console dan CLI | AC-3 | 1 |
 
 ## Consequences
 
@@ -118,7 +118,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-console/0001
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 01, 19, 20, 31, UI-01, UI-03, UI-05 dan [SCP-0015](../../scope/mandor-console/scope.md#scp-0015).
+**Project sources** · [PRD v1.2](../../prd.md), 01, 19, 20, 31, UI-01, UI-03, UI-05 dan [SCP-0015](../../scope/mandor-console/scope.md#scp-0015).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

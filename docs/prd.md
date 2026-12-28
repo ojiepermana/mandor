@@ -1,11 +1,12 @@
 # Mandor
 
-**Product Requirements Document v1.1**  
-Platform deployment mandiri berbasis Rust, Kiri dan Pingora sebagai alternatif Dokploy.
+**Product Requirements Document v1.2**
+
+Platform deployment mandiri untuk menemukan revisi yang melayani pengguna, menjelaskan kegagalan dan memulihkan aplikasi HTTP di server Linux privat.
 
 | Atribut | Keputusan |
 | --- | --- |
-| Status | Usulan untuk ditinjau, 27 Desember 2026 |
+| Status | Arah produk disetujui. Spesifikasi masih Proposed, implementasi dan pengukuran belum dimulai. |
 | Lingkungan | Satu organisasi, satu atau beberapa server Linux privat |
 | Orkestrasi | Mandor Manager dan Mandor Agent tanpa Docker Swarm atau Kubernetes |
 | Runtime | Kiri Runtime melalui socket lokal pada setiap Worker |
@@ -16,7 +17,7 @@ Platform deployment mandiri berbasis Rust, Kiri dan Pingora sebagai alternatif D
 
 Mandor membantu tim merilis layanan dari image OCI, memeriksa versi yang benar-benar menerima trafik, lalu memulihkan versi sehat ketika rilis bermasalah. Pengguna dapat melakukan operasi yang sama dari Mandor Console atau Mandor CLI. Keduanya mengikuti pemeriksaan izin dan aturan deployment Mandor Manager.
 
-**Perubahan v1.1** Dokumen ini menetapkan nama produk dan tujuh komponennya. Revisi ini menyelaraskan nama executable, perintah CLI, struktur workspace Rust, layanan systemd dan manifest `mandor.yaml`. Nomor bagian dan ID persyaratan v1.0 dipertahankan. Rancangan monorepo mencakup tiga aplikasi web, kontrak, layanan Rust, pengujian dan jalur rilis. Delapan skenario baru melengkapi 20 skenario semula. Perintah di dokumen ini mendefinisikan perilaku yang harus diimplementasikan.
+**Perubahan v1.2** — Ukur manfaat bagi operator sejak M0 dan uji prototipe terbatas pada M0b. Perubahan mencakup atribusi trafik ke revisi, diagnosis berbasis bukti, uji fungsi bisnis, kelayakan rollback sejak preview, aktivasi rute bersama sertifikat dan pemeriksaan instalasi. Pertahankan ID lama. T29 dan T30 melengkapi skenario lama yang diperluas. Seluruh perintah adalah rancangan perilaku.
 
 ## Daftar isi
 
@@ -38,13 +39,19 @@ Mandor membantu tim merilis layanan dari image OCI, memeriksa versi yang benar-b
 
 ## 01. Hasil yang ingin dicapai
 
-Tim dapat merilis versi ERP ke server privat, melihat versi yang benar-benar menerima trafik, dan kembali ke versi sehat melalui Mandor Console.
+Operator jaga dapat menunjukkan revisi ERP yang benar-benar menjawab permintaan, menjelaskan gangguan dan memilih tindakan pemulihan yang aman dalam satu tampilan Console atau satu perintah CLI, tanpa SSH.
 
 ### Masalah yang diselesaikan
 
-Tim mengoperasikan sejumlah layanan pada VM Proxmox atau cloud. Saat deployment gagal, operator perlu membedakan tiga hal dengan cepat. Apakah image berhasil dijalankan? Apakah aplikasi siap menerima permintaan? Apakah gateway sudah mengarahkan pengguna ke versi itu?
+Tim mengelola layanan pada VM Proxmox atau cloud. Saat dua revisi berbagi rute, status hijau di satu lapisan belum menjelaskan dampak ke pengguna. Operator perlu melihat bukti di setiap lapisan pada saat yang sama.
 
-Mandor menggabungkan ketiga bukti tersebut dalam satu riwayat rilis. Mandor Manager menetapkan kondisi yang diinginkan. Mandor Agent mengawasi proses lokal pada Worker. Mandor Gateway memilih tujuan setiap permintaan dari konfigurasi terakhir yang sah.
+| Pertanyaan | Sumber bukti |
+| --- | --- |
+| Proses mana yang hidup? | Agent memeriksa identitas proses untuk setiap slot (Running). |
+| Apakah aplikasi siap? | Agent melaporkan probe lokal (Ready). Gateway melakukan probe jaringan tersendiri. |
+| Apakah rute aktif? | Gateway mengonfirmasi versi snapshot yang terpasang dan upstream yang layak. |
+| Revisi mana yang menjawab pengguna? | Gateway menghitung respons per revisi dan slot, terpisah dari probe dan transaksi uji. Bedakan data usang, nol permintaan dan permintaan yang tidak mendapat respons. |
+| Apakah fungsi penting bekerja? | Transaksi baca sintetis menguji hasil bisnis. Tampilkan terpisah dari hasil pemeriksaan kesiapan. |
 
 ### Ukuran keberhasilan pilot
 
@@ -54,12 +61,28 @@ Mandor menggabungkan ketiga bukti tersebut dalam satu riwayat rilis. Mandor Mana
 | Konsistensi | Tanpa replica tambahan permanen | Kirim perintah yang sama 100 kali dan hitung identitas aktif setelah sinkronisasi. |
 | Pemulihan versi | ≤ 5 menit | Dari persetujuan rollback sampai semua rute kembali sehat dengan image lokal. |
 | Kontinuitas | 30 menit tanpa Manager | Jalankan trafik tetap. Rute dan sertifikat harus masih berlaku sepanjang uji. |
+| Waktu diagnosis benar | Median Mandor ≤ 1/10 median awal | Kasus berpasangan dengan tingkat keberhasilan setidaknya sama. |
+| Identifikasi revisi | ≤ 10 detik per kasus dengan trafik dan data segar | Sejak halaman dibuka atau perintah dimulai sampai operator menyebut semua revisi yang menjawab pada jendela uji. |
+| Diagnosis mandiri | ≥ 95% | Jumlah percobaan dengan jawaban benar tanpa SSH atau bantuan dibagi seluruh percobaan Mandor, termasuk timeout. |
+| Alasan kegagalan | 100% rilis gagal | Ada kode, tahap, bukti bertanda waktu dan langkah aman. Bila penyebab belum pasti, jelaskan bukti yang kurang. |
+| Kesiapan rollback | 100% preview yang berhasil dan deployment yang diterima | Ada status, sasaran bila tersedia dan alasan, termasuk rilis pertama. |
+| Tindakan berbahaya | 0 | Hitung pilihan yang melanggar prosedur aman, termasuk yang ditolak sistem. |
+
+### DX-01 — Diagnosis yang dapat diuji
+
+Sebelum prototipe, QA dan operator merekam baseline pada cara kerja saat ini dan membekukan rubrik serta batas waktu. Pasangkan kasus setara, variasikan nama dan revisi, tukar urutan alat di sesi pembandingan. Operator penguji tidak membangun fitur. Profil awal T29 mengikuti [protokol pembandingan](specs/_root/0011-baseline-diagnosis.md), dengan asumsi lima operator dan empat pasangan kasus per orang. M0 boleh memakai sesi eksploratif yang lebih kecil. Waktu dihitung sejak gejala disajikan sampai operator benar menyebut revisi terdampak, penyebab atau ketidakpastian yang didukung bukti, dan langkah aman. Catat juga saat gejala hilang, waktu menunggu persetujuan dan waktu eksekusi pemulihan.
+
+Bandingkan median diagnosis benar pada pasangan yang lengkap dengan prosedur setara. Laporkan jumlah, cakupan, median per jenis, salah diagnosis, bantuan, timeout dan tindakan berbahaya. Tanpa pembanding positif atau tanpa pasangan benar untuk suatu jenis, hasil belum dapat dinilai. Simulasi M0b tidak membuktikan 10×. T29 dan T30 dijalankan pada kandidat M3 dan diulang pada M4. Sepuluh KPI harus lulus, termasuk empat KPI teknis semula.
+
+### DX-02 — Instalasi mandiri
+
+Ukur dari VM bersih dengan prasyarat eksternal tercatat sampai HTTPS pertama. Laporkan waktu total termasuk tunggu DNS, waktu aktif, jumlah intervensi, tahapan terhenti dan hasil setiap percobaan. Gunakan panduan berversi dan `mandor doctor`. Ukuran ini dilaporkan terpisah tanpa ambang durasi. Target 15 menit hanya berlaku setelah Worker dan image siap.
 
 ### Keputusan produk
 
 Satu instalasi melayani satu organisasi dengan beberapa proyek dan environment. Fokus pertama adalah aplikasi HTTP stateless milik tim tepercaya. Database ERP, antrean data dan object storage tetap dikelola lewat prosedur masing-masing.
 
-> **Status dokumen**  PRD v1.1 adalah usulan untuk ditinjau. Angka kinerja merupakan target uji. Belum ada hasil benchmark atau pernyataan kesiapan produksi.
+> **Status dokumen**  Angka merupakan target. Belum ada hasil benchmark atau pernyataan kesiapan produksi.
 
 ## 02. Batas rilis dan prioritas
 
@@ -73,7 +96,7 @@ P0 wajib untuk pilot internal. P1 melengkapi rilis produksi v1. P2 adalah kandid
 | --- | --- | --- |
 | Sumber | Image OCI publik atau privat, pin digest, deploy manual. | GitHub, webhook tervalidasi, build Dockerfile oleh Mandor Build pada host terpisah dan promosi digest. |
 | Operasi | Satu Manager, satu atau banyak Worker, satu Gateway. Scale manual dan rolling update. | Beberapa Gateway di belakang LB eksternal, drain terjadwal, pemulihan teruji. |
-| Trafik | Pingora, host dan path, HTTPS dengan sertifikat impor, health check. | ACME HTTP-01, auto-renew, SSE dan WebSocket aplikasi teruji. |
+| Trafik | Pingora, HTTPS impor, probe, uji baca bisnis, bukti per revisi dan diagnosis. | ACME HTTP-01, auto-renew, SSE dan WebSocket aplikasi teruji. |
 | Akses | Login OIDC, RBAC, secret terenkripsi, log dan audit. | Persetujuan produksi dua orang, token otomasi terbatas, notifikasi webhook. |
 | Data | SQLite pada Worker, PostgreSQL pada Manager dan backup manual teruji. | Arsip WAL, restore berkala, ekspor observabilitas dan retensi otomatis. |
 
@@ -103,7 +126,14 @@ Developer memilih ERP / staging / approval-api, memasukkan tag, lalu melihat dig
 
 ### US-02 — Perubahan gagal
 
-Jika versi baru mengembalikan HTTP 500 pada readiness, pengguna tetap dilayani versi sehat yang lama. Operator melihat tahap gagal, bukti probe dan tindakan yang disarankan. Sistem tidak mengubah status menjadi berhasil hanya karena container hidup.
+Jika readiness gagal, pertahankan endpoint sehat. Bila readiness berhasil tetapi uji baca bisnis gagal, hentikan kemajuan rilis, lindungi versi sehat dan tampilkan revisi terdampak, bukti serta tindakan yang diizinkan. Diagnosis otomatis mengikuti aturan yang terukur. Saran operator tidak menjalankan mutasi.
+
+Contoh sintetis selama lima menit pada satu rute dengan dua revisi siap
+
+| Revisi | Respons pengguna | 5xx aplikasi | Uji baca | Tindakan |
+| --- | ---: | ---: | --- | --- |
+| 17 | 80 | 0 | Lulus | Pertahankan slot sehat |
+| 18 | 20 | 8 | Gagal | Tahan pergantian slot berikut dan verifikasi kelayakan rollback |
 
 ### US-03 — Perawatan server
 
@@ -223,7 +253,8 @@ Perintah yang mengubah layanan jarak jauh wajib melewati API Manager, termasuk k
 | --- | --- |
 | `mandor login --server URL`, `mandor logout` | Buka alur OIDC melalui browser, simpan sesi pada penyimpanan kredensial OS, lalu cabut sesi ketika logout. |
 | `mandor context list`, `mandor context use NAMA` | Tampilkan atau pilih instalasi Manager. Tampilkan server dan environment efektif sebelum aksi tulis. |
-| `mandor status` | Tampilkan kesehatan instalasi sesuai izin. Dengan nama aplikasi, tampilkan revisi sasaran dan aktual, replica Ready, rute dan deployment terakhir. |
+| `mandor doctor` | Pemeriksaan lokal baca saja sesuai peran, tanpa Manager. Laporkan prasyarat, hasil, penyebab dan langkah perbaikan. `--online` menambah cek Manager sesuai izin. Ikuti CLI-05, jangan mengubah instalasi. |
+| `mandor status` | Kesehatan instalasi sesuai izin. Dengan nama aplikasi, tampilkan target dan revisi aktual, replica Ready, rute, trafik per revisi dan umur data, diagnosis, kelayakan rollback serta deployment terakhir. |
 | `mandor worker list`, `mandor worker inspect NAMA` | Periksa heartbeat, versi Mandor Agent dan Kiri, label, kapasitas dan reservasi. |
 | `mandor worker cordon NAMA`, `mandor worker uncordon NAMA` | Cegah penempatan baru atau izinkan kembali setelah preflight sehat. |
 | `mandor worker drain NAMA --dry-run` | Tampilkan dampak tanpa mutasi. Hilangkan `--dry-run` untuk menjalankan setelah konfirmasi. |
@@ -241,12 +272,14 @@ Contoh menggunakan file `mandor.yaml` pada [bagian 24](#24-manifest-layanan-dan-
 ```bash
 mandor worker list
 mandor deploy -f mandor.yaml --dry-run
-mandor deploy -f mandor.yaml --wait
+mandor deploy --preview-id ID_PREVIEW --wait
 mandor status approval-api --project erp --env staging
 mandor scale approval-api --project erp --env staging --replicas 3 --wait
 mandor logs approval-api --project erp --env staging --tail 100
 mandor rollback approval-api --project erp --env staging --revision 17 --wait
 ```
+
+Ganti `ID_PREVIEW` dengan hasil tinjauan sebelumnya. Menjalankan `deploy -f` lagi membuat preview baru dan dapat menghasilkan digest berbeda bila tag berpindah. Jika preview habis, tinjau dan konfirmasi lagi. Jika respons hilang, ikuti aturan replay API-02.
 
 ### CLI-05. Kontrak otomasi dan penanganan error
 
@@ -342,7 +375,7 @@ Gunakan socket lokal `/run/kiri/docker.sock` secara eksplisit. Jangan mencoba so
 
 Kiri menangani crash proses dengan `unless-stopped` setelah perilakunya diuji. Mandor Agent mengelola readiness, pencatatan dan rekonsiliasi. Setelah lima crash dalam 10 menit, hentikan loop restart lewat operasi stop yang terverifikasi, tarik endpoint dan tampilkan CrashLoop. Pemulihan butuh revisi baru atau tindakan operator.
 
-Setelah restart daemon atau host, baca kembali inventaris, cek batas serta port dan lakukan readiness ulang. Jangan membaca database internal Kiri. Kelangsungan proses saat daemon mati harus dibuktikan dengan uji.
+Setelah restart daemon atau host, baca kembali inventaris, cek batas serta port dan lakukan readiness ulang. Uji sejak M0 bahwa restart otomatis tidak mendahului pemasangan berkas wajib di tmpfs. Bila sumber resmi belum tersedia sesudah reboot, tahan start dan trafik. Gunakan berkas sintetis, ulangi dengan integrasi secret M2. Jangan membaca database internal Kiri. Buktikan kelangsungan proses saat daemon mati.
 
 > **Baseline evaluasi**  Mulai uji dengan Kiri 0.3.4. Gunakan klien Rust kompatibel Docker API seperti Bollard hanya setelah endpoint wajib lulus. Jangan menandai operasi yang tidak didukung sebagai sukses. [1–4]
 
@@ -356,7 +389,7 @@ Satu aplikasi memiliki identitas tetap di dalam proyek. Setiap environment mempu
 | --- | --- |
 | Project | Nama dan slug unik per instalasi, anggota dan kuota. Arsipkan hanya setelah workload serta rute aktif ditangani. |
 | Environment | Misalnya staging atau production. Kebijakan promosi, akses, jaringan dan persetujuan terpisah. |
-| Application | Identitas logis seperti approval-api. Jenis web HTTP atau proses latar stateless. Job sekali jalan dikelola terpisah. |
+| Application | Identitas logis seperti approval-api. V1 hanya melayani HTTP stateless. Tolak proses latar mandiri dan job sekali jalan dengan alasan yang jelas sampai ada kontrak kesiapan, penghentian dan pemulihan tersendiri. |
 | Service | Satu pasangan application dan environment. Menyimpan jumlah replica yang dituju, strategi dan revisi sasaran. |
 | Revision | Snapshot tetap berisi digest, command, port, probe, resource, versi konfigurasi dan referensi versi secret. |
 | Deployment | Upaya menerapkan revisi ke satu service. Mencatat aktor, alasan, status, event dan referensi rollback. |
@@ -437,7 +470,7 @@ Operator harus mengetahui kapan perubahan mulai melayani pengguna dan sampai kap
 | Starting / Verifying | Aplikasi berjalan dan lulus tiga probe readiness berturut-turut dalam batas startup. |
 | Routing | Gateway menerima snapshot baru, mengecek endpoint dan melaporkan versi aktif serta kesiapan upstream. |
 | Draining | Lepas endpoint lama dari rotasi baru setelah pengganti sehat. Tunggu seluruh ACK dan koneksi selesai. |
-| Succeeded | Jumlah replica sesuai target, tidak ada endpoint lama aktif dan masa observasi akhir 60 detik lulus. |
+| Succeeded | Jumlah replica sesuai target, tidak ada endpoint lama aktif, bukti wajib lengkap, fungsi bisnis yang diwajibkan lulus dan observasi akhir 60 detik selesai. Layanan sepi dapat lulus tanpa permintaan pengguna. |
 
 ### REL-02 — Pergantian bertahap
 
@@ -450,6 +483,22 @@ Sebelum trafik bergeser, Cancel melepas kandidat setelah penarikan rutenya diaku
 Rollback tidak membatalkan migrasi database. Tandai rilis dengan perubahan skema yang tidak kompatibel sebagai manual-only. Gunakan migrasi bertahap yang tetap melayani versi lama selama periode rollback.
 
 > **Uji penerimaan**  Bila slot kedua gagal readiness setelah slot pertama berubah, riwayat harus menunjukkan versi campuran, langkah pemulihan dan versi akhir untuk setiap slot.
+
+### REL-04 — Uji fungsi bisnis saat pergantian
+
+Pemilik ERP mendaftarkan pemeriksaan baca tanpa efek samping per layanan dan environment, dengan jalur, batas waktu dan hasil yang diharapkan. Batasi tujuan pada layanan terkait. Uji wajib pada pilot dan saat kebijakan layanan mengharuskannya. Jalankan melalui jalur Gateway dengan identitas uji tepercaya untuk revisi yang dinilai selama observasi slot 30 detik dan observasi akhir 60 detik. Simpan hasil, waktu dan identitas versi uji tanpa isi transaksi. Jika hasil wajib gagal atau belum tersedia, tahan kemajuan dan pelepasan slot yang masih dilindungi, lalu evaluasi REL-03 dan REL-05. Satu respons pengguna gagal saja tidak memicu rollback.
+
+### REL-05 — Kelayakan pemulihan sebelum deploy
+
+Pada preview dan sebelum deploy, promosi atau rollback, Manager menilai target revisi sehat, izin, ketersediaan digest lokal atau kebutuhan pull, versi secret, kapasitas dan bukti skema. Pemilik ERP memasok bukti kompatibilitas yang terikat environment, pasangan revisi atau digest, versi skema, waktu dan batas berlaku. Manager memeriksa kecocokan serta pencabutannya. Manifest pengguna tidak mengesahkan kompatibilitas. Perubahan bukti membatalkan keputusan yang bergantung padanya dan memerlukan tinjauan baru.
+
+| Mode | Arti |
+| --- | --- |
+| `automatic` | Semua bukti untuk pemulihan otomatis tersedia dan kebijakan mengizinkan. Periksa ulang sebelum eksekusi. |
+| `manual` | Pemilik harus mengikuti prosedur manual, misalnya kompatibilitas skema belum terbukti atau berubah. Dilarang memulihkan otomatis. |
+| `blocked` | Sasaran tidak ada atau tidak dapat digunakan, misalnya rilis pertama, digest hilang atau secret dicabut. Tampilkan alasan dan prasyarat pemulihan. |
+
+Status mengatur pemulihan. Rilis pertama boleh dilanjutkan bila kebijakan deploy mengizinkan. Jika kebijakan mensyaratkan pemulihan otomatis, tahan deploy saat syaratnya tidak terpenuhi. Approval P1 mengikat identitas bukti dan target pemulihan.
 
 ## 12. Saat koneksi atau host terputus
 
@@ -525,9 +574,13 @@ Gunakan `ProxyHttp` untuk memeriksa listener, host dan path melalui `request_fil
 
 Manager mengirim snapshot penuh berisi gateway_group, epoch, version, checksum, route_id, endpoint, kebijakan timeout dan referensi sertifikat. Validasi seluruh isi sebelum aktivasi. Tolak tujuan selain endpoint inventaris untuk environment tersebut.
 
-Simpan kandidat secara tahan gagal, tukar konfigurasi dalam memori secara atomik, lalu ACK versi yang benar-benar aktif. NACK mempertahankan versi sah sebelumnya beserta alasannya. Simpan catatan aktivasi untuk recovery proses. Bila tidak ada snapshot valid, jangan menerima trafik aplikasi.
+Validasi dan simpan kandidat rute beserta referensi sertifikat yang cocok. Tahan singkat permintaan dan handshake baru yang terdampak, tulis penanda pasangan aktif secara atomik dan tahan gagal, lalu tukar referensi memori, buka layanan dan kirim Applied. Saat restart pulihkan hanya pasangan sah yang ditunjuk penanda. NACK prakomit mempertahankan pasangan lama. Bila tidak ada pasangan valid, jangan layani trafik terkait.
 
 > **GW-03 — Audit jaringan**  Bangun ulang header Forwarded dari sumber tepercaya. Buat request ID, buang header hop-by-hop sesuai protokol dan catat route_id, status serta latency tanpa cookie atau isi request.
+
+### GW-04 — Publikasi lintas layanan
+
+Urutkan publikasi per pasangan grup Gateway dan epoch. Periksa versi dasar saat commit. Jika berubah, susun ulang snapshot penuh dari keadaan terbaru dengan hanya perubahan yang masih sah. Simpan versi, checksum, daftar anggota wajib dan outbox sekaligus. Kompensasi A tidak boleh menghapus perubahan B. Jangan memakai ACK terlambat atau versi yang lebih tinggi saja sebagai bukti keamanan. Konfirmasi keadaan aktual dan bukti seluruh anggota sebelum drain. Uji restart Manager dan interleaving setidaknya dua layanan, lalu lima pada profil NFR.
 
 ## 15. TLS, kesehatan dan pergantian rute
 
@@ -621,7 +674,7 @@ Gunakan OIDC Authorization Code dengan PKCE. Manager menangani callback dan meny
 
 ### IAM-03 — Persetujuan produksi P1
 
-Pengusul mengirim digest, hash diff, alasan dan environment. Pemeriksa berbeda dengan izin approve menyetujui atau menolak paling lambat 24 jam. Perubahan isi, target atau versi secret membatalkan persetujuan. Validasi ulang sebelum eksekusi. Token otomasi punya scope, masa berlaku, pemilik dan kemampuan revoke. Token tidak boleh menyetujui rilisnya sendiri.
+Pengusul mengirim digest, hash diff, alasan dan environment. Pemeriksa berbeda dengan izin approve menyetujui atau menolak paling lambat 24 jam. Perubahan isi, target, versi secret, bukti kompatibilitas, versi uji bisnis atau identitas sumber Git membatalkan persetujuan. Validasi ulang sebelum eksekusi. Token otomasi punya scope, masa berlaku, pemilik dan kemampuan revoke. Token tidak boleh menyetujui rilisnya sendiri.
 
 > **IAM-04 — Audit**  Catat actor_id, aksi, resource, waktu UTC, request_id, hasil, alasan dan diff tersanitasi. Tolak mutasi bila audit wajib gagal disimpan. Aplikasi hanya boleh menambah catatan audit.
 
@@ -716,15 +769,15 @@ Tampilan utama menjawab tiga pertanyaan. Layanan apa yang terganggu, siapa yang 
 | --- | --- | --- |
 | Ringkasan | `/overview` | Filter proyek dan environment. Layanan bermasalah, deployment aktif, node offline serta sertifikat mendekati kedaluwarsa. |
 | Proyek | `/projects` | Daftar aplikasi dan environment. Halaman detail memuat Overview, Revisions, Variables, Replicas, Routes dan Logs. |
-| Rilis | `/deployments` | Timeline langkah, diff, status setiap slot, ACK Gateway, alasan gagal, cancel, retry dan rollback. |
+| Rilis | `/deployments` | Tahap, diff, bukti per slot, ACK, uji bisnis, trafik, diagnosis otomatis dan alasan tindakan pemulihan tersedia atau ditahan. |
 | Infrastruktur | `/nodes` | Tabel Worker, Gateway dan Mandor Build. CPU/RAM aktual dibanding reservasi, versi, label, heartbeat, cordon dan drain. |
-| Trafik | `/traffic` | Domain, listener, prefix, status TLS, upstream aktif, hasil probe serta perbandingan versi snapshot per Gateway. |
+| Trafik | `/traffic` | Domain, listener, prefix, TLS, upstream, probe, snapshot per Gateway dan respons per revisi dengan waktu serta kelas trafik. |
 | Integrasi | `/integrations` | Registry dan uji koneksi. Pada P1 tambahkan Git, webhook, riwayat build dan notifikasi. |
 | Administrasi | `/settings` | Anggota, peran, scope, audit, kebijakan, backup dan status pemeriksaan instalasi. |
 
 ### UI-04 — Alur pembuatan layanan
 
-Pilih project dan environment, tentukan sumber, isi port dan probe, pilih resource serta placement, lalu domain dan TLS. Pratinjau terakhir menunjukkan digest, kapasitas tambahan, endpoint terdampak dan konsekuensi downtime. Tombol Deploy hanya aktif setelah preflight berhasil.
+Pilih project dan environment, tentukan sumber, isi port dan probe, pilih resource serta placement, lalu domain dan TLS. Pratinjau menunjukkan digest, kapasitas tambahan, endpoint, risiko downtime dan status pemulihan REL-05. Tombol Deploy hanya aktif setelah preflight berhasil.
 
 ### UI-05 — Interaksi saat gangguan
 
@@ -741,13 +794,17 @@ OpenAPI menjadi kontrak bersama frontend dan backend. REST menangani aksi dan pe
 | Metode dan path | Perilaku |
 | --- | --- |
 | `GET /projects` dan `POST /projects` | Daftar sesuai scope atau buat proyek. Semua daftar menggunakan cursor dan batas maksimum 100. |
-| `POST /services/{id}/preview` | Validasi draft, resolusi digest, diff tersanitasi dan placement. Kembalikan preview_id yang kedaluwarsa dalam lima menit. |
+| `GET /services/{id}/release-checks` | Baca versi pemeriksaan bisnis dan metadata bukti skema yang diizinkan untuk environment layanan. |
+| `PUT /services/{id}/release-checks` | Pemilik ERP dengan izin eksplisit mengatur uji baca dan bukti REL-05. Gunakan If-Match, audit perubahan, pertahankan riwayat dan tandai bukti yang dicabut. |
+| `POST /services/{id}/preview` | Terima tepat satu sumber, pasangan draft_id dan draft_version atau manifest lokal lengkap tanpa menulis draft. Validasi digest, diff, placement dan rollback. Kembalikan preview_id dengan masa berlaku lima menit. |
 | `POST /services/{id}/deployments` | Terima preview_id dan alasan. Catat job secara atomik dan balas 202 dengan deployment_id serta URL status. |
 | `POST /services/{id}/scale` | Tetapkan jumlah sasaran absolut dan cek kapasitas. Nilai nol memerlukan konfirmasi dampak. |
-| `GET /deployments/{id}` | Tahap, timestamp, generasi, hasil probe, kondisi slot dan ACK. Sertakan aksi yang masih diizinkan. |
+| `GET /deployments/{id}` | Tahap, timestamp, generasi, hasil probe, kondisi slot, ACK, uji bisnis, traffic, diagnosis, rollback dan aksi yang diizinkan. |
 | `POST /deployments/{id}/rollback` | Validasi ulang target_revision_id. Buat deployment baru dengan target eksplisit. |
 | `POST /nodes/{id}/drain` | Mode preview atau eksekusi dengan konfirmasi. Laporkan workload yang tidak bisa dipindah. |
 | `GET /events` | SSE dengan scope dan `Last-Event-ID`. Jika cursor terlalu lama, minta resync dan baca ulang data REST. |
+
+Bentuk `traffic` pada pembacaan layanan dan deployment mengikuti OBS-04. `diagnosis` memuat `code`, `evidence`, `next_action` dan `observed_at`. `rollback` memuat `mode`, `target_revision_id`, `reasons` dan `evidence_id`. Gunakan null untuk sasaran atau bukti yang belum tersedia disertai alasan. Tampilkan hanya data sesuai izin. Klien membaca keputusan Manager yang sama setelah resync.
 
 ### API-02 — Konsistensi respons
 
@@ -796,7 +853,8 @@ PostgreSQL menyimpan tujuan serta keputusan. SQLite menyimpan bukti lokal yang d
 | `revisions`, `deployments`, `deployment_steps` | Revisi immutable. Unique service_id dan generation untuk operasi perubahan. Satu rollout aktif per service. |
 | `nodes`, `node_sessions`, `reservations` | Identitas node unik. Satu sesi aktif per node. Kapasitas tertunda ikut perhitungan scheduler. |
 | `assignments`, `endpoints`, `port_leases` | Slot aktif dan kandidat dibedakan. Satu lease nonbebas per node, IP, port dan protokol. |
-| `routes`, `snapshots`, `gateway_acks` | Host, prefix dan listener kanonik unik. ACK terkait gateway, epoch, versi dan checksum. |
+| `routes`, `snapshots`, `gateway_acks` | Host, prefix dan listener kanonik unik. ACK terkait gateway, epoch, versi dan checksum. Publikasi memakai versi dasar grup. |
+| Bukti operasi | Agregat trafik per revisi dan slot, hasil uji baca berversi, keputusan diagnosis dan referensi bukti skema terkait dengan environment serta deployment. |
 | `jobs`, `outbox`, `idempotency_keys` | Kunci deduplikasi, next_run_at, attempt, lease_until dan token. Indeks job siap dan outbox tertunda. |
 | `secrets`, `secret_versions`, `certificates` | Versi tetap dengan ciphertext atau referensi eksternal. Larang hapus fisik saat masih dipakai. |
 | `memberships`, `approvals`, `audit_events` | Izin bertingkat, persetujuan terikat hash, audit append-only dengan indeks scope dan waktu. |
@@ -882,6 +940,12 @@ Peringatan jika Worker offline 60 detik, disk melebihi 80% selama lima menit, se
 
 > **Uji penerimaan**  Hentikan satu Worker dan jalankan log berkecepatan tinggi. Operator melihat satu insiden dengan tautan ke service, penanda log terlewat dan notifikasi pulih saat kondisi normal.
 
+### OBS-04 — Respons aktual per revisi
+
+Saat memilih upstream, Gateway mengikat snapshot, assignment, revisi dan slot ke permintaan sampai selesai, termasuk selama drain. Hitung per layanan, revisi, slot dan kelas `user`, `synthetic` atau `probe`. Identitas uji ditetapkan dari sumber tepercaya. Pisahkan `forwarded`, `responses`, `app_5xx`, `gateway_errors`, `last_response_at` dan `observed_at`. Kegagalan sebelum pemilihan tetap di tingkat rute. Pertahankan agregat terbatas tanpa isi permintaan atau label metrik per request ID.
+
+Kirim tiap 5 detik untuk jendela lima menit. Manager mencegah hitung ganda saat replay dan menggabungkan laporan Gateway yang berbeda. Laporan hilang atau berumur lebih dari 15 detik menandai data usang. Tampilkan cakupan parsial dan waktu terakhir. Nol hanya sah saat laporan lengkap dan segar. Bila penyebut nol, rasio tidak tersedia. Pengiriman statistik tidak menghambat trafik, heartbeat atau ACK. Tampilkan angka pengguna terpisah dari pemeriksaan sintetis. Untuk migrasi, rasio keputusan mencakup juga 5xx Gateway tanpa menghitung respons dua kali.
+
 ## 26. Backup dan pemulihan Mandor Manager
 
 Pemulihan harus mengembalikan kemampuan mengelola workload yang sudah berjalan tanpa langsung menimpa kondisi terbaru di lapangan.
@@ -921,7 +985,9 @@ Migrasikan satu aplikasi stateless terlebih dulu. Pertahankan jalur lama sampai 
 
 ### MIG-02 — Pengalihan trafik dengan jalur kembali
 
-Siapkan Worker terpisah dari host Dokploy. Uji dengan hostname sementara, health check dan transaksi sintetis. Bekukan perubahan di sistem asal. Pastikan proses terjadwal atau konsumen tunggal dinonaktifkan pada salah satu sisi. Alihkan LB atau DNS, lalu pantau error dan latensi.
+Sejak M0, pilih calon API berdasarkan distribusi trafik nyata per lima menit. Usulan awal 100 permintaan nyata per jendela perlu dikonfirmasi pemilik ERP. Untuk trafik rendah, sepakati metode sampel yang representatif sebelum pengalihan atau pilih API lain. Jangan menambahkan transaksi sintetis ke penyebut. Jika sampel tidak cukup, tahan kelulusan. Kegagalan fungsi kritis memicu prosedur kembali tanpa menunggu sampel.
+
+Siapkan Worker terpisah dari host Dokploy. Uji dengan hostname sementara, health check dan transaksi sintetis. Bekukan perubahan di sistem asal. Buktikan penghentian konsumen tunggal dan tugas terjadwal di sisi aktif sebelum mengaktifkan penggantinya pada kedua arah. Alihkan LB atau DNS, lalu pantau error dan latensi.
 
 Kembalikan trafik ke asal jika fungsi kritis gagal atau rasio 5xx meningkat lebih dari satu poin persentase selama lima menit dengan sampel memadai. Simpan jalur lama selama minimal satu TTL DNS penuh dan 24 jam observasi. Hapus instalasi lama hanya melalui keputusan terpisah.
 
@@ -961,15 +1027,15 @@ Semua skenario P0 harus lulus di Linux yang sama dengan target deployment. Setia
 | ID dan cakupan | Stimulus | Hasil wajib |
 | --- | --- | --- |
 | T01 / NODE | Daftarkan dua host dengan token sama dan coba gunakan ulang setelah TTL | Satu identitas diterbitkan. Percobaan berikut ditolak dan diaudit. |
-| T02 / KIR | Uji pull, batas memori, bind privat, label, inspect, log, stop dan restart daemon | Inventaris sesuai hasil aktual. Endpoint tidak aktif sebelum readiness baru lulus. |
+| T02 / KIR | Uji pull, limit, bind privat, label, inspect, log, stop, restart daemon dan reboot tanpa sumber berkas wajib di tmpfs. | Inventaris cocok. Start dan trafik tertahan hingga berkas sah tersedia. Satu assignment pulih dan lulus tiga probe baru. |
 | T03 / APP | Promosikan digest staging ke produksi dengan satu secret tujuan hilang | Promosi terblokir. Tidak ada secret staging yang disalin. |
 | T04 / SCH | Dua service mencoba mengambil kapasitas untuk satu slot terakhir | Satu reservasi aktif. Yang lain PendingCapacity dengan alasan tepat. |
 | T05 / REC | Putuskan koneksi sesudah create sebelum ACK. Kirim ulang perintah | Identitas lama ditemukan. Tidak ada tambahan container untuk assignment yang sama. |
-| T06 / REL | Versi kedua gagal di tengah rilis dua replica | Versi sehat tetap tersedia, rollback menyeluruh atau status intervensi yang dapat dijelaskan. |
+| T06 / REL | Gagalkan readiness slot kedua. Ulangi dengan /ready 200 dan uji bisnis gagal, lalu gangguan di detik ke-59 observasi akhir. Pulihkan A saat B sudah berhasil. | Tidak ada sukses palsu. Versi sehat terlindungi, B tidak berubah. Rollback aman atau intervensi beralasan. |
 | T07 / FAIL | Matikan Manager dan PostgreSQL 30 menit. Lanjutkan trafik lalu hidupkan kembali | Rute sah tetap dilayani. Tidak ada job ganda saat sinkronisasi ulang. |
 | T08 / NET | Reboot Worker dan uji ulang kebijakan port dari luar serta dari Gateway | Tidak ada eksposur aplikasi langsung dari luar. Port yang dikarantina tidak dialokasikan ulang. |
-| T09 / GW | Kirim snapshot salah, endpoint tak dikenal dan versi lebih rendah | NACK dengan kode penyebab dan versi aktif tidak berubah. |
-| T10 / TLS | Rotasi sertifikat satu host lalu unggah pasangan kunci yang salah | Domain lain tidak terdampak. Pasangan salah ditolak dan sertifikat valid tetap aktif. |
+| T09 / GW | Kirim snapshot salah, asing dan usang. Uji dua layanan satu grup, ACK terlambat dan restart Manager. | NACK menjelaskan penolakan. Perubahan sah tetap utuh, port terlindungi dan hanya bukti aktif yang diterima. |
+| T10 / TLS | Rotasi satu domain, uji kunci salah, urutan kedatangan terbalik dan proses mati di tiap batas commit. | Domain lain aman. Hanya pasangan rute dan sertifikat sah yang pulih dan diakui. |
 
 > **Bukti uji**  QA menyertakan versi binary, OS, Kiri, Pingora dan manifest tersanitasi. Tautkan setiap kegagalan ke requirement dan langkah reproduksi.
 
@@ -979,7 +1045,7 @@ Pengujian melibatkan pengguna dari dua proyek dan dua environment agar kesalahan
 
 | ID dan tahap | Simulasi | Hasil wajib |
 | --- | --- | --- |
-| T11 / P0 | Developer membuka link produksi langsung dan mencoba mutasi API | Manager menolak aksi, log lintas proyek tidak bocor, audit denial terbentuk. |
+| T11 / P0 | Developer membuka link produksi langsung, mencoba mutasi API dan mengganti pemeriksaan layanan tanpa izin pemilik | Manager menolak aksi, log lintas proyek tidak bocor, audit denial terbentuk. |
 | T12 / P0 | Reset sesi saat SSE aktif, ulangi submit lalu buka draft dari dua tab | SSE lama tertutup, satu job untuk replay dan konflik edit terdeteksi. |
 | T13 / P0 | Jalankan tugas utama via keyboard pada tiga ukuran layar, tema terang dan gelap | Fokus konsisten, teks status terbaca dan dialog berbahaya menyebut target eksplisit. |
 | T14 / P0 | Simulasikan volume log tinggi dan sinkronisasi ulang setelah disk Agent penuh | Heartbeat tidak tertahan log. Agent menolak mutasi yang tak bisa dicatat. UI memberi tahu operator. |
@@ -990,20 +1056,22 @@ Pengujian melibatkan pengguna dari dua proyek dan dua environment agar kesalahan
 | T19 / P1 | Gagalkan renewal ACME dan simulasi restore ke titik waktu pilihan | Alert penurunan masa berlaku muncul, sertifikat sah dipertahankan dan target DR terukur. |
 | T20 / P1 | Jalankan seluruh profil NFR, lalu soak test 24 jam | Ambang tercapai, tidak ada kebocoran port, pertumbuhan antrean tanpa batas atau perubahan rute liar. |
 
-### Uji tambahan Mandor v1.1
+### Uji tambahan Mandor v1.2
 
 | ID | Cakupan | Syarat lulus |
 | --- | --- | --- |
 | T21 / CLI | Jalankan `mandor worker join`, restart Agent dan jalankan `mandor worker list`. | Satu identitas Worker, satu sesi aktif dan tidak ada token di daftar proses. |
-| T22 / CLI | Jalankan preview dan deploy dari CLI, lalu periksa Mandor Console. | Preview tanpa mutasi. ID, digest, kondisi replica dan riwayat audit deployment sama di kedua antarmuka. |
+| T22 / CLI | Ubah tag sesudah preview CLI, deploy dengan ID dan cocokkan Console. Kirim 100 permintaan lab saat revisi bercampur dan rute berganti. Ulangi saat sepi dan saat laporan putus. | Preview tanpa mutasi layanan. ID, digest yang ditinjau, slot dan audit cocok. Hitungan per revisi sesuai klien, kelas terpisah, nol dan usang berbeda. |
 | T23 / CLI | Hilangkan respons 202, ulangi kunci idempoten dan hentikan pemantauan lokal. | Hanya satu job berjalan. Operator dapat melanjutkan inspeksi tanpa menghentikan rollout. |
-| T24 / CLI | Uji izin kurang, konflik, timeout, JSON, rollback otomatis dan perubahan produksi tanpa konfirmasi. | Exit code sesuai CLI-05, stdout dapat diparse dan tidak ada perubahan tanpa otorisasi. |
+| T24 / CLI | Uji izin, konflik, timeout, JSON, rollback otomatis dan produksi tanpa konfirmasi. Ubah skema atau cabut secret setelah preview. | Exit code sesuai CLI-05, stdout dapat diparse, tidak ada mutasi tanpa izin. Pemulihan tak aman tertahan dengan alasan. |
 | T25 / WEB | Render halaman publik tanpa Manager aktif serta tanpa JavaScript. | Konten utama, tautan Docs dan panduan instalasi dapat dibaca. Tidak ada permintaan ke API privat. |
 | T26 / DOC | Cari panduan rollback, ganti versi, salin perintah dan buka tautan bantuan dari Console. | Halaman sesuai versi, sintaks CLI sah, anchor utuh dan tidak ada informasi privat di URL. |
 | T27 / REPO | Instal dari checkout bersih, buat SDK dan bangun tiga aplikasi Angular serta binary. | Versi UI sama, lockfile tidak berubah, contoh lolos validasi dan pemeriksaan dependensi publik lulus. |
 | T28 / REPO | Ubah hanya satu artikel Docs, lalu ubah skema manifest bersama. | Perubahan pertama hanya menerbitkan Docs. Perubahan kedua menjalankan seluruh pemeriksaan terdampak tanpa otomatis men-deploy cluster. |
+| T29 / P0 | Uji operator independen pada pasangan insiden DX-01, dua antarmuka dan bukti usang. | Enam KPI operator bagian 01 lulus, pembanding dan seluruh percobaan tercatat. |
+| T30 / P0 | Mulai dari VM bersih, jalankan doctor lokal dan online, uji prasyarat hilang lalu ikuti panduan sampai HTTPS. | Diagnosis tepat tanpa mutasi atau kebocoran. Waktu, kendala dan bantuan tercatat terpisah dari KPI 15 menit. |
 
-> **Keputusan rilis**  Blokir peluncuran bila ada kebocoran akses, salah rute lintas proyek, kehilangan data, duplikasi efek bisnis atau pemulihan yang belum diuji.
+> **Keputusan rilis**  M3 memerlukan T01–T16 dan T21–T30 (26 kasus). M4 memerlukan T01–T30 (30 kasus). Pada setiap tahap, 10 KPI dan semua hasil wajib harus cocok dengan satu kandidat. Perubahan kandidat mengulang seluruh penerimaan tahap itu. Blokir peluncuran bila ada kebocoran akses, salah rute lintas proyek, kehilangan data, duplikasi efek bisnis atau pemulihan yang belum diuji.
 
 ## 31. Monorepo dan urutan implementasi
 
@@ -1076,11 +1144,12 @@ Perubahan yang hanya menyentuh Website atau Docs tidak boleh otomatis mengubah c
 
 | Tahap dan pemilik | Hasil | Kriteria keluar |
 | --- | --- | --- |
-| M0 / Platform dan QA | Uji Kiri di Linux, socket, limit, port, recovery. Pingora dua SNI, reload dan HTTP. Uji peer serta generator SDK Angular | Matriks kompatibilitas dikunci. Kemampuan wajib yang gagal menjadi blocker dengan pemilik. |
-| M1 / Backend dan UI | Manager, PostgreSQL, OIDC, audit, Mandor Console, Mandor CLI, kerangka Website dan Docs, registrasi Worker dan inventaris Kiri | Dua Worker terdaftar dan satu aplikasi contoh berjalan. UI membedakan Running dari Ready. |
-| M2 / Runtime dan jaringan | Scheduler, job, journal, snapshot, Pingora, TLS, DNS dan readiness | Deploy lewat Console dan CLI menghasilkan respons HTTPS dari dua replica tanpa Swarm atau Kubernetes. |
-| M3 / Operasi dan QA | Drain, rollback, crash recovery, backup, log teredaksi dan dokumentasi operator | T01–T16 dan T21–T28 lulus. Jalankan pilot dengan satu API ERP berisiko rendah. |
-| M4 / Tim rilis P1 | Mandor Build, webhook, approval, ACME, dua Gateway, WAL dan notifikasi | T01–T28, uji kinerja, simulasi restore serta migrasi balik lulus sebelum produksi v1. |
+| M0 / Produk, Platform dan QA | Baseline operator, sampel calon pilot, matriks Kiri termasuk tmpfs, Pingora dua SNI, Angular dan SDK | Rubrik dibekukan dan matriks wajib lulus. |
+| M0b / Produk dan QA | Prototipe lab terbatas setelah M0, satu Manager minimal, satu Gateway, dua Worker dengan approval-api sintetis | Operator menunjukkan revisi yang menjawab, menjelaskan kegagalan dan memilih langkah aman. Pisahkan bagian simulasi. Jika gagal, perbaiki dan ulang sebelum fondasi. |
+| M1 / Backend dan UI | Manager, PostgreSQL, OIDC, audit, Console, CLI, doctor, tiga kerangka build, registrasi Worker dan inventaris Kiri | Dua Worker terdaftar, satu aplikasi berjalan. UI membedakan Running dari Ready. |
+| M2 / Runtime dan jaringan | Scheduler, job, snapshot, TLS, pemeriksaan bisnis, bukti trafik dan preview rollback | HTTPS dua replica dari Console dan CLI. Diagnosis sesuai respons klien. |
+| M3 / Operasi dan QA | Pemulihan, drain, telemetri, Website, Docs, instalasi mandiri dan pilot | T01–T16 dan T21–T30 serta 10 KPI lulus sebelum pengalihan satu API ERP berisiko rendah. |
+| M4 / Tim rilis P1 | Mandor Build, webhook, approval, ACME, dua Gateway, WAL dan notifikasi | T01–T30, 10 KPI, uji kinerja, simulasi restore serta migrasi balik lulus sebelum produksi v1. |
 
 ### Definisi selesai
 

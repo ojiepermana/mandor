@@ -7,9 +7,9 @@
 
 Membantu operator menangani kegagalan otomasi dengan panduan yang cocok. Panduan produksi berpasangan dengan kegagalan nyata menjadi pendekatan yang diusulkan. Operator dapat menguji prosedur di jaringan tertutup.
 
-[SCP-0049](../../scope/docs/scope.md#scp-0049) · M4 · P1 · docs · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 19, 31, DOC-01, DOC-03, DOC-04, REPO-04  
-Prasyarat teknis · [SCP-0048](../mandor-console/0006-integrasi-produksi.md).  
+[SCP-0049](../../scope/docs/scope.md#scp-0049) · M4 · P1 · docs · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 19, 31, DOC-01, DOC-03, DOC-04, REPO-04, DX-01, OBS-04, REL-05<br>
+Prasyarat teknis · [SCP-0048](../mandor-console/0006-integrasi-produksi.md).<br>
 Area sasaran · `apps/docs/`, `content/docs/`, `content/releases/`.
 
 Tambahan produksi sesudah pilot. Semua syarat P0 tetap berlaku.
@@ -18,19 +18,19 @@ Tambahan produksi sesudah pilot. Semua syarat P0 tetap berlaku.
 
 Tim Konten menangani bagian ini di `docs`. Membantu operator menangani kegagalan otomasi dengan panduan yang cocok.
 
-Target M4 memerlukan bukti pada batas komponen ini. Panduan versi kandidat lulus pemeriksaan perintah dan dapat diikuti saat akses internet dimatikan.
+Target M4 memerlukan bukti pada batas komponen ini. Dengan salinan tertutup, operator menyelesaikan latihan insiden dua Gateway dan mengikuti penanganan persetujuan usang tanpa akses internet.
 
 ## Requirements
 
 **User stories**
 
-Sebagai pembaca panduan, saya ingin menyediakan panduan operasi produksi dan salinan tertutup. Tujuan saya adalah membantu operator menangani kegagalan otomasi dengan panduan yang cocok.
+Sebagai operator produksi, saya ingin memeriksa alasan promosi tertahan dan mengikuti prosedur pemulihan meski internet tidak tersedia.
 
 **Acceptance criteria**
 
 - **AC-1**: Seluruh panduan produksi dapat dicari dan diikuti tanpa internet dari salinan statis sesuai versi.
 - **AC-2**: Bantuan tidak menyertakan ID privat. Perubahan panduan saja tidak memicu perubahan cluster.
-- **AC-3**: Panduan versi kandidat lulus pemeriksaan perintah dan dapat diikuti saat akses internet dimatikan.
+- **AC-3**: Dengan salinan tertutup, operator menyelesaikan latihan insiden dua Gateway dan mengikuti penanganan persetujuan usang tanpa akses internet.
 
 ## Options considered
 
@@ -66,6 +66,10 @@ Acuan [desain bersama SCP-0009](../brand/0001-bahasa-tampilan/index.md). ShellWe
 
 Perlihatkan cara mengenali commit usang walaupun digest sama, menelusuri pemilik token tanpa menampilkan kredensial dan meminta pemeriksa berbeda. Latih rekonsiliasi order Unknown tanpa membuat pesanan kedua, pemisahan CA staging dan produksi, serta jadwal Paused yang memerlukan jendela baru. Sertakan pengukuran RPO dari penanda yang pulih dan isolasi sebelum penerbitan epoch.
 
+### Saat bukti produksi berubah
+
+Gunakan contoh dua Gateway dengan laporan yang tidak lengkap. Tunjukkan waktu terakhir per Gateway dan alasan angka parsial tidak dapat dipakai untuk menyatakan trafik nol. Peragakan perubahan bukti kompatibilitas skema sesudah persetujuan. Panduan harus membedakan tinjauan ulang dari kelayakan eksekusi dan menjelaskan kapan operator perlu melibatkan pemilik ERP. Sertakan contoh keluaran tersanitasi dari Console dan CLI untuk mode otomatis, manual dan terblokir.
+
 **Data model sketch** dan **State transitions**
 
 Kandidat dokumentasi → paket versi → verifikasi tertutup → publikasi terpisah. Konten berdasarkan locale dan versi produk.
@@ -81,7 +85,7 @@ Kandidat dokumentasi → paket versi → verifikasi tertutup → publikasi terpi
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | Paket Docs P1 | artikel, hasil pencarian, tautan bantuan | content/docs dan content/releases, spesifikasi CLI serta catatan operasi kandidat |
-| Verifikasi | paket Docs sesuai versi | Bukti B01, B02, B03 dan bukti lokal terkait T26, T28 |
+| Verifikasi | paket Docs dengan hasil latihan sesuai versi | Bukti B01–B04 untuk T26, T28. Saat penerimaan, sertakan candidate_id, kasus, putaran dan hasil klien serta inventaris sebelum dan sesudah yang telah disaring. |
 
 **Key invariants** · Bantuan tidak menyertakan ID privat. Perubahan panduan saja tidak memicu perubahan cluster.
 
@@ -93,9 +97,9 @@ Kandidat dokumentasi → paket versi → verifikasi tertutup → publikasi terpi
 
 **Critical test scenarios**
 
-- AC-1 · Dokumentasikan HEAD, promosi dan pemilik token. Periksa prosedur build dan persetujuan dua orang.
-- AC-2 · Ikuti diagnosis approval usang serta kegagalan ACME pada salinan offline.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T26, T28. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Cari dan ikuti petunjuk persetujuan, ACME, jadwal, dua Gateway dan restore tanpa internet. Cocokkan hasil dengan versi kandidat.
+- AC-2 · Periksa bahwa URL bantuan bebas parameter privat dan pembaruan artikel tidak memicu perubahan cluster.
+- AC-3 · T26, T28 · Matikan akses luar. Ikuti langkah ketika satu Gateway berhenti melapor dan bukti pemulihan berubah. Cocokkan perintah dengan CLI kandidat. Perbarui hanya artikel itu dan periksa bahwa hanya paket Docs yang diterbitkan.
 
 ## Build plan
 
@@ -103,10 +107,10 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/docs/0003-panduan-p
 
 | ID | Prasyarat | Pekerjaan | Bukti selesai | AC | HO |
 | --- | --- | --- | --- | --- | --- |
-| B01 | SCP-0048 | Dokumentasikan HEAD, promosi dan pemilik token | prosedur build dan persetujuan dua orang | AC-1 | 1 |
-| B02 | B01 | Lengkapi panduan order tak pasti, drain dan restore | panduan insiden produksi | AC-1 | 2 |
+| B01 | SCP-0048 | Dokumentasikan HEAD, promosi dan bukti rollback | prosedur persetujuan dua orang dan tinjauan ulang | AC-1 | 1 |
+| B02 | B01 | Lengkapi kasus Gateway, order tak pasti, drain dan restore | panduan diagnosis dan pemulihan produksi | AC-1 | 2 |
 | B03 | B02 | Validasi perintah dan tautan | referensi kandidat cocok | AC-2 | 1 |
-| B04 | B03 | Uji salinan tertutup dan tinjau rilis | paket Docs sesuai versi | AC-3 | 1 |
+| B04 | B03 | Latih insiden pada salinan tertutup | paket Docs dengan hasil latihan sesuai versi | AC-3 | 1 |
 
 ## Consequences
 
@@ -118,11 +122,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/docs/0003-panduan-p
 
 ## Follow-up
 
-- [ ] Sertakan paket Docs sesuai versi dalam tinjauan GA dan catatan rilis.
+- [ ] Sertakan paket Docs dengan hasil latihan sesuai versi dalam tinjauan GA dan catatan rilis.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 19, 31, DOC-01, DOC-03, DOC-04, REPO-04 dan [SCP-0049](../../scope/docs/scope.md#scp-0049).
+**Project sources** · [PRD v1.2](../../prd.md), 19, 31, DOC-01, DOC-03, DOC-04, REPO-04, DX-01, OBS-04, REL-05 dan [SCP-0049](../../scope/docs/scope.md#scp-0049).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

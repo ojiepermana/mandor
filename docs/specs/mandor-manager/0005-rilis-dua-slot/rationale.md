@@ -6,7 +6,7 @@
 
 Tim Backend menangani bagian ini di `mandor-manager`. Mengaitkan progres deploy dengan kesiapan dari jalur pengguna.
 
-Target M2 memerlukan bukti pada batas komponen ini. Status berhasil menunggu kedua slot sehat, konfirmasi rute, akhir drain dan observasi akhir 60 detik.
+Target M2 memerlukan bukti pada batas komponen ini. Rilis memerlukan dua slot sehat, rute terkonfirmasi, drain selesai dan 60 detik observasi akhir tanpa gangguan. Kegagalan pada detik ke-59 mencegah sukses.
 
 ## Options considered
 
@@ -24,11 +24,11 @@ Target M2 memerlukan bukti pada batas komponen ini. Status berhasil menunggu ked
 
 ## Rationale
 
-Status berhasil mengikuti trafik yang sepenuhnya dilayani. Pilihan ini penting pada M2 karena mengaitkan progres deploy dengan kesiapan dari jalur pengguna. Mengganti semua slot dalam satu gelombang juga layak dipertimbangkan. Memerlukan surge lebih besar dan memperluas dampak kegagalan.
+Saat dua revisi melayani rute yang sama, status Applied hanya membuktikan konfigurasi aktif. Penghitung di titik pemilihan tujuan dan hasil uji baca menunjukkan revisi yang benar-benar menjawab serta apakah fungsi ERP masih bekerja. Menahan slot sehat selama pengamatan menambah waktu rilis dan memberi operator jalur pemulihan saat fungsi gagal. Penerbitan terurut per grup mencegah pemulihan satu layanan menimpa perubahan layanan lain.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../../prd.md), 03, 11, 15, 21, US-01, REL-01, REL-02, API-01, API-02 dan [SCP-0025](../../../scope/mandor-manager/scope.md#scp-0025).
+**Project sources** · [PRD v1.2](../../../prd.md), 01, 03, 11, 14, 15, 21, 25, US-01, REL-01, REL-02, API-01, API-02, DX-01, OBS-04, REL-04, REL-05, GW-04 dan [SCP-0025](../../../scope/mandor-manager/scope.md#scp-0025).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

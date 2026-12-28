@@ -22,15 +22,15 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 Menautkan proyek, layanan, operasi dan keadaan aktual secara konsisten.
 
-**Done when:** Migrasi bisa diulang, penulisan parsial batal dan dua operasi aktif untuk layanan yang sama ditolak.
+**Done when:** Migrasi berulang menjaga skema. Dua penulis pada satu layanan menghasilkan satu deployment, dan simulasi publikasi dua layanan mempertahankan kedua perubahan tanpa outbox parsial.
 
-`SCP-0007` · M1 · P0 · Dependensi [SCP-0006](../mandor-core/scope.md#scp-0006) · PRD 23, DATA-01, DATA-02, DATA-03 · Area sasaran `crates/mandor-store/`, `migrations/postgres/`, `migrations/sqlite/` · Needs spec: yes
+`SCP-0007` · M1 · P0 · Dependensi [SCP-0006](../mandor-core/scope.md#scp-0006) · PRD 14, 23, DATA-01, DATA-02, DATA-03, GW-04 · Area sasaran `crates/mandor-store/`, `migrations/postgres/`, `migrations/sqlite/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0007 Menjaga satu tujuan dan bukti lokal yang tahan restart` · [docs/specs/mandor-store/0001-model-dan-integritas/index.md](../../specs/mandor-store/0001-model-dan-integritas/index.md)
 - [ ] Build it: `/develop SCP-0007 Menjaga satu tujuan dan bukti lokal yang tahan restart`
   - [ ] Peta tabel dengan pemilik tiap fase serta jurnal dan watermark tahan reboot (AC-1)
-  - [ ] Bukti satu penulis dan nol residu (AC-2)
-  - [ ] Laporan migrasi dua mesin (AC-3)
+  - [ ] Konsistensi snapshot dan outbox saat transaksi gagal (AC-2)
+  - [ ] Skema tetap, satu deployment aktif dan rute B terjaga saat A pulih (AC-3)
 - [ ] Verify it: `/check verify SCP-0007 Menjaga satu tujuan dan bukti lokal yang tahan restart`
 - [ ] Test it: `/test SCP-0007 Menjaga satu tujuan dan bukti lokal yang tahan restart`
 - [ ] Review it: `/check review SCP-0007 Menjaga satu tujuan dan bukti lokal yang tahan restart`

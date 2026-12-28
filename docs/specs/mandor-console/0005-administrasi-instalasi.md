@@ -7,9 +7,9 @@
 
 Memisahkan hak admin, pengelola proyek dan auditor di layar pengaturan. Pengaturan terpisah menurut lingkup menjadi pendekatan yang diusulkan. Auditor dapat mengekspor jejak tanpa izin mutasi.
 
-[SCP-0036](../../scope/mandor-console/scope.md#scp-0036) · M3 · P0 · mandor-console · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 03, 18, 20, IAM-01, IAM-04, UI-03, UI-05  
-Prasyarat teknis · [SCP-0034](0004-operasi-dan-trafik.md), [SCP-0035](../_root/0004-backup-dan-upgrade/index.md).  
+[SCP-0036](../../scope/mandor-console/scope.md#scp-0036) · M3 · P0 · mandor-console · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 03, 18, 20, IAM-01, IAM-04, UI-03, UI-05<br>
+Prasyarat teknis · [SCP-0034](0004-operasi-dan-trafik.md), [SCP-0035](../_root/0004-backup-dan-upgrade/index.md).<br>
 Area sasaran · `apps/mandor-console/`, `crates/mandor-manager/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,19 +18,19 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Frontend menangani bagian ini di `mandor-console`. Memisahkan hak admin, pengelola proyek dan auditor di layar pengaturan.
 
-Target M3 memerlukan bukti pada batas komponen ini. Auditor dapat mengekspor peristiwa sesuai izin dan tidak dapat memulai mutasi atau membaca nilai rahasia.
+Target M3 memerlukan bukti pada batas komponen ini. Auditor dapat mencocokkan hasil filter dan ekspor tersanitasi. Pencabutan izin menghentikan akses dan penolakan mutasi tercatat.
 
 ## Requirements
 
 **User stories**
 
-Sebagai operator, saya ingin mengelola izin dan mengekspor audit tersaring. Tujuan saya adalah memisahkan hak admin, pengelola proyek dan auditor di layar pengaturan.
+Sebagai auditor, saya perlu mencocokkan ekspor dengan riwayat di layar sesuai lingkup tugas saya.
 
 **Acceptance criteria**
 
 - **AC-1**: Hasil filter dan ekspor konsisten di dua proyek dan dua environment dengan waktu UTC yang tepat.
 - **AC-2**: Auditor tidak dapat memulai operasi. Nilai mentah, log privat dan proyek lain tidak hadir dalam hasil.
-- **AC-3**: Auditor dapat mengekspor peristiwa sesuai izin dan tidak dapat memulai mutasi atau membaca nilai rahasia.
+- **AC-3**: Auditor dapat mencocokkan hasil filter dan ekspor tersanitasi. Pencabutan izin menghentikan akses dan penolakan mutasi tercatat.
 
 ## Options considered
 
@@ -81,7 +81,7 @@ Filter → daftar berhalaman → ekspor. Peran berubah memutus sesi lama. Riwaya
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | GET /api/v1/audit-events | event, diff tersaring, status dan cursor | audit_events berdasarkan scope, memberships serta bukti restore SCP-0035 |
-| Verifikasi | panduan ekspor sesuai peran | Bukti B01, B02, B03, B04 dan bukti lokal terkait T11, T12, T13 |
+| Verifikasi | panduan audit dengan bukti hasil dan penolakan | Bukti B01–B05 untuk T11, T12, T13. Saat penerimaan, sertakan candidate_id, kasus, putaran dan hasil klien serta inventaris sebelum dan sesudah yang telah disaring. |
 
 **Key invariants** · Auditor tidak dapat memulai operasi. Nilai mentah, log privat dan proyek lain tidak hadir dalam hasil.
 
@@ -93,9 +93,9 @@ Filter → daftar berhalaman → ekspor. Peran berubah memutus sesi lama. Riwaya
 
 **Critical test scenarios**
 
-- AC-1 · Hubungkan pengaturan dan pemeriksaan instalasi. Periksa status backup dan preflight.
-- AC-2 · Bandingkan ekspor dan tabel lalu cabut izin ketika halaman kedua diminta.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T11, T12, T13. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Filter aktor, hasil dan waktu di dua proyek dan dua environment. Cocokkan seluruh halaman dengan berkas tersanitasi, termasuk status backup yang diizinkan.
+- AC-2 · Coba ubah keanggotaan sebagai auditor dan cabut izin di antara dua halaman. Periksa penolakan serta ketiadaan data mentah dan proyek lain pada ekspor.
+- AC-3 · T11–T13 · Pilih rentang UTC yang melintasi tengah malam lokal. Cocokkan ID dan jumlah seluruh halaman dengan ekspor, lalu cabut hak auditor. Akses berikutnya ditolak dan percobaan mutasi tercatat tanpa mengubah keanggotaan.
 
 ## Build plan
 
@@ -105,9 +105,9 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-console/0005
 | --- | --- | --- | --- | --- | --- |
 | B01 | SCP-0034, SCP-0035 | Hubungkan pengaturan dan pemeriksaan instalasi | status backup dan preflight | AC-1 | 1 |
 | B02 | B01 | Ubah anggota melalui pemeriksaan izin | peran dibatasi scope | AC-1 | 2 |
-| B03 | B02 | Tambahkan filter dan ekspor | baris audit tersanitasi | AC-1 | 2 |
+| B03 | B02 | Samakan filter UTC, halaman dan ekspor | ekspor tersanitasi sesuai daftar | AC-1 | 2 |
 | B04 | B03 | Uji pencabutan dan admin terakhir | penolakan terverifikasi | AC-2 | 1 |
-| B05 | B04 | Tulis petunjuk audit | panduan ekspor sesuai peran | AC-3 | 1 |
+| B05 | B04 | Verifikasi pencabutan dengan panduan ekspor | panduan audit dengan bukti hasil dan penolakan | AC-3 | 1 |
 
 ## Consequences
 
@@ -119,11 +119,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-console/0005
 
 ## Follow-up
 
-- [ ] Sertakan panduan ekspor sesuai peran dalam tinjauan GA dan catatan rilis.
+- [ ] Sertakan panduan audit dengan bukti hasil dan penolakan dalam tinjauan GA dan catatan rilis.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 03, 18, 20, IAM-01, IAM-04, UI-03, UI-05 dan [SCP-0036](../../scope/mandor-console/scope.md#scp-0036).
+**Project sources** · [PRD v1.2](../../prd.md), 03, 18, 20, IAM-01, IAM-04, UI-03, UI-05 dan [SCP-0036](../../scope/mandor-console/scope.md#scp-0036).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

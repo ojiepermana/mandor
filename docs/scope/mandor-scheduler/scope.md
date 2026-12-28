@@ -22,7 +22,7 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 Menjelaskan kapasitas saat dua layanan berebut tempat yang sama.
 
-**Done when:** Hanya satu reservasi menang dan kekurangan memori atau pemisahan wajib terlihat sebagai PendingCapacity.
+**Done when:** Satu reservasi menang pada slot terakhir. Layanan lain melihat kekurangan terukur atau aturan pemisahan yang menahannya dan dijadwalkan ulang ketika kapasitas sesuai tersedia.
 
 `SCP-0021` · M2 · P0 · Dependensi [SCP-0020](../mandor-jobs/scope.md#scp-0020) · PRD 09, 13, SCH-01, SCH-02, SCH-03, NET-04, NET-05 · Area sasaran `crates/mandor-scheduler/`, `crates/mandor-store/` · Needs spec: yes
 
@@ -30,7 +30,7 @@ Menjelaskan kapasitas saat dua layanan berebut tempat yang sama.
 - [ ] Build it: `/develop SCP-0021 Memesan slot dan port secara atomik`
   - [ ] Kendala unik port dan reservasi serta satu transaksi penempatan (AC-1)
   - [ ] Pemenang tunggal dan PendingCapacity (AC-2)
-  - [ ] Tabel perhitungan dan prosedur antre ulang (AC-3)
+  - [ ] Satu penempatan baru setelah kuota dan port sah tersedia (AC-3)
 - [ ] Verify it: `/check verify SCP-0021 Memesan slot dan port secara atomik`
 - [ ] Test it: `/test SCP-0021 Memesan slot dan port secara atomik`
 - [ ] Review it: `/check review SCP-0021 Memesan slot dan port secara atomik`

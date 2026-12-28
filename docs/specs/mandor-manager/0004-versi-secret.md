@@ -7,9 +7,9 @@
 
 Membatasi pemakaian nilai terlindungi pada beban yang berhak. Versi terenkripsi terikat assignment menjadi pendekatan yang diusulkan. Rollback dapat memeriksa material yang diperlukan.
 
-[SCP-0019](../../scope/mandor-manager/scope.md#scp-0019) · M2 · P0 · mandor-manager · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 17, SEC-01, SEC-02, SEC-03  
-Prasyarat teknis · [SCP-0018](0003-draft-dan-preview.md).  
+[SCP-0019](../../scope/mandor-manager/scope.md#scp-0019) · M2 · P0 · mandor-manager · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 17, SEC-01, SEC-02, SEC-03<br>
+Prasyarat teknis · [SCP-0018](0003-draft-dan-preview.md).<br>
 Area sasaran · `crates/mandor-manager/`, `crates/mandor-agent/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,7 +18,7 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Keamanan menangani bagian ini di `mandor-manager`. Membatasi pemakaian nilai terlindungi pada beban yang berhak.
 
-Target M2 memerlukan bukti pada batas komponen ini. Versi lama tetap terikat hingga dicabut, nilai sintetis tidak bocor dan host tanpa sumber resmi menunggu.
+Target M2 memerlukan bukti pada batas komponen ini. Setelah reboot tanpa tmpfs, proses yang memerlukan secret tetap tertahan. Ketika sumber resmi pulih, satu proses mulai dengan versi yang sah dan menunggu probe baru sebelum melayani trafik.
 
 ## Requirements
 
@@ -28,9 +28,9 @@ Sebagai pengelola akses, saya ingin memasang versi secret khusus assignment. Tuj
 
 **Acceptance criteria**
 
-- **AC-1**: Rotasi menghasilkan versi baru. Revisi sebelumnya tetap menunjuk versi semula sampai pencabutan.
+- **AC-1**: Rotasi menghasilkan versi baru. Revisi sebelumnya tetap menunjuk versi semula sampai pencabutan. Pencabutan membatalkan kelayakan rollback yang bergantung padanya.
 - **AC-2**: Tidak ada nilai sintetis di SQLite, database terbuka, log, error, event, audit, snapshot, cache atau ekspor.
-- **AC-3**: Versi lama tetap terikat hingga dicabut, nilai sintetis tidak bocor dan host tanpa sumber resmi menunggu.
+- **AC-3**: Setelah reboot tanpa tmpfs, proses yang memerlukan secret tetap tertahan. Ketika sumber resmi pulih, satu proses mulai dengan versi yang sah dan menunggu probe baru sebelum melayani trafik.
 
 ## Options considered
 
@@ -58,6 +58,12 @@ Rollback dapat memeriksa material yang diperlukan. Pilihan ini penting pada M2 k
 
 ## Feature design
 
+### Urutan setelah reboot Worker
+
+Ulangi hasil [SCP-0001](../mandor-runtime-kiri/0001-pemulihan-linux.md) pada integrasi Manager dan Agent. Untuk assignment yang membutuhkan berkas, kebijakan restart Kiri harus menjamin proses tidak mendahului pemasangan tmpfs. Tahan penggunaan profil yang belum membuktikan urutan ini. Saat sumber resmi tidak tersedia, laporkan penyebab dan waktu pemeriksaan tanpa memulai proses atau mengaktifkan endpoint.
+
+Setelah sumber pulih, cek assignment dan versi yang masih sah. Pasang berkas, verifikasi mount, cocokkan jurnal dengan inventaris, lalu izinkan satu proses berjalan. Agent dan Gateway harus memperoleh hasil probe baru sebelum mengarahkan trafik. Uji terpisah proses yang sudah berjalan dengan material sah saat penyimpan kunci terputus.
+
 **Data model sketch** dan **State transitions**
 
 secrets unik per environment dan nama. secret_versions immutable dengan key_ref, ciphertext dan revoked_at opsional. Revision mengikat ID versi melalui relasi tetap.
@@ -73,7 +79,7 @@ secrets unik per environment dan nama. secret_versions immutable dengan key_ref,
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | POST /api/v1/secrets | secret_id, versi, metadata | Manager menetapkan ID dan nomor berikutnya di bawah lock secret. Key_ref dari penyimpan eksternal |
-| Verifikasi | panduan pemulihan kunci | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T03, T11 |
+| Verifikasi | satu proses dengan mount sah dan probe baru | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T02, T03, T11, T24 |
 
 **Key invariants** · Tidak ada nilai sintetis di SQLite, database terbuka, log, error, event, audit, snapshot, cache atau ekspor.
 
@@ -85,9 +91,9 @@ secrets unik per environment dan nama. secret_versions immutable dengan key_ref,
 
 **Critical test scenarios**
 
-- AC-1 · Migrasikan secret dan referensi revisi. Periksa versi immutable terlindungi.
-- AC-2 · Matikan akses kunci saat restart, cabut versi lama, periksa penolakan dan daftar konfirmasi pembersihan.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T03, T11. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Putar versi, cocokkan referensi kedua revisi, lalu cabut versi lama setelah preview. Pastikan pemulihan yang memerlukannya tertahan dan pemilik melihat daftar pembersihan.
+- AC-2 · Gunakan nilai sintetis yang dapat dikenali. Periksa setiap media simpan dan keluaran saat mount gagal, rotasi, pencabutan dan pembersihan.
+- AC-3 · T02, T03, T11, T24 · Reboot Worker dengan sumber resmi terputus. Buktikan dari inventaris Kiri bahwa proses belum dimulai, lalu pulihkan sumber dan ulangi perintah. Verifikasi satu proses, berkas baca saja dan nol trafik sebelum probe baru berhasil.
 
 ## Build plan
 
@@ -98,9 +104,9 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0004
 | B01 | SCP-0018 | Migrasikan secret dan referensi revisi | versi immutable terlindungi | AC-1 | 1 |
 | B02 | B01 | Hubungkan simpan dan baca metadata | hasil tanpa plaintext | AC-1 | 2 |
 | B03 | B02 | Pasang berkas lewat assignment aktif | mount terbatas dan terverifikasi | AC-1 | 2 |
-| B04 | B03 | Uji rotasi, cabut dan hilang kunci | bukti pemblokiran dan cleanup | AC-2 | 2 |
+| B04 | B03 | Uji reboot tanpa tmpfs, rotasi dan pencabutan | start tertahan, rollback diblokir dan pembersihan terlacak | AC-2 | 3 |
 | B05 | B04 | Periksa jejak nilai sintetis | laporan redaksi semua kanal | AC-2 | 1 |
-| B06 | B05 | Tulis prosedur kehilangan akses | panduan pemulihan kunci | AC-3 | 1 |
+| B06 | B05 | Latih pemulihan sumber dan dokumentasikan urutannya | satu proses dengan mount sah dan probe baru | AC-3 | 1 |
 
 ## Consequences
 
@@ -112,11 +118,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0004
 
 ## Follow-up
 
-- [ ] Sertakan panduan pemulihan kunci dalam tinjauan GA dan catatan rilis.
+- [ ] Sertakan satu proses dengan mount sah dan probe baru dalam tinjauan GA dan catatan rilis.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 17, SEC-01, SEC-02, SEC-03 dan [SCP-0019](../../scope/mandor-manager/scope.md#scp-0019).
+**Project sources** · [PRD v1.2](../../prd.md), 17, SEC-01, SEC-02, SEC-03 dan [SCP-0019](../../scope/mandor-manager/scope.md#scp-0019).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

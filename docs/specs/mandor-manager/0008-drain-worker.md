@@ -7,9 +7,9 @@
 
 Memberi operator pratinjau dampak perawatan host. Drain bertahap dengan simulasi kapasitas menjadi pendekatan yang diusulkan. Operator mengetahui blocker sebelum perawatan.
 
-[SCP-0032](../../scope/mandor-manager/scope.md#scp-0032) · M3 · P0 · mandor-manager · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 03, 04, 06, US-03, CLI-03, NODE-02, NET-04  
-Prasyarat teknis · [SCP-0030](0007-siklus-layanan.md), [SCP-0031](../mandor-agent/0003-pulih-setelah-partisi.md).  
+[SCP-0032](../../scope/mandor-manager/scope.md#scp-0032) · M3 · P0 · mandor-manager · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 03, 04, 06, US-03, CLI-03, NODE-02, NET-04<br>
+Prasyarat teknis · [SCP-0030](0007-siklus-layanan.md), [SCP-0031](../mandor-agent/0003-pulih-setelah-partisi.md).<br>
 Area sasaran · `crates/mandor-manager/`, `crates/mandor-cli/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,7 +18,7 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Operasi menangani bagian ini di `mandor-manager`. Memberi operator pratinjau dampak perawatan host.
 
-Target M3 memerlukan bukti pada batas komponen ini. Cordon mencegah penempatan baru. Perawatan menunggu pengganti sehat, nol reservasi tertunda dan seluruh port lama aman.
+Target M3 memerlukan bukti pada batas komponen ini. Izin perawatan tetap tertahan selama ada reservasi, instruksi tertunda, koneksi, proses atau port yang belum aman. Setelah pemeriksaan lengkap, Worker tetap Cordoned.
 
 ## Requirements
 
@@ -28,9 +28,9 @@ Sebagai operator, saya ingin mengosongkan Worker setelah kapasitas terbukti. Say
 
 **Acceptance criteria**
 
-- **AC-1**: Simulasi tidak mengubah node. Setelah drain berhasil tidak ada tugas lama atau koneksi baru menuju Worker.
+- **AC-1**: Simulasi melaporkan seluruh layanan terdampak tanpa mutasi. Sesudah drain, Worker tetap Cordoned dan tidak lagi menerima permintaan baru atau menjalankan tugas lama.
 - **AC-2**: Penempatan yang kalah balapan dengan cordon mencari Worker lain. Reservasi tertunda, ACK yang hilang, kapasitas kurang atau Worker tidak sehat menahan aksi yang memerlukan kondisi aman.
-- **AC-3**: Cordon mencegah penempatan baru. Perawatan menunggu pengganti sehat, nol reservasi tertunda dan seluruh port lama aman.
+- **AC-3**: Izin perawatan tetap tertahan selama ada reservasi, instruksi tertunda, koneksi, proses atau port yang belum aman. Setelah pemeriksaan lengkap, Worker tetap Cordoned.
 
 ## Options considered
 
@@ -80,7 +80,7 @@ Ready → Cordoned → Draining → Cordoned. Blokir bila prasyarat berubah. Sim
 | --- | --- | --- |
 | POST /api/v1/nodes/{id}/drain | layanan terdampak, kekurangan, job_id dan progres | Assignments aktif, simulasi scheduler, jumlah koneksi Gateway, hasil stop Agent |
 | Izinkan perawatan | Daftar pekerjaan yang harus habis dan alasan penahanan | Versi inventaris yang dikonfirmasi, assignments, reservations dan port_leases di bawah lock Worker. Hasil akhir berasal dari jurnal Agent, ACK dan penghitung koneksi. |
-| Verifikasi | panduan perawatan host | Bukti B01, B02, B03, B04 dan bukti lokal terkait T04, T08, T15 |
+| Verifikasi | daftar bukti dan alasan penahanan izin | Bukti B01, B02, B03, B04 dan bukti lokal terkait T04, T08, T15 |
 
 **Key invariants** · Penempatan yang kalah balapan dengan cordon mencari Worker lain. Reservasi tertunda, ACK yang hilang, kapasitas kurang atau Worker tidak sehat menahan aksi yang memerlukan kondisi aman.
 
@@ -92,9 +92,9 @@ Ready → Cordoned → Draining → Cordoned. Blokir bila prasyarat berubah. Sim
 
 **Critical test scenarios**
 
-- AC-1 · Kunci Worker saat cordon dan catat seluruh reservasi. Periksa daftar penempatan dan reservasi konsisten.
+- AC-1 · Bandingkan inventaris sebelum dan sesudah simulasi, lalu konfirmasi drain. Periksa kesiapan tiap pengganti, status Cordoned dan tidak adanya trafik baru ke host asal.
 - AC-2 · Jalankan drain dan reservasi terakhir dalam kedua urutan commit. Hasilnya harus berupa reservasi yang masuk evaluasi ulang atau penempatan yang ditolak. Uji juga host sakit, kapasitas berkurang dan pemulihan setelah restart.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T04, T08, T15. Akses di luar izin tidak boleh membuka data privat.
+- AC-3 · T04, T08, T15 · Hentikan Manager setelah pergantian rute tetapi sebelum bukti stop. Setelah restart, coba terbitkan izin perawatan. Pastikan penolakan bertahan sampai jurnal, ACK, koneksi, reservasi dan port seluruhnya aman. Coba uncordon saat preflight gagal.
 
 ## Build plan
 
@@ -106,7 +106,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0008
 | B02 | B01 | Hitung dampak tanpa mutasi | daftar blocker per service | AC-1 | 2 |
 | B03 | B02 | Pindahkan slot dan periksa syarat perawatan | tidak ada reservasi atau koneksi tersisa | AC-1 | 2 |
 | B04 | B03 | Uji balapan drain dan placement melalui CLI | dua urutan commit, simulasi dan resume aman | AC-2 | 2 |
-| B05 | B04 | Susun daftar periksa operasi | panduan perawatan host | AC-3 | 1 |
+| B05 | B04 | Uji izin perawatan dan uncordon sesudah restart | daftar bukti dan alasan penahanan izin | AC-3 | 1 |
 
 ## Consequences
 
@@ -118,11 +118,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0008
 
 ## Follow-up
 
-- [ ] Sertakan panduan perawatan host dalam tinjauan GA dan catatan rilis.
+- [ ] Sertakan daftar bukti dan alasan penahanan izin dalam tinjauan GA dan catatan rilis.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 03, 04, 06, US-03, CLI-03, NODE-02, NET-04 dan [SCP-0032](../../scope/mandor-manager/scope.md#scp-0032).
+**Project sources** · [PRD v1.2](../../prd.md), 03, 04, 06, US-03, CLI-03, NODE-02, NET-04 dan [SCP-0032](../../scope/mandor-manager/scope.md#scp-0032).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

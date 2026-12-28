@@ -24,11 +24,13 @@ Target M3 memerlukan bukti pada batas komponen ini. Restore memakai epoch lebih 
 
 ## Rationale
 
+Setelah restore, agregat historis tidak menunjukkan trafik saat ini. Menunggu laporan baru dan memeriksa ulang bukti pemulihan mencegah keputusan dari data lama.
+
 Backup bisa lebih tua daripada masa kendali yang terakhir dilihat node. Penghitung terpisah membuat urutan tetap dapat dibuktikan ketika satu node hilang. Biayanya adalah pengelolaan satu catatan pemulihan tambahan. Tanpa catatan tepercaya, keselamatan penulis lebih penting daripada memenuhi target waktu.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../../prd.md), 22, 26, 27, DR-01, DR-02, UPG-01, RPC-03 dan [SCP-0035](../../../scope/_root/operasi.md#scp-0035).
+**Project sources** · [PRD v1.2](../../../prd.md), 22, 26, 27, DR-01, DR-02, UPG-01, RPC-03 dan [SCP-0035](../../../scope/_root/operasi.md#scp-0035).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

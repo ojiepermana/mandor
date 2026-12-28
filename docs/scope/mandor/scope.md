@@ -22,15 +22,15 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 Memisahkan proses dan izin host sejak instalasi pertama.
 
-**Done when:** Dua inisialisasi mempertahankan identitas yang sama dan restart administrasi tidak menghentikan proses lain.
+**Done when:** Dua init mempertahankan identitas. Pemeriksaan lokal tanpa Manager tidak mengubah host dan restart Manager tidak memutus listener Gateway.
 
-`SCP-0010` · M1 · P0 · Dependensi [SCP-0007](../mandor-store/scope.md#scp-0007), [SCP-0008](../mandor-contracts/scope.md#scp-0008) · PRD 04, 05, 06, CLI-01, NODE-01, NET-01, NET-02 · Area sasaran `apps/mandor/`, `deploy/config/`, `deploy/systemd/` · Needs spec: yes
+`SCP-0010` · M1 · P0 · Dependensi [SCP-0007](../mandor-store/scope.md#scp-0007), [SCP-0008](../mandor-contracts/scope.md#scp-0008) · PRD 04, 05, 06, CLI-01, NODE-01, NET-01, NET-02, DX-02 · Area sasaran `apps/mandor/`, `deploy/config/`, `deploy/systemd/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0010 Menyiapkan instalasi privat yang dapat diulang` · [docs/specs/mandor/0001-instalasi-lokal.md](../../specs/mandor/0001-instalasi-lokal.md)
 - [ ] Build it: `/develop SCP-0010 Menyiapkan instalasi privat yang dapat diulang`
-  - [ ] Identitas tersimpan sekali serta status foreground per peran (AC-1)
-  - [ ] Matriks akses dan jejak shutdown (AC-2)
-  - [ ] Petunjuk standalone teruji (AC-3)
+  - [ ] Pemeriksaan lokal tanpa mutasi, satu identitas dan unit per peran (AC-1)
+  - [ ] Matriks akses dan jejak kelangsungan listener (AC-2)
+  - [ ] Panduan standalone dengan hasil pemeriksaan lokal (AC-3)
 - [ ] Verify it: `/check verify SCP-0010 Menyiapkan instalasi privat yang dapat diulang`
 - [ ] Test it: `/test SCP-0010 Menyiapkan instalasi privat yang dapat diulang`
 - [ ] Review it: `/check review SCP-0010 Menyiapkan instalasi privat yang dapat diulang`

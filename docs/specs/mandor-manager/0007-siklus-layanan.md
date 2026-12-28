@@ -7,9 +7,9 @@
 
 Melindungi konfigurasi tujuan dan mempertahankan audit saat layanan dihentikan. Promosi digest dengan konfigurasi tujuan menjadi pendekatan yang diusulkan. Kredensial tidak berpindah antarlingkungan.
 
-[SCP-0030](../../scope/mandor-manager/scope.md#scp-0030) · M3 · P0 · mandor-manager · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 08, 11, APP-02, APP-03, REL-03, CLI-03  
-Prasyarat teknis · [SCP-0029](0006-pemulihan-rilis.md).  
+[SCP-0030](../../scope/mandor-manager/scope.md#scp-0030) · M3 · P0 · mandor-manager · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 08, 11, APP-02, APP-03, REL-03, CLI-03, REL-05<br>
+Prasyarat teknis · [SCP-0029](0006-pemulihan-rilis.md).<br>
 Area sasaran · `crates/mandor-manager/`, `crates/mandor-cli/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,7 +18,7 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Backend menangani bagian ini di `mandor-manager`. Melindungi konfigurasi tujuan dan mempertahankan audit saat layanan dihentikan.
 
-Target M3 memerlukan bukti pada batas komponen ini. Promosi tanpa secret tujuan tertolak, skala nol menunggu drain dan hapus menunggu bukti pembersihan.
+Target M3 memerlukan bukti pada batas komponen ini. Penghapusan tetap Deleting sampai rute ditarik, koneksi selesai dan proses berhenti. Saat dilanjutkan, satu penghapusan tuntas dengan jejak audit yang tetap dapat dibaca.
 
 ## Requirements
 
@@ -28,9 +28,9 @@ Sebagai operator, saya ingin mempromosikan digest, mengubah skala dan menghapus 
 
 **Acceptance criteria**
 
-- **AC-1**: Promosi memakai digest sama dan hanya referensi tujuan. Scale tiga lalu nol menjaga konfigurasi setelah drain.
-- **AC-2**: Slug salah atau tanpa konfirmasi menghentikan aksi. Audit tetap dapat dibaca setelah penghapusan.
-- **AC-3**: Promosi tanpa secret tujuan tertolak, skala nol menunggu drain dan hapus menunggu bukti pembersihan.
+- **AC-1**: Promosi mempertahankan digest dan menghitung ulang kelayakan rollback dari lingkungan tujuan. Scale tiga lalu nol mempertahankan konfigurasi setelah drain.
+- **AC-2**: Secret tujuan yang hilang, slug yang salah dan konfirmasi wajib yang tidak ada menahan tindakan. Riwayat audit tetap tersedia setelah penghapusan.
+- **AC-3**: Penghapusan tetap Deleting sampai rute ditarik, koneksi selesai dan proses berhenti. Saat dilanjutkan, satu penghapusan tuntas dengan jejak audit yang tetap dapat dibaca.
 
 ## Options considered
 
@@ -62,6 +62,10 @@ Kredensial tidak berpindah antarlingkungan. Pilihan ini penting pada M3 karena m
 
 Salin hanya digest sebagai isi aplikasi. Pertahankan kaitan baca ke sumber revisi dan build terverifikasi untuk audit dan pemeriksaan [SCP-0043](0010-persetujuan-produksi.md). Untuk sumber Git, tampilkan kembali repository, branch, SHA dan build_id pada usulan tujuan. Jangan mengubah asal menjadi OCI langsung karena promosi memakai digest. Buat preview serta permintaan untuk tujuan dengan versi secret tujuan. Uji perubahan SHA dengan digest tetap sebelum konsumsi.
 
+### Bukti tujuan sebelum promosi
+
+Buat penilaian REL-05 dengan revisi sehat, image, versi secret, kapasitas dan bukti pemilik ERP milik environment tujuan. Jangan menyalin izin, bukti skema atau kelayakan rollback dari sumber. Periksa lagi saat promosi dikonsumsi. Jika penilaian berubah, tampilkan alasan dan minta tinjauan ulang sesuai [SCP-0018](0003-draft-dan-preview.md).
+
 **Data model sketch** dan **State transitions**
 
 Service aktif → berhenti atau Deleting → terhapus terkonfirmasi. Deployment scale dan stop menaikkan generation. Audit terpisah.
@@ -77,9 +81,9 @@ Service aktif → berhenti atau Deleting → terhapus terkonfirmasi. Deployment 
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | POST /api/v1/services/{id}/scale | target, slot dan deployment_id | Nilai absolut pengguna, reservasi scheduler dan langkah drain terdahulu |
-| Verifikasi | panduan promosi, stop dan hapus | Bukti B01, B02, B03, B04 dan bukti lokal terkait T03, T24 |
+| Verifikasi | pembersihan tunggal dan audit terjaga | Bukti B01, B02, B03, B04 dan bukti lokal terkait T03, T24 |
 
-**Key invariants** · Slug salah atau tanpa konfirmasi menghentikan aksi. Audit tetap dapat dibaca setelah penghapusan.
+**Key invariants** · Secret tujuan yang hilang, slug yang salah dan konfirmasi wajib yang tidak ada menahan tindakan. Riwayat audit tetap tersedia setelah penghapusan.
 
 **Security model** · Promosi oleh pemilik proyek, scale oleh operator, penghapusan terbatas pengelola dengan cakupan tujuan.
 
@@ -89,9 +93,9 @@ Service aktif → berhenti atau Deleting → terhapus terkonfirmasi. Deployment 
 
 **Critical test scenarios**
 
-- AC-1 · Bangun preview promosi dari tujuan. Periksa diff tujuan tanpa secret sumber.
-- AC-2 · Hilangkan secret produksi, ulangi dengan referensi sah dan coba hapus sebelum rute ditarik.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T03, T24. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Promosikan digest yang sama ke dua environment dengan versi skema berbeda. Pastikan bukti asal tidak mengesahkan rollback tujuan. Naikkan skala ke tiga lalu nol dan periksa konfigurasi yang disimpan.
+- AC-2 · Cabut secret tujuan sesudah preview, lalu uji slug salah dan konfirmasi kosong saat penghapusan. Pastikan versi dan rute aktif terjaga serta penolakan tercatat.
+- AC-3 · T03, T24 · Tahan ACK penarikan rute saat hapus, mulai ulang Manager dan ulangi permintaan identik. Periksa status Deleting dan lease. Lengkapi ACK, drain serta bukti stop, kemudian baca audit pascapenghapusan.
 
 ## Build plan
 
@@ -99,11 +103,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0007
 
 | ID | Prasyarat | Pekerjaan | Bukti selesai | AC | HO |
 | --- | --- | --- | --- | --- | --- |
-| B01 | SCP-0029 | Bangun preview promosi dari tujuan | diff tujuan tanpa secret sumber | AC-1 | 1 |
+| B01 | SCP-0029 | Bangun preview dan validasi ulang bukti tujuan | digest tetap dan kelayakan khusus tujuan | AC-1 | 2 |
 | B02 | B01 | Hubungkan skala absolut dan CLI | tiga slot lalu nol terkonfirmasi | AC-1 | 2 |
 | B03 | B02 | Tambahkan penghapusan bertahap | pembersihan dapat dilanjutkan | AC-1 | 2 |
 | B04 | B03 | Uji tabrakan dan dependensi aktif | penolakan dan audit tersimpan | AC-2 | 1 |
-| B05 | B04 | Catat prosedur pemulihan layanan | panduan promosi, stop dan hapus | AC-3 | 1 |
+| B05 | B04 | Latih pelanjutan penghapusan dan tulis panduan | pembersihan tunggal dan audit terjaga | AC-3 | 1 |
 
 ## Consequences
 
@@ -115,11 +119,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0007
 
 ## Follow-up
 
-- [ ] Sertakan panduan promosi, stop dan hapus dalam tinjauan GA dan catatan rilis.
+- [ ] Sertakan pembersihan tunggal dan audit terjaga dalam tinjauan GA dan catatan rilis.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 08, 11, APP-02, APP-03, REL-03, CLI-03 dan [SCP-0030](../../scope/mandor-manager/scope.md#scp-0030).
+**Project sources** · [PRD v1.2](../../prd.md), 08, 11, APP-02, APP-03, REL-03, CLI-03, REL-05 dan [SCP-0030](../../scope/mandor-manager/scope.md#scp-0030).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

@@ -7,9 +7,9 @@
 
 Membedakan putus jaringan dari host mati. Pemulihan berbasis kepemilikan dan bukti isolasi menjadi pendekatan yang diusulkan. Putus jaringan tidak menggandakan efek bisnis.
 
-[SCP-0031](../../scope/mandor-agent/scope.md#scp-0031) · M3 · P0 · mandor-agent · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 07, 10, 12, 13, KIR-02, FAIL-01, FAIL-02, FAIL-03, NET-05, REC-03  
-Prasyarat teknis · [SCP-0029](../mandor-manager/0006-pemulihan-rilis.md).  
+[SCP-0031](../../scope/mandor-agent/scope.md#scp-0031) · M3 · P0 · mandor-agent · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 07, 10, 12, 13, KIR-02, FAIL-01, FAIL-02, FAIL-03, NET-05, REC-03<br>
+Prasyarat teknis · [SCP-0029](../mandor-manager/0006-pemulihan-rilis.md).<br>
 Area sasaran · `crates/mandor-agent/`, `crates/mandor-manager/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,7 +18,7 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Runtime menangani bagian ini di `mandor-agent`. Membedakan putus jaringan dari host mati.
 
-Target M3 memerlukan bukti pada batas komponen ini. Trafik bertahan 30 menit tanpa Manager, tugas lama tertolak dan pemindahan berisiko tetap diblokir.
+Target M3 memerlukan bukti pada batas komponen ini. Trafik sah bertahan 30 menit tanpa Manager dan PostgreSQL. Saat tersambung kembali, perintah lama tertolak dan jumlah assignment tidak bertambah pada host yang belum terbukti berhenti.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ Sebagai operator, saya ingin pulih dari crash dan putus kendali tanpa duplikasi.
 
 - **AC-1**: Selama 30 menit tanpa Manager dan database, trafik sah bertahan. Reconnect tidak membentuk job baru untuk langkah selesai.
 - **AC-2**: Hilang gRPC saja tidak memicu penggantian. Crash kelima menghentikan loop dan host ambigu tidak mendapat salinan otomatis.
-- **AC-3**: Trafik bertahan 30 menit tanpa Manager, tugas lama tertolak dan pemindahan berisiko tetap diblokir.
+- **AC-3**: Trafik sah bertahan 30 menit tanpa Manager dan PostgreSQL. Saat tersambung kembali, perintah lama tertolak dan jumlah assignment tidak bertambah pada host yang belum terbukti berhenti.
 
 ## Options considered
 
@@ -77,7 +77,7 @@ Normal → Suspect → Offline → Blocked atau pemulihan. Reconnect membawa boo
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | Heartbeat dan Inventory | umur observasi, status node, keputusan pemindahan | Jam terima Manager, probe per Gateway, ACK, kebijakan revisi dan bukti isolasi oleh operator |
-| Verifikasi | panduan pemulihan tanpa duplikasi | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T02, T05, T07, T15 |
+| Verifikasi | inventaris sebelum dan sesudah reconnect serta jejak trafik | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T02, T05, T07, T15. Saat penerimaan, catat candidate_id, kasus, putaran, inventaris sebelum dan sesudah serta hasil klien tersanitasi. |
 
 **Key invariants** · Hilang gRPC saja tidak memicu penggantian. Crash kelima menghentikan loop dan host ambigu tidak mendapat salinan otomatis.
 
@@ -89,9 +89,9 @@ Normal → Suspect → Offline → Blocked atau pemulihan. Reconnect membawa boo
 
 **Critical test scenarios**
 
-- AC-1 · Catat jendela crash dan heartbeat. Periksa timeline batas 30, 60 dan 120 detik.
-- AC-2 · Bandingkan partisi gRPC, mati total host, crash berulang serta boot dengan jurnal lokal rusak.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T02, T05, T07, T15. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Bandingkan waktu penerimaan heartbeat dengan transisi Suspect, Offline dan evaluasi pengganti setelah 30, 60 dan 120 detik. Selama 30 menit tanpa Manager dan PostgreSQL, cocokkan respons dengan tujuan terakhir yang sah.
+- AC-2 · Bandingkan partisi gRPC, mati total host, lima crash dalam sepuluh menit dan reboot dengan jurnal rusak. Periksa stop terverifikasi serta keputusan untuk host ambigu.
+- AC-3 · T02, T05, T07 dan T15 · Sesudah pemulihan Manager, kembalikan Worker lama dengan inventaris penuh dan kirim ulang langkah usang. Bandingkan assignment, slot yang menjawab klien dan status port sebelum dan sesudah. Pastikan tidak ada job untuk langkah selesai, salinan baru atau akses sebelum isolasi dicabut.
 
 ## Build plan
 
@@ -104,7 +104,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-agent/0003-p
 | B03 | B02 | Hubungkan ACK serta izin pemindahan | keputusan berdasarkan bukti isolasi | AC-1 | 2 |
 | B04 | B03 | Rekonsiliasi inventaris saat kembali | objek asing tetap utuh | AC-1 | 2 |
 | B05 | B04 | Uji partisi dan kontinuitas 30 menit | trafik klien dan jumlah assignment | AC-2 | 2 |
-| B06 | B05 | Tulis prosedur fencing | panduan pemulihan tanpa duplikasi | AC-3 | 1 |
+| B06 | B05 | Verifikasi rekonsiliasi dan tulis prosedur isolasi | inventaris sebelum dan sesudah reconnect serta jejak trafik | AC-3 | 1 |
 
 ## Consequences
 
@@ -120,7 +120,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-agent/0003-p
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 07, 10, 12, 13, KIR-02, FAIL-01, FAIL-02, FAIL-03, NET-05, REC-03 dan [SCP-0031](../../scope/mandor-agent/scope.md#scp-0031).
+**Project sources** · [PRD v1.2](../../prd.md), 07, 10, 12, 13, KIR-02, FAIL-01, FAIL-02, FAIL-03, NET-05, REC-03 dan [SCP-0031](../../scope/mandor-agent/scope.md#scp-0031).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

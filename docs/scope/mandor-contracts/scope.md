@@ -22,15 +22,15 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 Mencegah perbedaan arti antara penerimaan perintah dan hasil aktual.
 
-**Done when:** Dua versi protokol berdampingan, klien memakai operasi yang sama dan putus sambung tidak menggandakan event.
+**Done when:** Dua versi protokol dapat berdampingan. Setelah reconnect, kedua klien membaca satu deployment dengan digest, trafik per revisi, diagnosis dan kelayakan rollback yang sama tanpa event ganda.
 
-`SCP-0008` · M1 · P0 · Dependensi [SCP-0006](../mandor-core/scope.md#scp-0006) · PRD 04, 21, 22, API-01, API-02, CLI-06, RPC-01, RPC-02, RPC-03 · Area sasaran `crates/mandor-contracts/`, `contracts/openapi/`, `contracts/proto/`, `packages/mandor-sdk/` · Needs spec: yes
+`SCP-0008` · M1 · P0 · Dependensi [SCP-0006](../mandor-core/scope.md#scp-0006) · PRD 04, 11, 21, 22, 25, API-01, API-02, CLI-06, RPC-01, RPC-02, RPC-03, DX-01, DX-02, OBS-04, REL-05 · Area sasaran `crates/mandor-contracts/`, `contracts/openapi/`, `contracts/proto/`, `packages/mandor-sdk/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0008 Menyamakan kontrak klien dan node` · [docs/specs/mandor-contracts/0001-kontrak-kendali/index.md](../../specs/mandor-contracts/0001-kontrak-kendali/index.md)
 - [ ] Build it: `/develop SCP-0008 Menyamakan kontrak klien dan node`
-  - [ ] OpenAPI dengan contoh data dan error serta dua konsumen terkompilasi (AC-1)
-  - [ ] Rekaman resync tanpa duplikasi (AC-2)
-  - [ ] Matriks klien dan protokol (AC-3)
+  - [ ] Dua bentuk preview, laporan trafik berversi dan dua konsumen terkompilasi (AC-1)
+  - [ ] Resync tanpa event atau hitungan ganda (AC-2)
+  - [ ] Matriks digest, trafik, diagnosis, pemulihan dan doctor (AC-3)
 - [ ] Verify it: `/check verify SCP-0008 Menyamakan kontrak klien dan node`
 - [ ] Test it: `/test SCP-0008 Menyamakan kontrak klien dan node`
 - [ ] Review it: `/check review SCP-0008 Menyamakan kontrak klien dan node`

@@ -6,7 +6,7 @@
 
 Tim QA menangani bagian ini di `_root`. Menyatukan penerimaan, pemulihan, migrasi balik dan artefak versi yang sama.
 
-Target M4 memerlukan bukti pada batas komponen ini. 28 skenario, target kinerja, restore dan pengalihan balik lolos tanpa penghalang rilis terbuka.
+Target M4 memerlukan bukti pada batas komponen ini. 30 skenario, target kinerja, restore dan pengalihan balik lolos tanpa penghalang rilis terbuka.
 
 ## Options considered
 
@@ -24,11 +24,13 @@ Target M4 memerlukan bukti pada batas komponen ini. 28 skenario, target kinerja,
 
 ## Rationale
 
+Hasil diagnosis sensitif terhadap perubahan klien dan kebijakan. Ulangi 10 KPI pada kandidat produksi walau pilot sebelumnya berhasil.
+
 Seluruh bukti merujuk artefak yang akan diterbitkan. Pilihan ini penting pada M4 karena menyatukan penerimaan, pemulihan, migrasi balik dan artefak versi yang sama. Menggabungkan hasil terakhir tiap fitur juga layak dipertimbangkan. Komposisi akhir belum pernah diverifikasi.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../../prd.md), 02, 27, 29, 30, 31, 32, MIG-02, UPG-01, REPO-04 dan [SCP-0051](../../../scope/_root/operasi.md#scp-0051).
+**Project sources** · [PRD v1.2](../../../prd.md), 02, 27, 29, 30, 31, 32, MIG-02, UPG-01, REPO-04 dan [SCP-0051](../../../scope/_root/operasi.md#scp-0051).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

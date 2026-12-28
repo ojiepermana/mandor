@@ -7,9 +7,9 @@
 
 Membuktikan kecocokan layanan tanpa mengambil alih instalasi asal. Migrasi paralel satu API dengan jalur balik menjadi pendekatan yang diusulkan. Operator dapat mengembalikan trafik tanpa memindahkan data aplikasi.
 
-[SCP-0040](../../scope/_root/operasi.md#scp-0040) · M3 · P0 · _root · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 27, 32, MIG-01, MIG-02  
-Prasyarat teknis · [SCP-0032](../mandor-manager/0008-drain-worker.md), [SCP-0035](0004-backup-dan-upgrade/index.md), [SCP-0037](../docs/0002-panduan-operasi.md).  
+[SCP-0040](../../scope/_root/operasi.md#scp-0040) · M3 · P0 · _root · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 27, 32, MIG-01, MIG-02<br>
+Prasyarat teknis · [SCP-0032](../mandor-manager/0008-drain-worker.md), [SCP-0035](0004-backup-dan-upgrade/index.md), [SCP-0037](../docs/0002-panduan-operasi.md).<br>
 Area sasaran · `tests/e2e/`, `docs/engineering/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -58,6 +58,8 @@ Operator dapat mengembalikan trafik tanpa memindahkan data aplikasi. Pilihan ini
 
 ## Feature design
 
+Tinjau ulang distribusi trafik dari [SCP-0059](0011-baseline-diagnosis.md). Sepakati metode sampel untuk layanan sepi sebelum cutover atau pilih API lain. Pertahankan pemisahan kelas OBS-04, termasuk saat transaksi baca REL-04 terus berjalan.
+
 ### Satu konsumen aktif di kedua arah
 
 Sebelum cutover maupun failback, pemilik ERP membekukan perubahan dan menonaktifkan seluruh konsumen tunggal serta tugas terjadwal di sisi yang sedang aktif. Rekam ID beban, waktu, pihak yang memeriksa serta bukti proses berhenti atau hak memproses dicabut pada sumber. Bila bukti belum ada, jangan aktifkan konsumen pengganti. Pengalihan LB atau DNS sendiri tidak membuktikan penghentian. Jalur lama boleh tetap tersedia untuk pemulihan, dengan konsumen tetap dinonaktifkan.
@@ -94,7 +96,7 @@ Pemetaan → hostname sementara → perubahan dibekukan → pengalihan → obser
 
 - AC-1 · Inventarisasi padanan dan pengecualian. Periksa peta aset dan blocker.
 - AC-2 · Tahan bukti penghentian dan pastikan konsumen pengganti tetap nonaktif. Dalam lab, gunakan dua seri data buatan berlabel. Simulasikan kenaikan 5xx kelas pengguna dari 1/100 menjadi 3/100 dalam lima menit sambil menambah 1.000 transaksi sintetis sukses. Pastikan keputusan kembali tetap terpicu. Ulangi dengan sampel kelas pengguna kurang dari ambang dan dengan fungsi kritis gagal.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T06, T16. Akses di luar izin tidak boleh membuka data privat.
+- AC-3 · Ulangi alih dan kembali ketika volume kurang. Bukti sintetis tidak boleh meluluskan pilot. Kehilangan konsumen tunggal atau kegagalan fungsi kritis menahan keputusan.
 
 ## Build plan
 
@@ -122,7 +124,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/_root/0006-migrasi-
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 27, 32, MIG-01, MIG-02 dan [SCP-0040](../../scope/_root/operasi.md#scp-0040).
+**Project sources** · [PRD v1.2](../../prd.md), 27, 32, MIG-01, MIG-02 dan [SCP-0040](../../scope/_root/operasi.md#scp-0040).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

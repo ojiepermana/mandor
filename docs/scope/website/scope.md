@@ -12,10 +12,10 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 | # | Feature | Phase | Status |
 | --- | --- | --- | --- |
-| 16 | Membuka beranda dan tautan instalasi secara statis · `SCP-0016` | M1 · P0 | in-progress |
+| 16 | Membuka beranda dan tautan instalasi secara statis · `SCP-0016` | M3 · P0 | in-progress |
 | 38 | Menampilkan fitur, arsitektur, unduhan dan riwayat versi · `SCP-0038` | M3 · P0 | in-progress |
 
-## M1
+## M3
 
 <a id="scp-0016"></a>
 
@@ -23,22 +23,19 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 Menjelaskan manfaat dan batas produk dengan contoh sintetis.
 
-**Done when:** Konten utama dan kedua tautan panduan terbaca tanpa skrip atau Manager.
+**Done when:** Pengunjung dapat menjangkau panduan yang sesuai dalam satu klik tanpa JavaScript. Contoh insiden dan status evaluasi terbaca tanpa Manager.
 
-`SCP-0016` · M1 · P0 · Dependensi [SCP-0009](../brand/scope.md#scp-0009) · PRD 19, UI-00, WEB-01, WEB-02 · Area sasaran `apps/website/`, `packages/web-shared/` · Needs spec: yes
+`SCP-0016` · M3 · P0 · Dependensi [SCP-0009](../brand/scope.md#scp-0009) · PRD 19, UI-00, WEB-01, WEB-02 · Area sasaran `apps/website/`, `packages/web-shared/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0016 Membuka beranda dan tautan instalasi secara statis` · [docs/specs/website/0001-beranda-statis.md](../../specs/website/0001-beranda-statis.md)
 - [ ] Build it: `/develop SCP-0016 Membuka beranda dan tautan instalasi secara statis`
-  - [ ] Konten utama statis serta tautan instalasi satu langkah (AC-1)
+  - [ ] Contoh diagnosis sintetis dan tautan instalasi satu klik (AC-1)
   - [ ] HTML mandiri serta 404 benar (AC-2)
-  - [ ] Laporan navigasi beranda (AC-3)
+  - [ ] Hasil uji beranda tanpa skrip (AC-3)
 - [ ] Verify it: `/check verify SCP-0016 Membuka beranda dan tautan instalasi secara statis`
 - [ ] Test it: `/test SCP-0016 Membuka beranda dan tautan instalasi secara statis`
 - [ ] Review it: `/check review SCP-0016 Membuka beranda dan tautan instalasi secara statis`
 - [ ] Document it: `/document SCP-0016 Membuka beranda dan tautan instalasi secara statis`
-
-
-## M3
 
 <a id="scp-0038"></a>
 
@@ -46,15 +43,15 @@ Menjelaskan manfaat dan batas produk dengan contoh sintetis.
 
 Membantu pengunjung membedakan kemampuan teruji dan rencana.
 
-**Done when:** Lima halaman dapat dibaca tanpa skrip dan unduhan hanya muncul dengan manifest rilis terverifikasi.
+**Done when:** Lima halaman statis menjelaskan batas dukungan dan mengaitkan tiap unduhan terverifikasi ke panduan versi yang sesuai.
 
 `SCP-0038` · M3 · P0 · Dependensi [SCP-0028](../mandor-console/scope.md#scp-0028), [SCP-0016](scope.md#scp-0016) · PRD 19, 31, WEB-01, WEB-02 · Area sasaran `apps/website/`, `content/releases/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0038 Menampilkan fitur, arsitektur, unduhan dan riwayat versi` · [docs/specs/website/0002-fitur-dan-unduhan.md](../../specs/website/0002-fitur-dan-unduhan.md)
 - [ ] Build it: `/develop SCP-0038 Menampilkan fitur, arsitektur, unduhan dan riwayat versi`
-  - [ ] Status kemampuan dan tautan peran serta unduhan sesuai OS dan versi (AC-1)
+  - [ ] Batas dukungan HTTP stateless dan unduhan sesuai OS serta versi (AC-1)
   - [ ] Tautan salah diblokir (AC-2)
-  - [ ] Lima halaman terverifikasi (AC-3)
+  - [ ] Lima halaman dengan tautan per versi (AC-3)
 - [ ] Verify it: `/check verify SCP-0038 Menampilkan fitur, arsitektur, unduhan dan riwayat versi`
 - [ ] Test it: `/test SCP-0038 Menampilkan fitur, arsitektur, unduhan dan riwayat versi`
 - [ ] Review it: `/check review SCP-0038 Menampilkan fitur, arsitektur, unduhan dan riwayat versi`

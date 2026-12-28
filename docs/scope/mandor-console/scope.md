@@ -27,13 +27,13 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 Menunjukkan dari browser apa yang benar terjadi pada aplikasi contoh.
 
-**Done when:** Operator melihat dua identitas yang sama seperti di terminal serta transisi dari Running ke Ready setelah tiga probe.
+**Done when:** Console dan CLI menampilkan dua Worker yang sama. Operator dapat membedakan Running, Ready, rute belum terbit dan data usang.
 
 `SCP-0015` · M1 · P0 · Dependensi [SCP-0009](../brand/scope.md#scp-0009), [SCP-0014](../mandor-agent/scope.md#scp-0014) · PRD 01, 19, 20, 31, UI-01, UI-03, UI-05 · Area sasaran `apps/mandor-console/`, `packages/mandor-sdk/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0015 Melihat dua Worker dan membedakan Running dari Ready` · [docs/specs/mandor-console/0001-status-pertama.md](../../specs/mandor-console/0001-status-pertama.md)
 - [ ] Build it: `/develop SCP-0015 Melihat dua Worker dan membedakan Running dari Ready`
-  - [ ] Halaman privat berisi data nyata serta dua Worker dan satu replica teramati (AC-1)
+  - [ ] Dua Worker dan satu replica tanpa rute terpantau di halaman privat (AC-1)
   - [ ] Banner dan filter sesuai peran (AC-2)
   - [ ] Demo M1 dari Console dan CLI (AC-3)
 - [ ] Verify it: `/check verify SCP-0015 Melihat dua Worker dan membedakan Running dari Ready`
@@ -50,15 +50,15 @@ Menunjukkan dari browser apa yang benar terjadi pada aplikasi contoh.
 
 Mengarahkan operator dari pilihan proyek hingga ringkasan risiko dan kuota.
 
-**Done when:** Deploy terkunci saat prasyarat gagal dan draft aman bertahan ketika versi bertabrakan.
+**Done when:** Setiap preview menampilkan kelayakan rollback, alasan dan target. Konflik mempertahankan draft aman dan perubahan membatalkan preview lama.
 
-`SCP-0027` · M2 · P0 · Dependensi [SCP-0019](../mandor-manager/scope.md#scp-0019), [SCP-0021](../mandor-scheduler/scope.md#scp-0021) · PRD 08, 20, UI-03, UI-04, UI-05, APP-02 · Area sasaran `apps/mandor-console/`, `packages/mandor-sdk/` · Needs spec: yes
+`SCP-0027` · M2 · P0 · Dependensi [SCP-0019](../mandor-manager/scope.md#scp-0019), [SCP-0021](../mandor-scheduler/scope.md#scp-0021) · PRD 08, 20, UI-03, UI-04, UI-05, APP-02, REL-05 · Area sasaran `apps/mandor-console/`, `packages/mandor-sdk/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0027 Membuat layanan sampai pratinjau dampak` · [docs/specs/mandor-console/0002-proyek-dan-layanan.md](../../specs/mandor-console/0002-proyek-dan-layanan.md)
 - [ ] Build it: `/develop SCP-0027 Membuat layanan sampai pratinjau dampak`
-  - [ ] Konteks proyek terlihat serta preflight dan dampak terlihat (AC-1)
-  - [ ] Konflik dapat dipulihkan (AC-2)
-  - [ ] Panduan pembuatan layanan (AC-3)
+  - [ ] Draft berversi dalam proyek yang tepat dan kelayakan rollback per preview (AC-1)
+  - [ ] Draft aman pulih tanpa memakai preview lama (AC-2)
+  - [ ] Panduan untuk tiga mode pemulihan (AC-3)
 - [ ] Verify it: `/check verify SCP-0027 Membuat layanan sampai pratinjau dampak`
 - [ ] Test it: `/test SCP-0027 Membuat layanan sampai pratinjau dampak`
 - [ ] Review it: `/check review SCP-0027 Membuat layanan sampai pratinjau dampak`
@@ -70,15 +70,15 @@ Mengarahkan operator dari pilihan proyek hingga ringkasan risiko dan kuota.
 
 Mencocokkan riwayat, slot dan rute dengan respons dari luar.
 
-**Done when:** Kedua cara deploy menghasilkan HTTPS dua slot dalam target 15 menit dan ID tiap operasi cocok di kedua klien.
+**Done when:** CLI dan Console membuktikan HTTPS dua slot dalam 15 menit. Untuk 100 permintaan lab, hitungan per revisi sama dengan hasil klien. Keduanya membedakan nol dari data usang.
 
-`SCP-0028` · M2 · P0 · Dependensi [SCP-0026](../mandor-cli/scope.md#scp-0026), [SCP-0027](scope.md#scp-0027) · PRD 01, 03, 20, 21, US-01, UI-03, UI-04, UI-05, CLI-06 · Area sasaran `apps/mandor-console/`, `tests/e2e/` · Needs spec: yes
+`SCP-0028` · M2 · P0 · Dependensi [SCP-0026](../mandor-cli/scope.md#scp-0026), [SCP-0027](scope.md#scp-0027) · PRD 01, 03, 20, 21, US-01, UI-03, UI-04, UI-05, CLI-06, DX-01, OBS-04, REL-04, REL-05 · Area sasaran `apps/mandor-console/`, `tests/e2e/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0028 Membuktikan rilis HTTPS yang sama di dua antarmuka` · [docs/specs/mandor-console/0003-linimasa-https.md](../../specs/mandor-console/0003-linimasa-https.md)
 - [ ] Build it: `/develop SCP-0028 Membuktikan rilis HTTPS yang sama di dua antarmuka`
-  - [ ] Satu ID terlihat di browser serta status sinkron sesudah resync (AC-1)
-  - [ ] Dua transkrip serta durasi dari klien (AC-2)
-  - [ ] Penerimaan M2 (AC-3)
+  - [ ] Linimasa per ID rilis dengan usia dan cakupan data sesudah resync (AC-1)
+  - [ ] Dua transkrip dengan digest, audit dan durasi (AC-2)
+  - [ ] Rekonsiliasi per revisi dan laporan M2 (AC-3)
 - [ ] Verify it: `/check verify SCP-0028 Membuktikan rilis HTTPS yang sama di dua antarmuka`
 - [ ] Test it: `/test SCP-0028 Membuktikan rilis HTTPS yang sama di dua antarmuka`
 - [ ] Review it: `/check review SCP-0028 Membuktikan rilis HTTPS yang sama di dua antarmuka`
@@ -93,15 +93,15 @@ Mencocokkan riwayat, slot dan rute dengan respons dari luar.
 
 Menyatukan bukti gangguan, tindakan rilis, host dan trafik.
 
-**Done when:** Operator dapat memilih rollback, membaca log tersaring dan meninjau drain tanpa akses shell.
+**Done when:** Operator mengenali revisi, menjelaskan bukti dan memilih tindakan aman tanpa SSH. T29 menguji enam KPI operator pada kedua klien. Log tersaring dan pratinjau drain tetap tersedia.
 
-`SCP-0034` · M3 · P0 · Dependensi [SCP-0032](../mandor-manager/scope.md#scp-0032), [SCP-0033](../mandor-manager/scope.md#scp-0033) · PRD 03, 20, 25, US-02, US-03, UI-03, UI-05, OBS-02 · Area sasaran `apps/mandor-console/`, `packages/mandor-sdk/` · Needs spec: yes
+`SCP-0034` · M3 · P0 · Dependensi [SCP-0032](../mandor-manager/scope.md#scp-0032), [SCP-0033](../mandor-manager/scope.md#scp-0033) · PRD 03, 20, 25, US-02, US-03, UI-03, UI-05, OBS-02, DX-01, OBS-04, REL-04, REL-05 · Area sasaran `apps/mandor-console/`, `packages/mandor-sdk/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0034 Mendiagnosis rilis dan menjalankan perawatan melalui Console` · [docs/specs/mandor-console/0004-operasi-dan-trafik.md](../../specs/mandor-console/0004-operasi-dan-trafik.md)
 - [ ] Build it: `/develop SCP-0034 Mendiagnosis rilis dan menjalankan perawatan melalui Console`
-  - [ ] Insiden terurut dengan tabel pembanding serta pause, pencarian dan unduhan tersaring (AC-1)
-  - [ ] Fokus dan data stale benar (AC-2)
-  - [ ] Panduan operator Console (AC-3)
+  - [ ] Diagnosis dan tindakan berizin dengan akses log serta pratinjau drain (AC-1)
+  - [ ] Hasil konflik, fokus dan penolakan (AC-2)
+  - [ ] Panduan operator dan formulir enam KPI (AC-3)
 - [ ] Verify it: `/check verify SCP-0034 Mendiagnosis rilis dan menjalankan perawatan melalui Console`
 - [ ] Test it: `/test SCP-0034 Mendiagnosis rilis dan menjalankan perawatan melalui Console`
 - [ ] Review it: `/check review SCP-0034 Mendiagnosis rilis dan menjalankan perawatan melalui Console`
@@ -113,15 +113,15 @@ Menyatukan bukti gangguan, tindakan rilis, host dan trafik.
 
 Memisahkan hak admin, pengelola proyek dan auditor di layar pengaturan.
 
-**Done when:** Auditor dapat mengekspor peristiwa sesuai izin dan tidak dapat memulai mutasi atau membaca nilai rahasia.
+**Done when:** Auditor dapat mencocokkan hasil filter dan ekspor tersanitasi. Pencabutan izin menghentikan akses dan penolakan mutasi tercatat.
 
 `SCP-0036` · M3 · P0 · Dependensi [SCP-0034](scope.md#scp-0034), [SCP-0035](../_root/operasi.md#scp-0035) · PRD 03, 18, 20, IAM-01, IAM-04, UI-03, UI-05 · Area sasaran `apps/mandor-console/`, `crates/mandor-manager/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0036 Mengelola izin dan mengekspor audit tersaring` · [docs/specs/mandor-console/0005-administrasi-instalasi.md](../../specs/mandor-console/0005-administrasi-instalasi.md)
 - [ ] Build it: `/develop SCP-0036 Mengelola izin dan mengekspor audit tersaring`
-  - [ ] Status backup dan preflight serta baris audit tersanitasi (AC-1)
+  - [ ] Status backup, batas izin dan kecocokan ekspor dengan daftar audit (AC-1)
   - [ ] Penolakan terverifikasi (AC-2)
-  - [ ] Panduan ekspor sesuai peran (AC-3)
+  - [ ] Panduan audit dengan bukti hasil dan penolakan (AC-3)
 - [ ] Verify it: `/check verify SCP-0036 Mengelola izin dan mengekspor audit tersaring`
 - [ ] Test it: `/test SCP-0036 Mengelola izin dan mengekspor audit tersaring`
 - [ ] Review it: `/check review SCP-0036 Mengelola izin dan mengekspor audit tersaring`
@@ -136,15 +136,15 @@ Memisahkan hak admin, pengelola proyek dan auditor di layar pengaturan.
 
 Menghubungkan sumber, persetujuan, jaringan dan kesehatan produksi dalam satu riwayat.
 
-**Done when:** Dua aktor menelusuri commit hingga persetujuan. Pemilik token tidak dapat memeriksa usulan sendiri dan Console menjelaskan penahanan tanpa membuka kredensial.
+**Done when:** Dua aktor menelusuri asal dan keputusan promosi. Perubahan bukti pemulihan menahan persetujuan lama dan Console menunjukkan alasannya tanpa menampilkan kredensial.
 
-`SCP-0048` · M4 · P1 · Dependensi [SCP-0042](../mandor-build/scope.md#scp-0042), [SCP-0043](../mandor-manager/scope.md#scp-0043), [SCP-0045](../mandor-manager/scope.md#scp-0045), [SCP-0046](../mandor-manager/scope.md#scp-0046), [SCP-0047](../_root/operasi.md#scp-0047) · PRD 19, 20, 25, UI-03, UI-05, BLD-03, IAM-03, OBS-01 · Area sasaran `apps/mandor-console/`, `packages/mandor-sdk/` · Needs spec: yes
+`SCP-0048` · M4 · P1 · Dependensi [SCP-0042](../mandor-build/scope.md#scp-0042), [SCP-0043](../mandor-manager/scope.md#scp-0043), [SCP-0045](../mandor-manager/scope.md#scp-0045), [SCP-0046](../mandor-manager/scope.md#scp-0046), [SCP-0047](../_root/operasi.md#scp-0047) · PRD 19, 20, 25, UI-03, UI-05, BLD-03, IAM-03, OBS-01, DX-01, OBS-04, REL-05 · Area sasaran `apps/mandor-console/`, `packages/mandor-sdk/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0048 Memeriksa build dan menyetujui promosi dari Console` · [docs/specs/mandor-console/0006-integrasi-produksi.md](../../specs/mandor-console/0006-integrasi-produksi.md)
 - [ ] Build it: `/develop SCP-0048 Memeriksa build dan menyetujui promosi dari Console`
-  - [ ] Asal build, pemeriksa, jadwal dan status insiden terlihat (AC-1)
-  - [ ] Manager menolak pemilik token dan perubahan SHA pada build nyata (AC-2)
-  - [ ] Panduan pemeriksa produksi tersedia (AC-3)
+  - [ ] Riwayat dari commit ke persetujuan, bukti pemulihan dan insiden (AC-1)
+  - [ ] Konflik terlihat di tiga lebar dan ditolak Manager (AC-2)
+  - [ ] Panduan pemeriksa beserta bukti penahanan (AC-3)
 - [ ] Verify it: `/check verify SCP-0048 Memeriksa build dan menyetujui promosi dari Console`
 - [ ] Test it: `/test SCP-0048 Memeriksa build dan menyetujui promosi dari Console`
 - [ ] Review it: `/check review SCP-0048 Memeriksa build dan menyetujui promosi dari Console`

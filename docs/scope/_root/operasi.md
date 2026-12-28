@@ -66,6 +66,8 @@ Mencegah perubahan konten mengubah instalasi privat.
 
 ### 40. Melatih pengalihan satu aplikasi dan jalur kembali · in-progress
 
+Verifikasi ulang volume trafik SCP-0059 dan bukti pemilik ERP sebelum menetapkan kelayakan.
+
 Membuktikan kecocokan layanan tanpa mengambil alih instalasi asal.
 
 **Done when:** Kedua arah membuktikan satu konsumen aktif dan rasio 5xx terpisah. Jalur lama tetap tersedia minimal 24 jam dan satu TTL penuh.
@@ -88,14 +90,14 @@ Membuktikan kecocokan layanan tanpa mengambil alih instalasi asal.
 
 Mengumpulkan bukti operasi normal dan gagal di Linux sasaran.
 
-**Done when:** Satu kandidat lulus 24 kasus P0, empat KPI dan demo gagal lalu pulih. Pemilik ERP menyetujui pilot setelah bukti pengalihan lengkap.
+**Done when:** Satu kandidat lulus 26 kasus P0, 10 KPI dan demo gagal lalu pulih. Pemilik ERP menyetujui pilot setelah bukti pengalihan lengkap.
 
-`SCP-0041` · M3 · P0 · Dependensi [SCP-0039](operasi.md#scp-0039), [SCP-0040](operasi.md#scp-0040) · PRD 01, 02, 29, 30, 31, 32 · Area sasaran `tests/contract/`, `tests/e2e/`, `tests/failure/` · Needs spec: yes
+`SCP-0041` · M3 · P0 · Dependensi [SCP-0039](operasi.md#scp-0039), [SCP-0040](operasi.md#scp-0040) · PRD DX-01, DX-02, 01, 02, 29, 30, 31, 32 · Area sasaran `tests/contract/`, `tests/e2e/`, `tests/failure/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0041 Menerima pilot satu API ERP berisiko rendah` · [docs/specs/_root/0007-pilot-internal/index.md](../../specs/_root/0007-pilot-internal/index.md)
 - [ ] Build it: `/develop SCP-0041 Menerima pilot satu API ERP berisiko rendah`
-  - [ ] Seluruh 24 kasus lulus untuk satu kandidat (AC-1)
-  - [ ] Empat KPI, demo gagal pulih dan aturan pengulangan penuh terbukti (AC-2)
+  - [ ] Seluruh 26 kasus lulus untuk satu kandidat (AC-1)
+  - [ ] 10 KPI, demo gagal pulih dan aturan pengulangan penuh terbukti (AC-2)
   - [ ] Bukti campuran ditolak dan keputusan pilot dicatat (AC-3)
 - [ ] Verify it: `/check verify SCP-0041 Menerima pilot satu API ERP berisiko rendah`
 - [ ] Test it: `/test SCP-0041 Menerima pilot satu API ERP berisiko rendah`
@@ -151,13 +153,13 @@ Memberi tim rilis bukti kinerja yang bisa diulang.
 
 Menyatukan penerimaan, pemulihan, migrasi balik dan artefak versi yang sama.
 
-**Done when:** 28 skenario, target kinerja, restore dan pengalihan balik lolos tanpa penghalang rilis terbuka.
+**Done when:** 30 skenario, target kinerja, restore dan pengalihan balik lolos tanpa penghalang rilis terbuka.
 
-`SCP-0051` · M4 · P1 · Dependensi [SCP-0049](../docs/scope.md#scp-0049), [SCP-0050](operasi.md#scp-0050) · PRD 02, 27, 29, 30, 31, 32, MIG-02, UPG-01, REPO-04 · Area sasaran `tests/e2e/`, `tests/failure/`, `.github/workflows/` · Needs spec: yes
+`SCP-0051` · M4 · P1 · Dependensi [SCP-0049](../docs/scope.md#scp-0049), [SCP-0050](operasi.md#scp-0050) · PRD DX-01, DX-02, 02, 27, 29, 30, 31, 32, MIG-02, UPG-01, REPO-04 · Area sasaran `tests/e2e/`, `tests/failure/`, `.github/workflows/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0051 Memutuskan rilis produksi berdasarkan bukti lengkap` · [docs/specs/_root/0010-rilis-produksi/index.md](../../specs/_root/0010-rilis-produksi/index.md)
 - [ ] Build it: `/develop SCP-0051 Memutuskan rilis produksi berdasarkan bukti lengkap`
-  - [ ] Bukti 28 kasus, empat KPI, NFR, pemulihan dan migrasi balik cocok (AC-1)
+  - [ ] Bukti 30 kasus, 10 KPI, NFR, pemulihan dan migrasi balik cocok (AC-1)
   - [ ] Kandidat berubah menggugurkan bukti terdahulu (AC-2)
   - [ ] Keputusan dan daftar artefak rilis tersedia (AC-3)
 - [ ] Verify it: `/check verify SCP-0051 Memutuskan rilis produksi berdasarkan bukti lengkap`

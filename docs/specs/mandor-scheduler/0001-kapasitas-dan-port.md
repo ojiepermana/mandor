@@ -7,9 +7,9 @@
 
 Menjelaskan kapasitas saat dua layanan berebut tempat yang sama. Simulasi deterministik dan reservasi terkunci menjadi pendekatan yang diusulkan. Alasan PendingCapacity dapat direproduksi.
 
-[SCP-0021](../../scope/mandor-scheduler/scope.md#scp-0021) · M2 · P0 · mandor-scheduler · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 09, 13, SCH-01, SCH-02, SCH-03, NET-04, NET-05  
-Prasyarat teknis · [SCP-0020](../mandor-jobs/0001-antrean-dan-replay.md).  
+[SCP-0021](../../scope/mandor-scheduler/scope.md#scp-0021) · M2 · P0 · mandor-scheduler · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 09, 13, SCH-01, SCH-02, SCH-03, NET-04, NET-05<br>
+Prasyarat teknis · [SCP-0020](../mandor-jobs/0001-antrean-dan-replay.md).<br>
 Area sasaran · `crates/mandor-scheduler/`, `crates/mandor-store/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,7 +18,7 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Backend menangani bagian ini di `mandor-scheduler`. Menjelaskan kapasitas saat dua layanan berebut tempat yang sama.
 
-Target M2 memerlukan bukti pada batas komponen ini. Hanya satu reservasi menang dan kekurangan memori atau pemisahan wajib terlihat sebagai PendingCapacity.
+Target M2 memerlukan bukti pada batas komponen ini. Satu reservasi menang pada slot terakhir. Layanan lain melihat kekurangan terukur atau aturan pemisahan yang menahannya dan dijadwalkan ulang ketika kapasitas sesuai tersedia.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ Sebagai operator, saya ingin memesan slot dan port secara atomik. Tujuan saya ad
 
 - **AC-1**: Dari contoh SCH-02, kandidat dengan memori 384 MiB gagal dan Worker kedua mendapat surge bila pemisahan hanya preferensi.
 - **AC-2**: AntiAffinity wajib pada host terisi memblokir penempatan. Dua layanan memperebutkan satu slot menghasilkan satu reservasi.
-- **AC-3**: Hanya satu reservasi menang dan kekurangan memori atau pemisahan wajib terlihat sebagai PendingCapacity.
+- **AC-3**: Satu reservasi menang pada slot terakhir. Layanan lain melihat kekurangan terukur atau aturan pemisahan yang menahannya dan dijadwalkan ulang ketika kapasitas sesuai tersedia.
 
 ## Options considered
 
@@ -79,7 +79,7 @@ Reservasi tertunda → aktif → pensiun. Satu lease hidup per node, IP privat, 
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | Simulasi dan reservasi | node_id, assignment_id, port atau alasan | Kapasitas dari inventaris dan cadangan konfigurasi host. Port bebas terkecil dalam 20000 sampai 29999 dari port_leases. ID dibuat Manager. |
-| Verifikasi | tabel perhitungan dan prosedur antre ulang | Bukti B01, B02, B03, B04 dan bukti lokal terkait T04, T08 |
+| Verifikasi | alasan PendingCapacity, satu pemenang dan jejak antre ulang | Bukti B01, B02, B03, B04 dan bukti lokal terkait T04, T08. Saat penerimaan, catat candidate_id, kasus, putaran, inventaris sebelum dan sesudah serta hasil klien tersanitasi. |
 
 **Key invariants** · AntiAffinity wajib pada host terisi memblokir penempatan. Dua layanan memperebutkan satu slot menghasilkan satu reservasi.
 
@@ -91,9 +91,9 @@ Reservasi tertunda → aktif → pensiun. Satu lease hidup per node, IP privat, 
 
 **Critical test scenarios**
 
-- AC-1 · Migrasikan kapasitas dan lease. Periksa kendala unik port dan reservasi.
-- AC-2 · Jalankan dua transaksi bersamaan dan ulangi dengan satu port karantina tersisa.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T04, T08. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Gunakan contoh SCH-02. Pastikan sisa 384 MiB tidak dapat memuat 512 MiB, kandidat kedua dipilih saat pemisahan hanya preferensi dan hasil preview tidak mengurangi kuota.
+- AC-2 · Jalankan dua transaksi bersamaan dan ulangi dengan satu port karantina tersisa. Ubah antiAffinity menjadi wajib dan periksa alasan penolakan masing-masing Worker.
+- AC-3 · T04 dan T08 · Batasi kuota proyek menjadi satu slot tersisa, lalu ajukan dua layanan pada Worker berbeda. Periksa satu pemenang dan alasan PendingCapacity. Bebaskan kuota dan satu port sah. Evaluasi ulang harus menghasilkan satu assignment untuk layanan yang menunggu tanpa mengambil port karantina.
 
 ## Build plan
 
@@ -105,7 +105,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-scheduler/00
 | B02 | B01 | Gunakan satu simulasi untuk preview | urutan dan alasan tiap Worker | AC-1 | 2 |
 | B03 | B02 | Kunci alokasi bersama outbox | satu transaksi penempatan | AC-1 | 2 |
 | B04 | B03 | Uji balapan dan pemisahan | pemenang tunggal dan PendingCapacity | AC-2 | 2 |
-| B05 | B04 | Terbitkan diagnostik kuota | tabel perhitungan dan prosedur antre ulang | AC-3 | 1 |
+| B05 | B04 | Uji evaluasi ulang dan terbitkan diagnostik kuota | alasan PendingCapacity, satu pemenang dan jejak antre ulang | AC-3 | 1 |
 
 ## Consequences
 
@@ -121,7 +121,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-scheduler/00
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 09, 13, SCH-01, SCH-02, SCH-03, NET-04, NET-05 dan [SCP-0021](../../scope/mandor-scheduler/scope.md#scp-0021).
+**Project sources** · [PRD v1.2](../../prd.md), 09, 13, SCH-01, SCH-02, SCH-03, NET-04, NET-05 dan [SCP-0021](../../scope/mandor-scheduler/scope.md#scp-0021).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

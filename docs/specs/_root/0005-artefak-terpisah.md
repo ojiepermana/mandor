@@ -7,9 +7,9 @@
 
 Mencegah perubahan konten mengubah instalasi privat. Graf dampak dengan publikasi terpisah menjadi pendekatan yang diusulkan. Artikel dapat terbit tanpa rilis binary.
 
-[SCP-0039](../../scope/_root/operasi.md#scp-0039) · M3 · P0 · _root · CROSS-CUTTING · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 19, 31, REPO-02, REPO-03, REPO-04, UI-00A  
-Prasyarat teknis · [SCP-0036](../mandor-console/0005-administrasi-instalasi.md), [SCP-0037](../docs/0002-panduan-operasi.md), [SCP-0038](../website/0002-fitur-dan-unduhan.md).  
+[SCP-0039](../../scope/_root/operasi.md#scp-0039) · M3 · P0 · _root · CROSS-CUTTING · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 19, 31, REPO-02, REPO-03, REPO-04, UI-00A<br>
+Prasyarat teknis · [SCP-0036](../mandor-console/0005-administrasi-instalasi.md), [SCP-0037](../docs/0002-panduan-operasi.md), [SCP-0038](../website/0002-fitur-dan-unduhan.md).<br>
 Area sasaran · `.github/workflows/`, `scripts/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -91,7 +91,7 @@ Satu commit → himpunan target → artefak tervalidasi → publikasi sesuai izi
 
 - AC-1 · Klasifikasikan perubahan dan konsumen. Periksa matriks pemicu per path.
 - AC-2 · Bandingkan dua perubahan T28 dan simulasikan arsip belum tersedia ketika manifest dibentuk.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T27, T28. Akses di luar izin tidak boleh membuka data privat.
+- AC-3 · Pada T28 ubah hanya panduan doctor, lalu skema respons diagnosis. Bandingkan artefak situs dengan daftar konsumen terdampak.
 
 ## Build plan
 
@@ -120,7 +120,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/_root/0005-artefak-
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 19, 31, REPO-02, REPO-03, REPO-04, UI-00A dan [SCP-0039](../../scope/_root/operasi.md#scp-0039).
+**Project sources** · [PRD v1.2](../../prd.md), 19, 31, REPO-02, REPO-03, REPO-04, UI-00A dan [SCP-0039](../../scope/_root/operasi.md#scp-0039).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

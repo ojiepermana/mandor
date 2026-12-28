@@ -7,9 +7,9 @@
 
 Menguji satu perintah nyata dari Manager sampai bukti probe lokal. Satu assignment lab nyata berlabel menjadi pendekatan yang diusulkan. Proses dan probe dapat diperiksa sebelum scheduler lengkap.
 
-[SCP-0014](../../scope/mandor-agent/scope.md#scp-0014) · M1 · P0 · mandor-agent · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 07, 10, 15, 17, 23, KIR-01, REC-01, SEC-02, DATA-03  
-Prasyarat teknis · [SCP-0013](../mandor-manager/0002-registrasi-node.md).  
+[SCP-0014](../../scope/mandor-agent/scope.md#scp-0014) · M1 · P0 · mandor-agent · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 07, 10, 15, 17, 23, KIR-01, REC-01, SEC-02, DATA-03<br>
+Prasyarat teknis · [SCP-0013](../mandor-manager/0002-registrasi-node.md).<br>
 Area sasaran · `crates/mandor-agent/`, `crates/mandor-runtime-kiri/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,7 +18,7 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Runtime menangani bagian ini di `mandor-agent`. Menguji satu perintah nyata dari Manager sampai bukti probe lokal.
 
-Target M1 memerlukan bukti pada batas komponen ini. Satu slot tetap tunggal sesudah pengiriman ulang dan proses hidup dengan probe gagal tidak berstatus Ready.
+Target M1 memerlukan bukti pada batas komponen ini. Setelah koneksi putus dan command diulang, satu assignment tetap memakai satu container. Probe 500 menunjukkan Running tanpa Ready sampai tiga respons 200 beruntun.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ Sebagai operator, saya ingin menjalankan satu replica contoh pada host pilihan. 
 
 - **AC-1**: Satu perintah sah menghasilkan satu objek terkelola dan tiga probe sukses mengubah kesiapan tanpa mengganti identitas.
 - **AC-2**: Probe 500 tetap Running tanpa Ready. Pengiriman ulang setelah create tidak menambah objek dan label asing tidak diubah.
-- **AC-3**: Satu slot tetap tunggal sesudah pengiriman ulang dan proses hidup dengan probe gagal tidak berstatus Ready.
+- **AC-3**: Setelah koneksi putus dan command diulang, satu assignment tetap memakai satu container. Probe 500 menunjukkan Running tanpa Ready sampai tiga respons 200 beruntun.
 
 ## Options considered
 
@@ -75,7 +75,7 @@ Assignment unik per slot dan generation. command_journal, generation_watermark d
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | Command dan Result | container_id, running, ready, status probe | Label dan inspect Kiri, hasil HTTP lokal, jurnal berdasarkan assignment dan langkah |
-| Verifikasi | bukti operasi satu slot | Bukti B01, B02, B03, B04 dan bukti lokal terkait T02, T05 |
+| Verifikasi | satu container dan satu transisi Ready setelah replay | Bukti B01, B02, B03, B04 dan bukti lokal terkait T02, T05. Saat penerimaan, catat candidate_id, kasus, putaran, inventaris sebelum dan sesudah serta hasil klien tersanitasi. |
 
 **Key invariants** · Probe 500 tetap Running tanpa Ready. Pengiriman ulang setelah create tidak menambah objek dan label asing tidak diubah.
 
@@ -87,9 +87,9 @@ Assignment unik per slot dan generation. command_journal, generation_watermark d
 
 **Critical test scenarios**
 
-- AC-1 · Tambahkan spool dan reservasi minimum. Periksa penempatan lab tercatat.
-- AC-2 · Putus koneksi antara create dan pelaporan hasil, ulangi command dan hitung objek serta urutan event.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T02, T05. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Jalankan satu permintaan lab. Cocokkan deployment_id, assignment_id dan label dengan inspect dari satu Worker. Tiga 200 harus mengubah kesiapan pada container yang sama.
+- AC-2 · Putus koneksi sesudah create dan sebelum Result, ulangi command dan periksa jurnal, jumlah objek serta urutan event. Pastikan label asing tidak berubah.
+- AC-3 · T02 dan T05 · Pertahankan proses hidup, paksa /ready memberi 500, lalu 200, 200, 500 dan tiga 200. Setelah replay, hanya tiga sukses terakhir boleh menghasilkan Ready. Cocokkan container_id sebelum dan sesudah dengan inventaris Manager.
 
 ## Build plan
 
@@ -101,7 +101,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-agent/0001-r
 | B02 | B01 | Kirim perintah Manager hingga inspect Kiri | proses contoh berlabel | AC-1 | 2 |
 | B03 | B02 | Laporkan probe lokal dan inventaris | dua kondisi terpisah | AC-1 | 2 |
 | B04 | B03 | Uji pengiriman ulang dan objek asing | satu objek setelah replay | AC-2 | 2 |
-| B05 | B04 | Tinjau hasil serta petunjuk cleanup | bukti operasi satu slot | AC-3 | 1 |
+| B05 | B04 | Bandingkan urutan probe dengan inventaris dan tulis cleanup | satu container dan satu transisi Ready setelah replay | AC-3 | 1 |
 
 ## Consequences
 
@@ -117,7 +117,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-agent/0001-r
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 07, 10, 15, 17, 23, KIR-01, REC-01, SEC-02, DATA-03 dan [SCP-0014](../../scope/mandor-agent/scope.md#scp-0014).
+**Project sources** · [PRD v1.2](../../prd.md), 07, 10, 15, 17, 23, KIR-01, REC-01, SEC-02, DATA-03 dan [SCP-0014](../../scope/mandor-agent/scope.md#scp-0014).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

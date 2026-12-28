@@ -7,9 +7,9 @@
 
 Memastikan seluruh jalur trafik berpindah bersama atau berhenti dengan aman. Keanggotaan wajib dibekukan per snapshot menjadi pendekatan yang diusulkan. Ketiadaan ACK tidak dapat disembunyikan dengan mengubah daftar anggota.
 
-[SCP-0044](../../scope/mandor-gateway/scope.md#scp-0044) · M4 · P1 · mandor-gateway · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 05, 13, 14, 15, NET-03, NET-05, GW-01, GW-02  
-Prasyarat teknis · [SCP-0041](../_root/0007-pilot-internal/index.md).  
+[SCP-0044](../../scope/mandor-gateway/scope.md#scp-0044) · M4 · P1 · mandor-gateway · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 05, 13, 14, 15, 25, NET-03, NET-05, GW-01, GW-02, GW-04, OBS-04<br>
+Prasyarat teknis · [SCP-0041](../_root/0007-pilot-internal/index.md).<br>
 Area sasaran · `crates/mandor-gateway/`, `crates/mandor-manager/`.
 
 Tambahan produksi sesudah pilot. Semua syarat P0 tetap berlaku.
@@ -18,7 +18,7 @@ Tambahan produksi sesudah pilot. Semua syarat P0 tetap berlaku.
 
 Tim Jaringan menangani bagian ini di `mandor-gateway`. Memastikan seluruh jalur trafik berpindah bersama atau berhenti dengan aman.
 
-Target M4 memerlukan bukti pada batas komponen ini. Konfirmasi yang hilang membekukan drain, koneksi panjang dapat tersambung lagi dan port lama tetap terlindungi.
+Target M4 memerlukan bukti pada batas komponen ini. Hilang satu ACK menahan drain dan port lama. Setelah konvergen, klien SSE dan WebSocket dapat tersambung kembali dan penghitung dua Gateway tetap sesuai hasil klien.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ Sebagai operator, saya ingin melayani koneksi panjang melalui dua Gateway. Tujua
 
 - **AC-1**: Dua Gateway melayani rute sama dan klien SSE atau WebSocket dapat terhubung lagi setelah drain.
 - **AC-2**: Gateway terputus tidak mengizinkan reuse port. Anggota baru yang tertinggal tidak menerima trafik.
-- **AC-3**: Konfirmasi yang hilang membekukan drain, koneksi panjang dapat tersambung lagi dan port lama tetap terlindungi.
+- **AC-3**: Hilang satu ACK menahan drain dan port lama. Setelah konvergen, klien SSE dan WebSocket dapat tersambung kembali dan penghitung dua Gateway tetap sesuai hasil klien.
 
 ## Options considered
 
@@ -62,6 +62,10 @@ Ketiadaan ACK tidak dapat disembunyikan dengan mengubah daftar anggota. Pilihan 
 
 Ulangi T17 dengan satu Gateway yang berhasil memasang pasangan rute dan sertifikat lalu kehilangan ACK. Pertahankan kedua slot. Saat pembatalan, terapkan [SCP-0029](../mandor-manager/0006-pemulihan-rilis.md) dan tunggu versi kompensasi yang lebih tinggi pada seluruh anggota wajib atau bukti isolasi. Gateway yang kembali harus sinkron penuh sebelum masuk LB.
 
+### Penggabungan bukti dua Gateway
+
+Gunakan aturan [SCP-0023](0002-snapshot-dan-rute.md) pada masing-masing Gateway. Manager menggabungkan laporan unik untuk jendela UTC yang sama. Pertahankan kontribusi teramati sebelum isolasi selama masih di dalam jendela. Tandai interval yang kehilangan laporan, tampilkan cakupan per Gateway dan jangan menyimpulkan nol ketika data hilang. Pisahkan jumlah koneksi aktif dan putus paksa dari respons aplikasi. Uji lima layanan yang dirilis bersamaan pada profil NFR. Kompensasi satu rute tidak boleh membatalkan empat perubahan lainnya.
+
 **Data model sketch** dan **State transitions**
 
 Anggota di luar LB → sinkron → siap → aktif atau terisolasi. Rekam bukti isolasi dengan anggota, epoch, waktu dan aktor.
@@ -77,7 +81,7 @@ Anggota di luar LB → sinkron → siap → aktif atau terisolasi. Rekam bukti i
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | Probe kesiapan LB dan Applied | kesiapan per Gateway, koneksi tersisa, paksa tutup | Sertifikat dan snapshot yang aktif, penghitung koneksi per endpoint, bukti LB dari operator |
-| Verifikasi | panduan kembali ke kelompok | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T17 |
+| Verifikasi | jejak pemulihan klien dan cakupan laporan | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T17, T20. Saat penerimaan, catat candidate_id, kasus, putaran, inventaris sebelum dan sesudah serta hasil klien tersanitasi. |
 
 **Key invariants** · Gateway terputus tidak mengizinkan reuse port. Anggota baru yang tertinggal tidak menerima trafik.
 
@@ -89,9 +93,9 @@ Anggota di luar LB → sinkron → siap → aktif atau terisolasi. Rekam bukti i
 
 **Critical test scenarios**
 
-- AC-1 · Migrasikan bukti anggota dan isolasi. Periksa daftar wajib per snapshot.
-- AC-2 · Tahan satu ACK dan koneksi selama lebih dari 60 detik. Uji ulang dengan bukti isolasi dan penggabungan kembali.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T17. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Uji dua jalur LB, satu koneksi SSE dan satu WebSocket per Gateway. Catat versi aktif, reconnect dan waktu penutupan.
+- AC-2 · Tahan satu ACK dan koneksi lebih dari 60 detik. Pastikan port tetap tertahan. Ulangi dengan bukti isolasi dan uji bahwa anggota yang tertinggal tetap di luar LB.
+- AC-3 · T17 dan T20 · Setelah konvergensi, uji penutupan paksa dan reconnect. Hilangkan satu laporan trafik, ulangi laporan Gateway lain lalu sinkronkan ulang. Cocokkan status usang dan hitungan akhir dengan klien. Ulangi kompensasi satu layanan dari lima saat kedua Gateway aktif.
 
 ## Build plan
 
@@ -103,8 +107,8 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-gateway/0004
 | B02 | B01 | Hubungkan dua Gateway dan LB | kesiapan tervalidasi sebelum masuk | AC-1 | 2 |
 | B03 | B02 | Bekukan drain dan pulihkan snapshot | port tertahan hingga aman | AC-1 | 2 |
 | B04 | B03 | Dukung aliran panjang dan reconnect | klien SSE dan WebSocket pulih | AC-1 | 2 |
-| B05 | B04 | Latih kehilangan anggota dan LB | rekaman ACK serta putus paksa | AC-2 | 2 |
-| B06 | B05 | Terbitkan prosedur isolasi | panduan kembali ke kelompok | AC-3 | 1 |
+| B05 | B04 | Uji kehilangan ACK, replay laporan dan rilis bersamaan | putus paksa, rute terjaga dan hitungan dua Gateway | AC-2 | 3 |
+| B06 | B05 | Periksa koneksi ulang dan prosedur masuk ke LB | jejak pemulihan klien dan cakupan laporan | AC-3 | 1 |
 
 ## Consequences
 
@@ -120,7 +124,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-gateway/0004
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 05, 13, 14, 15, NET-03, NET-05, GW-01, GW-02 dan [SCP-0044](../../scope/mandor-gateway/scope.md#scp-0044).
+**Project sources** · [PRD v1.2](../../prd.md), 05, 13, 14, 15, 25, NET-03, NET-05, GW-01, GW-02, GW-04, OBS-04 dan [SCP-0044](../../scope/mandor-gateway/scope.md#scp-0044).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

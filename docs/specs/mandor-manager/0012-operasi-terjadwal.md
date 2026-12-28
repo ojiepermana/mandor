@@ -7,9 +7,9 @@
 
 Mengotomatiskan pemeliharaan, retensi dan ekspor telemetri. Pemicu UTC tersimpan dan pengiriman keluar terdeduplikasi menjadi pendekatan yang diusulkan. Restart tidak menggandakan perawatan atau peringatan.
 
-[SCP-0046](../../scope/mandor-manager/scope.md#scp-0046) · M4 · P1 · mandor-manager · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 02, 25, OBS-01, OBS-02, OBS-03, US-03  
-Prasyarat teknis · [SCP-0044](../mandor-gateway/0004-dua-gateway.md).  
+[SCP-0046](../../scope/mandor-manager/scope.md#scp-0046) · M4 · P1 · mandor-manager · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 02, 25, OBS-01, OBS-02, OBS-03, US-03<br>
+Prasyarat teknis · [SCP-0044](../mandor-gateway/0004-dua-gateway.md).<br>
 Area sasaran · `crates/mandor-manager/`, `crates/mandor-jobs/`.
 
 Tambahan produksi sesudah pilot. Semua syarat P0 tetap berlaku.
@@ -18,7 +18,7 @@ Tambahan produksi sesudah pilot. Semua syarat P0 tetap berlaku.
 
 Tim Operasi menangani bagian ini di `mandor-manager`. Mengotomatiskan pemeliharaan, retensi dan ekspor telemetri.
 
-Target M4 memerlukan bukti pada batas komponen ini. Satu jadwal dan waktu memicu satu job. Drain berhenti aman saat jendela tutup. Notifikasi pemulihan dan retensi sesuai kebijakan.
+Target M4 memerlukan bukti pada batas komponen ini. Klaim ganda tertolak dan slot baru menunggu jendela sah. Pengiriman ulang memakai ID semula. Retensi menjaga bukti dan digest yang masih dirujuk.
 
 ## Requirements
 
@@ -28,9 +28,9 @@ Sebagai operator, saya ingin menjadwalkan drain dan mengirim peringatan terdedup
 
 **Acceptance criteria**
 
-- **AC-1**: Restart tepat waktu jadwal hanya mengklaim satu job dan satu insiden memicu notifikasi awal serta pulih.
+- **AC-1**: Restart saat klaim menghasilkan satu job per jadwal dan waktu UTC. Penerima mengenali satu notifikasi awal dan satu pemulihan untuk satu insiden.
 - **AC-2**: Pembatalan sebelum klaim mencegah job. Jendela tertutup menahan slot berikutnya hingga persetujuan baru. Retensi melindungi digest dan bukti yang masih diperlukan.
-- **AC-3**: Satu jadwal dan waktu memicu satu job. Drain berhenti aman saat jendela tutup. Notifikasi pemulihan dan retensi sesuai kebijakan.
+- **AC-3**: Klaim ganda tertolak dan slot baru menunggu jendela sah. Pengiriman ulang memakai ID semula. Retensi menjaga bukti dan digest yang masih dirujuk.
 
 ## Options considered
 
@@ -80,7 +80,7 @@ Satu job unik per schedule_id dan scheduled_at UTC. Insiden dan nomor transisi m
 | --- | --- | --- |
 | POST /api/v1/nodes/{id}/drain-schedules | job_id, status, delivery_id dan waktu kirim | Jadwal tersimpan, waktu Manager, agregat dan perubahan insiden. Respons penerima mencatat hasil |
 | Klaim atau tunda drain | Status jadwal, slot terakhir dan alasan penahanan | Baris jadwal terkunci, jam Manager, riwayat klaim, inventaris Worker, hasil ACK dan langkah drain terakhir yang terbukti aman. |
-| Verifikasi | panduan notifikasi dan perawatan | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T14, T17, T19 |
+| Verifikasi | satu transisi per ID dan bukti pemulihan utuh | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T14, T17, T19 |
 
 **Key invariants** · Pembatalan sebelum klaim mencegah job. Jendela tertutup menahan slot berikutnya hingga persetujuan baru. Retensi melindungi digest dan bukti yang masih diperlukan.
 
@@ -92,9 +92,9 @@ Satu job unik per schedule_id dan scheduled_at UTC. Insiden dan nomor transisi m
 
 **Critical test scenarios**
 
-- AC-1 · Migrasikan jadwal serta pengiriman. Periksa kunci pemicu dan delivery unik.
+- AC-1 · Jalankan klaim saat restart dan cocokkan jumlah job terhadap satu jadwal. Buka lalu pulihkan satu insiden. Cocokkan kedua transisi dengan dua ID pengiriman berbeda.
 - AC-2 · Balik urutan commit pembatalan dan klaim. Tutup jendela saat menunggu ACK, mulai ulang Manager dan pastikan slot berikutnya tertahan. Uji jendela baru, kehilangan ACK webhook, duplikasi dan Collector mati. Ulangi penutupan segera setelah cordon sebelum slot pertama dan di antara dua slot. Pastikan status Paused bertahan sesudah restart sampai jendela baru disetujui.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T14, T17, T19. Akses di luar izin tidak boleh membuka data privat.
+- AC-3 · T14, T17, T19 · Buang ACK notifikasi, mulai ulang Manager ketika drain berstatus Paused dan jalankan pemangkasan. Pastikan retry memakai ID yang sama, penerima menghitung satu transisi, digest pemulihan dan buktinya tetap tersedia serta tidak ada slot baru dimulai.
 
 ## Build plan
 
@@ -107,7 +107,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0012
 | B03 | B02 | Otomatiskan retensi terukur | laporan pemangkasan per kelas | AC-1 | 2 |
 | B04 | B03 | Ekspor telemetri dan webhook | insiden hingga pulih terlacak | AC-1 | 2 |
 | B05 | B04 | Uji balapan klaim, habis waktu dan putus Collector | slot tertahan, heartbeat dan notifikasi terjaga | AC-2 | 2 |
-| B06 | B05 | Tinjau kebijakan dan panduan jadwal | panduan notifikasi dan perawatan | AC-3 | 1 |
+| B06 | B05 | Uji replay notifikasi dan retensi saat drain tertahan | satu transisi per ID dan bukti pemulihan utuh | AC-3 | 1 |
 
 ## Consequences
 
@@ -119,11 +119,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0012
 
 ## Follow-up
 
-- [ ] Sertakan panduan notifikasi dan perawatan dalam tinjauan GA dan catatan rilis.
+- [ ] Sertakan satu transisi per ID dan bukti pemulihan utuh dalam tinjauan GA dan catatan rilis.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 02, 25, OBS-01, OBS-02, OBS-03, US-03 dan [SCP-0046](../../scope/mandor-manager/scope.md#scp-0046).
+**Project sources** · [PRD v1.2](../../prd.md), 02, 25, OBS-01, OBS-02, OBS-03, US-03 dan [SCP-0046](../../scope/mandor-manager/scope.md#scp-0046).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

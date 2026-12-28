@@ -7,9 +7,9 @@
 
 Menyediakan pencarian lokal, referensi tervalidasi dan bantuan sesuai versi. Indeks lokal per bahasa dan versi menjadi pendekatan yang diusulkan. Panduan dapat dicari tanpa akses keluar.
 
-[SCP-0037](../../scope/docs/scope.md#scp-0037) · M3 · P0 · docs · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 19, 24, DOC-01, DOC-02, DOC-03, DOC-04, CLI-04, REPO-04  
-Prasyarat teknis · [SCP-0034](../mandor-console/0004-operasi-dan-trafik.md), [SCP-0035](../_root/0004-backup-dan-upgrade/index.md), [SCP-0017](0001-panduan-berversi.md).  
+[SCP-0037](../../scope/docs/scope.md#scp-0037) · M3 · P0 · docs · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 19, 24, DOC-01, DOC-02, DOC-03, DOC-04, CLI-04, REPO-04, DX-01, DX-02, OBS-04, REL-04, REL-05<br>
+Prasyarat teknis · [SCP-0034](../mandor-console/0004-operasi-dan-trafik.md), [SCP-0035](../_root/0004-backup-dan-upgrade/index.md), [SCP-0017](0001-panduan-berversi.md).<br>
 Area sasaran · `apps/docs/`, `content/docs/`, `apps/mandor-console/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,19 +18,19 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Konten menangani bagian ini di `docs`. Menyediakan pencarian lokal, referensi tervalidasi dan bantuan sesuai versi.
 
-Target M3 memerlukan bukti pada batas komponen ini. Pengguna dapat mencari rollback pada salinan statis tertutup, menyalin perintah sah dan berpindah versi tanpa parameter privat.
+Target M3 memerlukan bukti pada batas komponen ini. Di jaringan tertutup, operator dapat mencari rollback sesuai versi, menyalin perintah yang sah, menafsirkan trafik dan mengikuti pemulihan sesuai mode tanpa parameter privat.
 
 ## Requirements
 
 **User stories**
 
-Sebagai pembaca panduan, saya ingin menemukan dan mengikuti panduan pemulihan dari Console. Tujuan saya adalah menyediakan pencarian lokal, referensi tervalidasi dan bantuan sesuai versi.
+Sebagai operator, saya perlu menemukan prosedur untuk laporan yang terlambat atau pemulihan yang tertahan meski jaringan publik tidak dapat dijangkau.
 
 **Acceptance criteria**
 
 - **AC-1**: Cari rollback, ganti versi, salin perintah dan buka bantuan melalui salinan offline tanpa akses Manager.
 - **AC-2**: CI menolak tautan, anchor, YAML atau opsi salah. Artikel internal dan parameter privat tidak bocor.
-- **AC-3**: Pengguna dapat mencari rollback pada salinan statis tertutup, menyalin perintah sah dan berpindah versi tanpa parameter privat.
+- **AC-3**: Di jaringan tertutup, operator dapat mencari rollback sesuai versi, menyalin perintah yang sah, menafsirkan trafik dan mengikuti pemulihan sesuai mode tanpa parameter privat.
 
 ## Options considered
 
@@ -66,6 +66,12 @@ Acuan [desain bersama SCP-0009](../brand/0001-bahasa-tampilan/index.md). ShellWe
 
 Gunakan data buatan untuk melatih pembatalan setelah ACK hilang, reservasi saat cordon dan restore tanpa satu node. Sertakan pemeriksaan sumber epoch independen serta syarat keluar dari karantina. Pada panduan [SCP-0040](../_root/0006-migrasi-percontohan.md), demonstrasikan penghentian konsumen di kedua arah, rasio 5xx terpisah, periode minimum 24 jam dan satu TTL serta perbedaan bukti lab dan pilot.
 
+### Latihan diagnosis dan pemulihan
+
+Gunakan contoh HTTP stateless yang sama dengan quickstart. Pada tahap pemasangan jalankan `mandor doctor` tanpa Manager, lalu `mandor doctor --online` setelah login. Catat titik terhenti dan bantuan sesuai DX-02. Untuk deploy, jalankan `mandor deploy -f mandor.yaml --dry-run`, pindahkan tag di registry lab lalu gunakan `mandor deploy --preview-id ID_PREVIEW --wait` dengan ID hasil pertama. Jelaskan bahwa `deploy -f` tanpa dry run membuat preview baru.
+
+Buka satu halaman deployment atau jalankan `mandor deployment inspect ID_DEPLOYMENT`. Bandingkan proses, probe, ACK, jumlah respons pengguna per revisi, waktu terakhir dan hasil uji baca. Latih kasus probe 200 dengan hasil bisnis salah serta perbedaan antara trafik pengguna nol dan laporan hilang. Pada mode otomatis periksa kembali target, izin dan bukti terbaru. Pada mode manual ikuti prosedur pemilik ERP. Pada status terblokir, selesaikan penyebab seperti secret dicabut atau bukti skema tidak berlaku sebelum tinjauan baru. Tunjukkan batas rollback terhadap data ERP. Hubungkan tiap alasan ke panduan sesuai versi tanpa menyalin informasi instalasi ke URL.
+
 **Data model sketch** dan **State transitions**
 
 Indeks unik locale dan version, berisi slug, judul dan teks publik. Kueri kosong → saran → hasil atau tanpa hasil.
@@ -81,7 +87,7 @@ Indeks unik locale dan version, berisi slug, judul dan teks publik. Kueri kosong
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | GET /id/{versi}/{slug} | artikel, hasil pencarian dan perintah salin | Peta kode ke slug, heading Markdown, metadata CLI dan fixture dari examples |
-| Verifikasi | salinan statis P0 siap diuji | Bukti B01, B02, B03, B04 dan bukti lokal terkait T26, T27 |
+| Verifikasi | paket P0 dengan bukti latihan offline | Bukti B01–B05 untuk T06, T22, T24, T26, T27, T29, T30. Saat penerimaan, sertakan candidate_id, kasus, putaran dan hasil klien serta inventaris sebelum dan sesudah yang telah disaring. |
 
 **Key invariants** · CI menolak tautan, anchor, YAML atau opsi salah. Artikel internal dan parameter privat tidak bocor.
 
@@ -93,9 +99,9 @@ Indeks unik locale dan version, berisi slug, judul dan teks publik. Kueri kosong
 
 **Critical test scenarios**
 
-- AC-1 · Tulis panduan deployment dan host. Periksa langkah dua klien dan prosedur batal.
-- AC-2 · Nonaktifkan akses eksternal lalu ikuti panduan dari Console sampai pembatalan tindakan.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T26, T27. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Buka salinan statis tanpa akses keluar. Cari rollback, ganti versi, salin perintah dan bandingkan dengan bantuan CLI kandidat.
+- AC-2 · Ubah opsi CLI, anchor dan YAML menjadi tidak sah. Pastikan CI menolak setiap perubahan. Periksa URL bantuan dan indeks agar bebas ID privat.
+- AC-3 · T26, T29, T30 · Pada salinan tertutup, buka bantuan dari kegagalan uji baca, cari rollback dan ubah versi. Ikuti petunjuk saat bukti ERP berubah dan pastikan langkah otomatis tidak ditawarkan untuk target terblokir. Uji pula contoh doctor tanpa Manager.
 
 ## Build plan
 
@@ -103,11 +109,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/docs/0002-panduan-o
 
 | ID | Prasyarat | Pekerjaan | Bukti selesai | AC | HO |
 | --- | --- | --- | --- | --- | --- |
-| B01 | SCP-0034, SCP-0035, SCP-0017 | Tulis panduan deployment dan host | langkah dua klien dan prosedur batal | AC-1 | 1 |
-| B02 | B01 | Hasilkan referensi dan validasi contoh | opsi CLI dan YAML cocok | AC-1 | 2 |
+| B01 | SCP-0034, SCP-0035, SCP-0017 | Tulis panduan dua klien, diagnosis, pemulihan dan doctor | langkah per mode rollback dan latihan instalasi | AC-1 | 2 |
+| B02 | B01 | Validasi CLI, ID preview dan contoh YAML | referensi sesuai CLI dan manifest HTTP | AC-1 | 2 |
 | B03 | B02 | Buat indeks dan interaksi pencarian | pencarian lokal per versi | AC-1 | 2 |
 | B04 | B03 | Integrasikan Bantuan Console | tautan tersanitasi dan dapat dimatikan | AC-2 | 1 |
-| B05 | B04 | Uji paket tertutup serta koreksi panduan | salinan statis P0 siap diuji | AC-3 | 2 |
+| B05 | B04 | Uji latihan diagnosis pada salinan tertutup | paket P0 dengan bukti latihan offline | AC-3 | 2 |
 
 ## Consequences
 
@@ -119,11 +125,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/docs/0002-panduan-o
 
 ## Follow-up
 
-- [ ] Sertakan salinan statis P0 siap diuji dalam tinjauan GA dan catatan rilis.
+- [ ] Sertakan paket P0 dengan bukti latihan offline dalam tinjauan GA dan catatan rilis.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 19, 24, DOC-01, DOC-02, DOC-03, DOC-04, CLI-04, REPO-04 dan [SCP-0037](../../scope/docs/scope.md#scp-0037).
+**Project sources** · [PRD v1.2](../../prd.md), 19, 24, DOC-01, DOC-02, DOC-03, DOC-04, CLI-04, REPO-04, DX-01, DX-02, OBS-04, REL-04, REL-05 dan [SCP-0037](../../scope/docs/scope.md#scp-0037).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

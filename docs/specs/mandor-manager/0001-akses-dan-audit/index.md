@@ -7,9 +7,9 @@
 
 Memberi admin pertama akses terlacak dan melindungi proyek lain. OIDC terpusat dengan pemeriksaan izin setiap aksi menjadi pendekatan yang diusulkan. Pencabutan hak dapat langsung memutus stream.
 
-[SCP-0011](../../../scope/mandor-manager/scope.md#scp-0011) · M1 · P0 · mandor-manager · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../../prd.md) · 06, 18, NODE-01, IAM-01, IAM-02, IAM-04  
-Prasyarat teknis · [SCP-0010](../../mandor/0001-instalasi-lokal.md).  
+[SCP-0011](../../../scope/mandor-manager/scope.md#scp-0011) · M1 · P0 · mandor-manager · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../../prd.md) · 06, 18, NODE-01, IAM-01, IAM-02, IAM-04<br>
+Prasyarat teknis · [SCP-0010](../../mandor/0001-instalasi-lokal.md).<br>
 Area sasaran · `crates/mandor-manager/`, `apps/mandor-console/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -22,9 +22,9 @@ Sebagai pengelola akses, saya ingin membatasi sesi dan perubahan sesuai peran. S
 
 **Acceptance criteria**
 
-- **AC-1**: Admin pertama menutup bootstrap. Login, perubahan peran dan logout memperbarui akses REST, CLI serta SSE pada dua proyek.
-- **AC-2**: Developer tanpa izin produksi ditolak walau memakai URL langsung. Mutasi tanpa CSRF, audit atau MFA wajib tidak terjadi.
-- **AC-3**: Mutasi tanpa izin atau tanpa audit tertolak dan pencabutan akses menutup sesi serta stream aktif.
+- **AC-1**: Setelah pengikatan admin pertama, bootstrap tertutup. Lima peran pada dua proyek dan dua environment memberi izin konsisten di REST, CLI dan SSE.
+- **AC-2**: Manager menolak URL produksi bagi Developer tanpa izin. Mutasi tanpa CSRF browser, audit atau MFA wajib tidak mengubah data.
+- **AC-3**: Pencabutan peran mengakhiri sesi serta stream terkait. Audit menunjukkan keputusan dan cakupan tanpa membocorkan data proyek lain.
 
 ## Decision
 
@@ -37,6 +37,8 @@ Manager menangani Authorization Code dengan PKCE melalui browser. Verifikasi iss
 [Konteks, opsi dan dasar keputusan](rationale.md).
 
 ## Feature design
+
+Saat pemeriksaan layanan tersedia di M2, pemilik ERP adalah penanggung jawab aplikasi dengan izin eksplisit pada environment tujuan. Hak deploy saja tidak memberi hak menulis bukti skema atau mengubah pemeriksaan. Uji dua izin ini secara terpisah pada matriks B03 dan ulangi terhadap API nyata pada T11. Catat penolakan serta perubahan di audit.
 
 | Peran | Hak default | Pembatasan |
 | --- | --- | --- |
@@ -67,9 +69,9 @@ Aktor unik menurut issuer dan sub. sessions memiliki actor_id, expires_at mengik
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | GET /api/v1/session | actor_id, izin efektif, masa berlaku | Subjek OIDC, sesi server dan membership aktif. Waktu dari Manager |
-| Verifikasi | prosedur admin dan retensi | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T11, T12 |
+| Verifikasi | jejak sesi, stream dan audit lintas proyek | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T11, T12 |
 
-**Key invariants** · Developer tanpa izin produksi ditolak walau memakai URL langsung. Mutasi tanpa CSRF, audit atau MFA wajib tidak terjadi.
+**Key invariants** · Manager menolak URL produksi bagi Developer tanpa izin. Mutasi tanpa CSRF browser, audit atau MFA wajib tidak mengubah data.
 
 **Security model** · Admin platform tidak mendapat akses proyek otomatis. Aksi darurat memerlukan alasan dan audit khusus.
 
@@ -79,9 +81,9 @@ Aktor unik menurut issuer dan sub. sessions memiliki actor_id, expires_at mengik
 
 **Critical test scenarios**
 
-- AC-1 · Migrasikan sesi, membership dan audit. Periksa identitas terhubung ke proyek.
-- AC-2 · Cabut izin di tengah stream dan gagalkan penyimpanan audit pada percobaan berikutnya.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T11, T12. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Selesaikan login admin pertama, ulangi bootstrap lalu bandingkan akses kelima peran melalui REST, CLI dan SSE pada dua proyek.
+- AC-2 · Buka URL produksi langsung, hilangkan CSRF dan MFA satu per satu, lalu gagalkan penulisan audit. Bandingkan data sebelum dan sesudah setiap penolakan.
+- AC-3 · T11, T12 · Cabut keanggotaan saat SSE aktif. Verifikasi stream berhenti, permintaan ulang ditolak dan audit tersanitasi mencatat aktor serta waktu. Dengan akun lain, pastikan akses sah proyek kedua tetap tersedia.
 
 ## Build plan
 
@@ -94,7 +96,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0001
 | B03 | B02 | Lindungi REST dan stream dengan izin | matriks lima peran dan dua environment | AC-1 | 2 |
 | B04 | B03 | Tutup sesi saat akses berubah | stream lama berakhir dan aksi ditolak | AC-2 | 2 |
 | B05 | B04 | Uji origin dan kegagalan audit | jejak penolakan tanpa mutasi | AC-2 | 1 |
-| B06 | B05 | Tinjau batas akses dan panduan pemulihan | prosedur admin dan retensi | AC-3 | 1 |
+| B06 | B05 | Verifikasi pencabutan dan dokumentasikan retensi | jejak sesi, stream dan audit lintas proyek | AC-3 | 1 |
 
 ## Consequences
 
@@ -106,4 +108,4 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-manager/0001
 
 ## Follow-up
 
-- [ ] Sertakan prosedur admin dan retensi dalam tinjauan GA dan catatan rilis.
+- [ ] Sertakan jejak sesi, stream dan audit lintas proyek dalam tinjauan GA dan catatan rilis.

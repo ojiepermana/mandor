@@ -6,7 +6,7 @@
 
 Tim QA menangani bagian ini di `_root`. Mengumpulkan bukti operasi normal dan gagal di Linux sasaran.
 
-Target M3 memerlukan bukti pada batas komponen ini. Satu kandidat lulus 24 kasus P0, empat KPI dan demo gagal lalu pulih. Pemilik ERP menyetujui pilot setelah bukti pengalihan lengkap.
+Target M3 memerlukan bukti pada batas komponen ini. Satu kandidat lulus 26 kasus P0, 10 KPI dan demo gagal lalu pulih. Pemilik ERP menyetujui pilot setelah bukti pengalihan lengkap.
 
 ## Options considered
 
@@ -24,11 +24,13 @@ Target M3 memerlukan bukti pada batas komponen ini. Satu kandidat lulus 24 kasus
 
 ## Rationale
 
+Waktu rollback hanya mengukur eksekusi setelah persetujuan. T29 menilai keputusan operator dan T30 memisahkan kesulitan instalasi dari waktu rilis. Keduanya menentukan kelulusan pilot.
+
 Hasil dari beberapa kandidat bisa menyembunyikan regresi setelah perbaikan. Satu identitas pada seluruh hasil membuat keputusan dapat diaudit dan mengharuskan pengulangan penuh ketika kandidat berubah.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../../prd.md), 01, 02, 29, 30, 31, 32 dan [SCP-0041](../../../scope/_root/operasi.md#scp-0041).
+**Project sources** · [PRD v1.2](../../../prd.md), 01, 02, 29, 30, 31, 32 dan [SCP-0041](../../../scope/_root/operasi.md#scp-0041).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

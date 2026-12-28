@@ -7,9 +7,9 @@
 
 Menghubungkan hasil penempatan dengan alamat yang benar pada Worker. Verifikasi dua jalur sebelum menerima trafik menjadi pendekatan yang diusulkan. Port benar secara lokal dan dari jaringan Gateway.
 
-[SCP-0022](../../scope/mandor-agent/scope.md#scp-0022) · M2 · P0 · mandor-agent · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 07, 13, 15, 17, NET-04, NET-05, KIR-01, SEC-02  
-Prasyarat teknis · [SCP-0019](../mandor-manager/0004-versi-secret.md), [SCP-0021](../mandor-scheduler/0001-kapasitas-dan-port.md).  
+[SCP-0022](../../scope/mandor-agent/scope.md#scp-0022) · M2 · P0 · mandor-agent · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 07, 13, 15, 17, NET-04, NET-05, KIR-01, SEC-02, SEC-03<br>
+Prasyarat teknis · [SCP-0019](../mandor-manager/0004-versi-secret.md), [SCP-0021](../mandor-scheduler/0001-kapasitas-dan-port.md).<br>
 Area sasaran · `crates/mandor-agent/`, `crates/mandor-runtime-kiri/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,7 +18,7 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Runtime menangani bagian ini di `mandor-agent`. Menghubungkan hasil penempatan dengan alamat yang benar pada Worker.
 
-Target M2 memerlukan bukti pada batas komponen ini. Dua slot melewati probe lokal, akses luar ditolak setelah reboot dan konflik port tidak menghentikan pemiliknya.
+Target M2 memerlukan bukti pada batas komponen ini. Sesudah reboot, dua slot hanya menerima trafik setelah berkas wajib dan kedua jalur probe pulih. Akses luar tertolak, pemilik port yang bentrok tetap hidup dan lease karantina tidak dipakai ulang.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ Sebagai operator, saya ingin menyediakan dua endpoint privat terverifikasi. Tuju
 
 - **AC-1**: Dua slot pada dua host dapat memakai nomor yang sama pada IP berbeda. Readiness baru dibutuhkan sesudah reboot.
 - **AC-2**: Port privat tidak dapat diakses dari jaringan luar. Lease karantina tidak dipakai ulang walau proses sudah mati.
-- **AC-3**: Dua slot melewati probe lokal, akses luar ditolak setelah reboot dan konflik port tidak menghentikan pemiliknya.
+- **AC-3**: Sesudah reboot, dua slot hanya menerima trafik setelah berkas wajib dan kedua jalur probe pulih. Akses luar tertolak, pemilik port yang bentrok tetap hidup dan lease karantina tidak dipakai ulang.
 
 ## Options considered
 
@@ -50,7 +50,7 @@ Sebagai operator, saya ingin menyediakan dua endpoint privat terverifikasi. Tuju
 
 **Chosen option**: Option 1, Verifikasi dua jalur sebelum menerima trafik. (basis: PRD 07, 13, 15, 17)
 
-Agent memeriksa pemilik IP dan port aktual setelah reservasi. Minta Kiri memetakan IP privat eksplisit. Periksa inspect, aturan firewall dan kepemilikan sesudah reboot. Endpoint Probing hanya setelah kesiapan lokal. Gateway menjadi pemeriksa kedua pada integrasi SCP-0025. Probe HTTP tiap 5 detik dengan timeout 2 detik, tiga sukses 200 berturut dalam startup 90 detik, tiga gagal mengeluarkan dari rotasi dan tiga sukses memulihkan. Liveness terpisah. Saat pensiun keluarkan endpoint dari semua rute dan kumpulkan ACK sebelum drain dan stop.
+Agent memeriksa pemilik IP dan port aktual setelah reservasi. Minta Kiri memetakan IP privat eksplisit. Periksa inspect, aturan firewall dan kepemilikan sesudah reboot. Saat tmpfs hilang, [SCP-0019](../mandor-manager/0004-versi-secret.md) menahan start sampai versi berkas sah terpasang kembali. Batalkan hasil probe dari boot lama. Laporkan tahap yang tertahan tanpa nilai berkas. Endpoint Probing hanya setelah kesiapan lokal. Gateway menjadi pemeriksa kedua pada integrasi SCP-0025. Probe HTTP tiap 5 detik dengan timeout 2 detik, tiga sukses 200 berturut dalam startup 90 detik, tiga gagal mengeluarkan dari rotasi dan tiga sukses memulihkan. Liveness terpisah. Saat pensiun keluarkan endpoint dari semua rute dan kumpulkan ACK sebelum drain dan stop.
 
 ## Rationale
 
@@ -73,7 +73,7 @@ Reserved → Bound → Probing → Ready → Draining → Stopped → Free. Konf
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
 | Inventory dan Result | status lokal, bukti bind, hitungan sukses | Inspect dan uji HTTP Agent, lalu probe independen dari Gateway yang diizinkan |
-| Verifikasi | prosedur pemulihan endpoint | Bukti B01, B02, B03, B04 dan bukti lokal terkait T02, T08 |
+| Verifikasi | urutan pemulihan endpoint dan panduan diagnosis | Bukti B01, B02, B03, B04 dan bukti lokal terkait T02, T08. Saat penerimaan, catat candidate_id, kasus, putaran, inventaris sebelum dan sesudah serta hasil klien tersanitasi. |
 
 **Key invariants** · Port privat tidak dapat diakses dari jaringan luar. Lease karantina tidak dipakai ulang walau proses sudah mati.
 
@@ -85,9 +85,9 @@ Reserved → Bound → Probing → Ready → Draining → Stopped → Free. Konf
 
 **Critical test scenarios**
 
-- AC-1 · Hubungkan reservasi ke pemeriksaan lokal. Periksa alamat milik Worker terverifikasi.
-- AC-2 · Reboot Worker, cek dari Gateway dan jaringan lain lalu paksa konflik port tanpa mengubah pemilik.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T02, T08. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Gunakan nomor port yang sama pada dua alamat privat berbeda. Bandingkan dua lease, dua inspect dan identitas slot saat probe lokal serta probe Gateway lulus.
+- AC-2 · Reboot Worker, cek dari Gateway dan jaringan lain lalu paksa konflik port tanpa mengubah pemilik. Uji ulang ketika port karantina menjadi satu-satunya pilihan.
+- AC-3 · T02 dan T08 · Hilangkan sumber berkas saat reboot, pertahankan slot kedua sehat dan periksa trafik. Sesudah berkas pulih, tahan koneksi probe Gateway meski lokal sudah Ready. Slot pertama baru boleh dipilih setelah ketiga probe baru dari Gateway juga berhasil.
 
 ## Build plan
 
@@ -99,7 +99,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-agent/0002-e
 | B02 | B01 | Buktikan pemetaan dua slot | dua hasil inspect privat | AC-1 | 2 |
 | B03 | B02 | Perbarui status probe dan inventaris | ambang kesiapan terukur | AC-1 | 2 |
 | B04 | B03 | Uji reboot, konflik dan karantina | matriks akses jaringan | AC-2 | 1 |
-| B05 | B04 | Tulis panduan diagnosis bind | prosedur pemulihan endpoint | AC-3 | 1 |
+| B05 | B04 | Verifikasi pemulihan berkas, bind dan kedua jalur probe | urutan pemulihan endpoint dan panduan diagnosis | AC-3 | 1 |
 
 ## Consequences
 
@@ -115,7 +115,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-agent/0002-e
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 07, 13, 15, 17, NET-04, NET-05, KIR-01, SEC-02 dan [SCP-0022](../../scope/mandor-agent/scope.md#scp-0022).
+**Project sources** · [PRD v1.2](../../prd.md), 07, 13, 15, 17, NET-04, NET-05, KIR-01, SEC-02, SEC-03 dan [SCP-0022](../../scope/mandor-agent/scope.md#scp-0022).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

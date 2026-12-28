@@ -7,9 +7,9 @@
 
 Melindungi data kendali serta aplikasi yang lebih baru dari backup. Restore terisolasi sebelum membuka penulis menjadi pendekatan yang diusulkan. Workload setelah backup dapat dipertahankan.
 
-[SCP-0035](../../../scope/_root/operasi.md#scp-0035) · M3 · P0 · _root · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../../prd.md) · 22, 26, 27, DR-01, DR-02, UPG-01, RPC-03  
-Prasyarat teknis · [SCP-0031](../../mandor-agent/0003-pulih-setelah-partisi.md), [SCP-0033](../../mandor-manager/0009-telemetri-pilot.md).  
+[SCP-0035](../../../scope/_root/operasi.md#scp-0035) · M3 · P0 · _root · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../../prd.md) · 22, 26, 27, DR-01, DR-02, UPG-01, RPC-03<br>
+Prasyarat teknis · [SCP-0031](../../mandor-agent/0003-pulih-setelah-partisi.md), [SCP-0033](../../mandor-manager/0009-telemetri-pilot.md).<br>
 Area sasaran · `migrations/`, `deploy/`, `tests/failure/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -76,7 +76,7 @@ Cadangan berisi waktu UTC, versi skema, checksum dan posisi pemulihan. Terisolas
 
 - AC-1 · Siapkan backup serta penghitung epoch di lokasi terpisah. Periksa arsip terverifikasi dan penghitung independen.
 - AC-2 · Pulihkan backup usang tanpa satu Worker, hentikan proses tepat setelah reservasi epoch, lalu ulangi. Periksa kenaikan nilai dan blokir sesi lama. Uji penghitung tidak tersedia serta upgrade gagal pada satu Worker.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T16. Akses di luar izin tidak boleh membuka data privat.
+- AC-3 · Setelah T16, pulihkan node absen. Tolak laporan trafik epoch lama dan minta ulang bukti skema sebelum menawarkan pemulihan otomatis.
 
 ## Build plan
 

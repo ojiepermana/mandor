@@ -10,7 +10,7 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 | Area | Aktif | Ditunda | Status |
 | --- | --- | --- | --- |
-| [_root/fondasi.md](fondasi.md) | 3 | 0 | in-progress |
+| [_root/fondasi.md](fondasi.md) | 5 | 0 | in-progress |
 | [_root/operasi.md](operasi.md) | 7 | 0 | in-progress |
 | [_root/backlog.md](backlog.md) | 0 | 7 | planned |
 
@@ -18,7 +18,9 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 | # | Feature | Phase | Status |
 | --- | --- | --- | --- |
+| 59 | [Mengukur diagnosis awal dan memilih calon pilot](fondasi.md#scp-0059) · `SCP-0059` | M0 · P0 | in-progress |
 | 3 | [Membuktikan komponen web dan generator SDK kompatibel](fondasi.md#scp-0003) · `SCP-0003` | M0 · P0 | in-progress |
+| 60 | [Menguji diagnosis rilis campuran di lab](fondasi.md#scp-0060) · `SCP-0060` | M0b · P0 | in-progress |
 | 4 | [Membangun satu binary dan tiga aplikasi terpisah](fondasi.md#scp-0004) · `SCP-0004` | M1 · P0 | in-progress |
 | 5 | [Menolak perubahan yang melanggar standar proyek](fondasi.md#scp-0005) · `SCP-0005` | M1 · P0 | in-progress |
 | 35 | [Memulihkan backup harian dan meningkatkan versi bertahap](operasi.md#scp-0035) · `SCP-0035` | M3 · P0 | in-progress |

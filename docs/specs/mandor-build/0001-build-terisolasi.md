@@ -7,9 +7,9 @@
 
 Mengisolasi pembuatan image dari Worker dan kredensial produksi. Build terisolasi dengan satu digest hasil registry menjadi pendekatan yang diusulkan. Staging dan produksi dapat menelusuri commit yang sama.
 
-[SCP-0042](../../scope/mandor-build/scope.md#scp-0042) · M4 · P1 · mandor-build · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 04, 16, 25, CLI-01, BLD-02, BLD-03, OBS-01  
-Prasyarat teknis · [SCP-0041](../_root/0007-pilot-internal/index.md).  
+[SCP-0042](../../scope/mandor-build/scope.md#scp-0042) · M4 · P1 · mandor-build · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 04, 16, 25, CLI-01, BLD-02, BLD-03, OBS-01<br>
+Prasyarat teknis · [SCP-0041](../_root/0007-pilot-internal/index.md).<br>
 Area sasaran · `crates/mandor-build/`, `crates/mandor-manager/`, `deploy/systemd/`.
 
 Tambahan produksi sesudah pilot. Semua syarat P0 tetap berlaku.
@@ -18,7 +18,7 @@ Tambahan produksi sesudah pilot. Semua syarat P0 tetap berlaku.
 
 Tim Runtime menangani bagian ini di `mandor-build`. Mengisolasi pembuatan image dari Worker dan kredensial produksi.
 
-Target M4 memerlukan bukti pada batas komponen ini. Delivery berulang menghasilkan satu build. Hanya hasil yang cocok dengan HEAD dapat mengubah draft dan kegagalan tidak memengaruhi rilis aktif.
+Target M4 memerlukan bukti pada batas komponen ini. Delivery berulang memberi satu build. Bila HEAD berganti, hasil lama dengan digest sama tetap Superseded. Kegagalan push mempertahankan rilis aktif dan operator dapat menelusuri asal image.
 
 ## Requirements
 
@@ -30,7 +30,7 @@ Sebagai operator, saya ingin menghasilkan digest dari satu commit tepercaya. Tuj
 
 - **AC-1**: Dua delivery identik menghasilkan satu build dan satu digest yang dapat dipromosikan ke kedua environment.
 - **AC-2**: Webhook lama dan hasil build terlambat tidak menimpa kandidat terkini meski digest sama. PR eksternal, signature tidak sah dan cabut akses push tidak mengubah produksi. Log tetap teredaksi.
-- **AC-3**: Delivery berulang menghasilkan satu build. Hanya hasil yang cocok dengan HEAD dapat mengubah draft dan kegagalan tidak memengaruhi rilis aktif.
+- **AC-3**: Delivery berulang memberi satu build. Bila HEAD berganti, hasil lama dengan digest sama tetap Superseded. Kegagalan push mempertahankan rilis aktif dan operator dapat menelusuri asal image.
 
 ## Options considered
 
@@ -80,7 +80,7 @@ Webhook unik per sumber dan delivery_id. Build queued → checkout → building 
 | --- | --- | --- |
 | POST /api/v1/integrations/github/events | build_id, tahap, exit code, digest | Event GitHub terverifikasi, commit hasil checkout, catatan Agent build dan manifest registry |
 | Pilih hasil build | Identitas sumber dan alasan penahanan | Integrasi dan branch terdaftar, HEAD dari penyedia Git, SHA checkout, build_id dari Manager dan digest terverifikasi dari registry. |
-| Verifikasi | prosedur fallback CI eksternal | Bukti B01, B02, B03, B04, B05, B06 dan bukti lokal terkait T18 |
+| Verifikasi | bukti SHA hingga digest dan produksi tetap saat gagal | Bukti B01, B02, B03, B04, B05, B06 dan bukti lokal terkait T18. Saat penerimaan, catat candidate_id, kasus, putaran, inventaris sebelum dan sesudah serta hasil klien tersanitasi. |
 
 **Key invariants** · Webhook lama dan hasil build terlambat tidak menimpa kandidat terkini meski digest sama. PR eksternal, signature tidak sah dan cabut akses push tidak mengubah produksi. Log tetap teredaksi.
 
@@ -92,9 +92,9 @@ Webhook unik per sumber dan delivery_id. Build queued → checkout → building 
 
 **Critical test scenarios**
 
-- AC-1 · Migrasikan delivery dan rekaman build. Periksa deduplikasi per sumber.
-- AC-2 · Kirim event B lalu A saat HEAD menunjuk B. Selesaikan build A terakhir dengan digest yang sama. Pastikan hanya B yang tertaut. Ulangi dengan perubahan dependensi bersama, penyedia tak tersedia, timeout dan push ditolak.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T18. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Kirim dua delivery identik. Bandingkan build_id, SHA checkout, hasil registry dan digest yang dipilih untuk staging serta produksi.
+- AC-2 · Kirim event B lalu A saat HEAD menunjuk B. Selesaikan A terakhir dengan digest sama. Pastikan hanya B tertaut. Ulangi dengan perubahan dependensi bersama, penyedia tak tersedia, timeout dan push ditolak.
+- AC-3 · T18 · Telusuri satu draft dari digest ke build_id dan SHA. Ubah HEAD sebelum promosi lalu cabut hak push dari host build. Pastikan approval lama gugur, kegagalan push terpisah dari hasil Superseded, log tersaring dan digest produksi tetap.
 
 ## Build plan
 
@@ -108,7 +108,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-build/0001-b
 | B04 | B03 | Bangun, push dan verifikasi digest | asal image terbukti | AC-1 | 2 |
 | B05 | B04 | Periksa ulang HEAD dan tautkan hasil ke draft | asal build, versi draft dan metrik tersimpan | AC-1 | 3 |
 | B06 | B05 | Uji urutan terbalik, timeout dan pencabutan akses | hasil lama ditahan meski digest sama | AC-2 | 2 |
-| B07 | B06 | Terbitkan panduan build | prosedur fallback CI eksternal | AC-3 | 1 |
+| B07 | B06 | Uji penelusuran commit dan dokumentasikan jalur CI eksternal | bukti SHA hingga digest dan produksi tetap saat gagal | AC-3 | 1 |
 
 ## Consequences
 
@@ -124,7 +124,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-build/0001-b
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 04, 16, 25, CLI-01, BLD-02, BLD-03, OBS-01 dan [SCP-0042](../../scope/mandor-build/scope.md#scp-0042).
+**Project sources** · [PRD v1.2](../../prd.md), 04, 16, 25, CLI-01, BLD-02, BLD-03, OBS-01 dan [SCP-0042](../../scope/mandor-build/scope.md#scp-0042).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

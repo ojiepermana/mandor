@@ -7,9 +7,9 @@
 
 Menyatukan bukti gangguan, tindakan rilis, host dan trafik. Panel diagnosis terhubung ke tindakan berizin menjadi pendekatan yang diusulkan. Operator dapat menjelaskan keputusan dari bukti slot.
 
-[SCP-0034](../../scope/mandor-console/scope.md#scp-0034) · M3 · P0 · mandor-console · FEATURE · GA · Tracer Bullet  
-[PRD v1.1](../../prd.md) · 03, 20, 25, US-02, US-03, UI-03, UI-05, OBS-02  
-Prasyarat teknis · [SCP-0032](../mandor-manager/0008-drain-worker.md), [SCP-0033](../mandor-manager/0009-telemetri-pilot.md).  
+[SCP-0034](../../scope/mandor-console/scope.md#scp-0034) · M3 · P0 · mandor-console · FEATURE · GA · Tracer Bullet<br>
+[PRD v1.2](../../prd.md) · 03, 20, 25, US-02, US-03, UI-03, UI-05, OBS-02, DX-01, OBS-04, REL-04, REL-05<br>
+Prasyarat teknis · [SCP-0032](../mandor-manager/0008-drain-worker.md), [SCP-0033](../mandor-manager/0009-telemetri-pilot.md).<br>
 Area sasaran · `apps/mandor-console/`, `packages/mandor-sdk/`.
 
 Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0 yang lulus.
@@ -18,19 +18,19 @@ Batas pekerjaan mengikuti hasil di atas. Integrasi nyata mensyaratkan matriks M0
 
 Tim Frontend menangani bagian ini di `mandor-console`. Menyatukan bukti gangguan, tindakan rilis, host dan trafik.
 
-Target M3 memerlukan bukti pada batas komponen ini. Operator dapat memilih rollback, membaca log tersaring dan meninjau drain tanpa akses shell.
+Target M3 memerlukan bukti pada batas komponen ini. Operator mengenali revisi, menjelaskan bukti dan memilih tindakan aman tanpa SSH. T29 menguji enam KPI operator pada kedua klien. Log tersaring dan pratinjau drain tetap tersedia.
 
 ## Requirements
 
 **User stories**
 
-Sebagai operator, saya ingin mendiagnosis rilis dan menjalankan perawatan melalui Console. Tujuan saya adalah menyatukan bukti gangguan, tindakan rilis, host dan trafik.
+Sebagai operator siaga, saya perlu menjelaskan dampak rilis yang sedang berjalan dan memilih langkah aman tanpa bantuan pembuat fitur.
 
 **Acceptance criteria**
 
-- **AC-1**: Operator dapat menemukan slot gagal, versi yang melayani pengguna dan jalur pemulihan tanpa SSH.
-- **AC-2**: Tindakan berbahaya menyebut target, kehilangan baris bertanda dan nilai stale tidak menjadi nol.
-- **AC-3**: Operator dapat memilih rollback, membaca log tersaring dan meninjau drain tanpa akses shell.
+- **AC-1**: Dalam satu tampilan operator menemukan revisi yang menjawab, slot dan tahap gagal, bukti atau batas informasi serta tindakan aman yang diizinkan. Tersedia log tersaring, rollback dan pratinjau drain.
+- **AC-2**: Tindakan berisiko menyebut target dan alasan. Bukti berubah menahan pemulihan yang tidak aman. Log terlewat dan laporan usang diberi penanda.
+- **AC-3**: Operator mengenali revisi, menjelaskan bukti dan memilih tindakan aman tanpa SSH. T29 menguji enam KPI operator pada kedua klien. Log tersaring dan pratinjau drain tetap tersedia.
 
 ## Options considered
 
@@ -66,6 +66,16 @@ Acuan [desain bersama SCP-0009](../brand/0001-bahasa-tampilan/index.md). ShellAp
 
 Jika ACK hilang, tampilkan versi yang dituju dan yang terbukti aktif per Gateway, jumlah slot yang dilindungi dan alasan pembatalan belum selesai menurut [SCP-0029](../mandor-manager/0006-pemulihan-rilis.md). Pada drain [SCP-0032](../mandor-manager/0008-drain-worker.md) tampilkan reservasi tertunda dan perubahan dampak. Respons 409 membersihkan persetujuan lama dan membuka kembali pratinjau. Tahan izin perawatan hingga semua syarat terpenuhi.
 
+### Diagnosis dari satu tampilan
+
+Gunakan [linimasa M2](0003-linimasa-https.md) dan hasil Manager yang sama dengan CLI. Tampilkan layanan dan environment, revisi yang menjawab pengguna, gejala dan bukti bertanda waktu, lalu langkah aman. Jangan menyimpulkan revisi aktif dari ACK saja. Tunjukkan bila laporan hilang atau hanya berisi probe. Tandai kegagalan uji baca secara terpisah. Arahkan operator ke panduan yang sesuai bila bukti belum cukup atau pemulihan memerlukan intervensi.
+
+Tampilkan ulang keputusan rollback saat konfirmasi, termasuk mode, target, alasan, referensi bukti, ketersediaan digest, versi secret dan kapasitas. Manager memeriksa bukti dan izin saat eksekusi. Perubahan yang membatalkan keputusan menutup jalur otomatis dan memerlukan tinjauan baru. Tunjukkan waktu sejak gejala, waktu diagnosis, tunggu persetujuan dan durasi eksekusi secara terpisah.
+
+### Pengukuran T29
+
+QA menyiapkan rubrik DX-01 sebelum prototipe. Untuk latihan M3, gunakan kasus setara dengan identitas berbeda dan tukar urutan penggunaan alat. Penguji tidak membangun fitur. Rekam kapan gejala terlihat, halaman dibuka atau perintah dimulai, revisi dikenali dan tindakan aman dijelaskan. Catat percobaan salah atau terhenti secara utuh. Terapkan definisi, penyebut dan ambang keenam indikator operator di §01, termasuk kelengkapan alasan kegagalan dan status rollback tiap preview berhasil serta deployment yang diterima. Sertakan putaran kedua klien pada kandidat M3 dan M4. Pisahkan latihan dari hasil penerimaan.
+
 **Data model sketch** dan **State transitions**
 
 Signal berdasarkan project_id dan environment_id. Dialog pratinjau → konfirmasi → job → hasil. Muat ulang setelah perubahan scope.
@@ -74,16 +84,16 @@ Signal berdasarkan project_id dan environment_id. Dialog pratinjau → konfirmas
 
 | Endpoint atau tindakan | Method | Key inputs | Key outputs | Auth | Key errors |
 | --- | --- | --- | --- | --- | --- |
-| /api/v1/deployments/{id} | GET | deployment_id, scope | status slot, penyebab, aksi dan versi aktif | Operator sesuai matriks. Hanya log tersanitasi dan izin infrastruktur eksplisit untuk drain lintas proyek. | Jika aksi berubah saat dialog terbuka, tampilkan diff dan minta ulang. Gangguan stream tidak menghalangi inspeksi REST. |
+| /api/v1/deployments/{id} | GET | deployment_id, scope | status slot, traffic, diagnosis, rollback dan aksi | Operator sesuai matriks. Hanya log tersanitasi dan izin infrastruktur eksplisit untuk drain lintas proyek. | Jika aksi berubah saat dialog terbuka, tampilkan diff dan minta ulang. Gangguan stream tidak menghalangi inspeksi REST. |
 
 **Value sourcing**
 
 | Action | Value produced / displayed | Source |
 | --- | --- | --- |
-| GET /api/v1/deployments/{id} | status slot, penyebab, aksi dan versi aktif | SDK atas langkah rilis, ACK, inventaris dan alert. Aksi dari allowed_actions Manager |
-| Verifikasi | panduan operator Console | Bukti B01, B02, B03, B04, B05 dan bukti lokal terkait T06, T13, T14 |
+| GET /api/v1/deployments/{id} | status slot, traffic, diagnosis, rollback dan aksi | SDK atas langkah rilis, ACK, inventaris, trafik per revisi, uji baca, bukti ERP dan alert. Aksi dari allowed_actions Manager |
+| Verifikasi | panduan operator dan formulir enam KPI | Bukti B01–B06 untuk T06, T13, T14, T24, T29. Saat penerimaan, sertakan candidate_id, kasus, putaran dan hasil klien serta inventaris sebelum dan sesudah yang telah disaring. |
 
-**Key invariants** · Tindakan berbahaya menyebut target, kehilangan baris bertanda dan nilai stale tidak menjadi nol.
+**Key invariants** · Tindakan berisiko menyebut target dan alasan. Bukti berubah menahan pemulihan yang tidak aman. Log terlewat dan laporan usang diberi penanda.
 
 **Security model** · Operator sesuai matriks. Hanya log tersanitasi dan izin infrastruktur eksplisit untuk drain lintas proyek.
 
@@ -93,9 +103,9 @@ Signal berdasarkan project_id dan environment_id. Dialog pratinjau → konfirmas
 
 **Critical test scenarios**
 
-- AC-1 · Hubungkan ringkasan dan grafik. Periksa insiden terurut dengan tabel pembanding.
-- AC-2 · Gunakan keyboard untuk membatalkan dialog dan pulihkan gangguan log saat drain.
-- AC-3 · Pada sesi implementasi, uji bagian lokal. Saat penerimaan, cocokkan hasil terpadu dengan T06, T13, T14. Akses di luar izin tidak boleh membuka data privat.
+- AC-1 · Simulasikan dua layanan berbagi Gateway. Saat pemulihan A, pastikan revisi aktif B tetap terlihat. Cari kegagalan fungsi bisnis A meski readiness 200 dan periksa alasan slot berikutnya tertahan.
+- AC-2 · Ubah bukti skema atau cabut secret setelah dialog terbuka. Verifikasi penolakan, penjelasan baru dan fokus keyboard. Putuskan laporan saat log padat lalu pulihkan drain.
+- AC-3 · T29 · Sajikan kepada operator independen kasus berpasangan dengan dua revisi Ready, uji baca gagal dan laporan usang. Bandingkan waktu serta ketepatan diagnosis pada dua klien terhadap proses awal. Sertakan kegagalan, bantuan, timeout dan pilihan berbahaya yang ditolak dalam laporan §01.
 
 ## Build plan
 
@@ -103,12 +113,12 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-console/0004
 
 | ID | Prasyarat | Pekerjaan | Bukti selesai | AC | HO |
 | --- | --- | --- | --- | --- | --- |
-| B01 | SCP-0032, SCP-0033 | Hubungkan ringkasan dan grafik | insiden terurut dengan tabel pembanding | AC-1 | 1 |
-| B02 | B01 | Lengkapi dialog rilis dan layanan | aksi aman dari bukti tiap slot | AC-1 | 2 |
+| B01 | SCP-0032, SCP-0033 | Hubungkan insiden dengan bukti per revisi | diagnosis, waktu dan langkah aman dalam satu tampilan | AC-1 | 2 |
+| B02 | B01 | Sajikan alasan rollback dan uji ulang kelayakan | aksi aman dari bukti tiap slot | AC-1 | 2 |
 | B03 | B02 | Hubungkan node, drain dan trafik | simulasi perawatan di layar | AC-1 | 2 |
 | B04 | B03 | Lengkapi kendali log | pause, pencarian dan unduhan tersaring | AC-1 | 2 |
-| B05 | B04 | Uji gangguan dan aksesibilitas | fokus dan data stale benar | AC-2 | 1 |
-| B06 | B05 | Catat jalur diagnosis | panduan operator Console | AC-3 | 1 |
+| B05 | B04 | Uji aksesibilitas, data usang dan bukti berubah | hasil konflik, fokus dan penolakan | AC-2 | 1 |
+| B06 | B05 | Latih diagnosis berpasangan dan siapkan rubrik T29 | panduan operator dan formulir enam KPI | AC-3 | 2 |
 
 ## Consequences
 
@@ -120,11 +130,11 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-console/0004
 
 ## Follow-up
 
-- [ ] Sertakan panduan operator Console dalam tinjauan GA dan catatan rilis.
+- [ ] Sertakan panduan operator dan formulir enam KPI dalam tinjauan GA dan catatan rilis.
 
 ## References
 
-**Project sources** · [PRD v1.1](../../prd.md), 03, 20, 25, US-02, US-03, UI-03, UI-05, OBS-02 dan [SCP-0034](../../scope/mandor-console/scope.md#scp-0034).
+**Project sources** · [PRD v1.2](../../prd.md), 03, 20, 25, US-02, US-03, UI-03, UI-05, OBS-02, DX-01, OBS-04, REL-04, REL-05 dan [SCP-0034](../../scope/mandor-console/scope.md#scp-0034).
 
 **Practices & standards** · Tracer Bullet, pengujian kontrak dan pemeriksaan hasil dari sisi pengguna.
 

@@ -24,7 +24,7 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 Menguji satu perintah nyata dari Manager sampai bukti probe lokal.
 
-**Done when:** Satu slot tetap tunggal sesudah pengiriman ulang dan proses hidup dengan probe gagal tidak berstatus Ready.
+**Done when:** Setelah koneksi putus dan command diulang, satu assignment tetap memakai satu container. Probe 500 menunjukkan Running tanpa Ready sampai tiga respons 200 beruntun.
 
 `SCP-0014` · M1 · P0 · Dependensi [SCP-0013](../mandor-manager/scope.md#scp-0013) · PRD 07, 10, 15, 17, 23, KIR-01, REC-01, SEC-02, DATA-03 · Area sasaran `crates/mandor-agent/`, `crates/mandor-runtime-kiri/` · Needs spec: yes
 
@@ -32,7 +32,7 @@ Menguji satu perintah nyata dari Manager sampai bukti probe lokal.
 - [ ] Build it: `/develop SCP-0014 Menjalankan satu replica contoh pada host pilihan`
   - [ ] Penempatan lab tercatat serta dua kondisi terpisah (AC-1)
   - [ ] Satu objek setelah replay (AC-2)
-  - [ ] Bukti operasi satu slot (AC-3)
+  - [ ] Container yang sama melewati rangkaian 500 dan tiga 200 (AC-3)
 - [ ] Verify it: `/check verify SCP-0014 Menjalankan satu replica contoh pada host pilihan`
 - [ ] Test it: `/test SCP-0014 Menjalankan satu replica contoh pada host pilihan`
 - [ ] Review it: `/check review SCP-0014 Menjalankan satu replica contoh pada host pilihan`
@@ -47,15 +47,15 @@ Menguji satu perintah nyata dari Manager sampai bukti probe lokal.
 
 Menghubungkan hasil penempatan dengan alamat yang benar pada Worker.
 
-**Done when:** Dua slot melewati probe lokal, akses luar ditolak setelah reboot dan konflik port tidak menghentikan pemiliknya.
+**Done when:** Sesudah reboot, dua slot hanya menerima trafik setelah berkas wajib dan kedua jalur probe pulih. Akses luar tertolak, pemilik port yang bentrok tetap hidup dan lease karantina tidak dipakai ulang.
 
-`SCP-0022` · M2 · P0 · Dependensi [SCP-0019](../mandor-manager/scope.md#scp-0019), [SCP-0021](../mandor-scheduler/scope.md#scp-0021) · PRD 07, 13, 15, 17, NET-04, NET-05, KIR-01, SEC-02 · Area sasaran `crates/mandor-agent/`, `crates/mandor-runtime-kiri/` · Needs spec: yes
+`SCP-0022` · M2 · P0 · Dependensi [SCP-0019](../mandor-manager/scope.md#scp-0019), [SCP-0021](../mandor-scheduler/scope.md#scp-0021) · PRD 07, 13, 15, 17, NET-04, NET-05, KIR-01, SEC-02, SEC-03 · Area sasaran `crates/mandor-agent/`, `crates/mandor-runtime-kiri/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0022 Menyediakan dua endpoint privat terverifikasi` · [docs/specs/mandor-agent/0002-endpoint-privat.md](../../specs/mandor-agent/0002-endpoint-privat.md)
 - [ ] Build it: `/develop SCP-0022 Menyediakan dua endpoint privat terverifikasi`
   - [ ] Alamat milik Worker terverifikasi serta ambang kesiapan terukur (AC-1)
   - [ ] Matriks akses jaringan (AC-2)
-  - [ ] Prosedur pemulihan endpoint (AC-3)
+  - [ ] Jejak pemulihan berkas dan kedua jalur probe (AC-3)
 - [ ] Verify it: `/check verify SCP-0022 Menyediakan dua endpoint privat terverifikasi`
 - [ ] Test it: `/test SCP-0022 Menyediakan dua endpoint privat terverifikasi`
 - [ ] Review it: `/check review SCP-0022 Menyediakan dua endpoint privat terverifikasi`
@@ -70,7 +70,7 @@ Menghubungkan hasil penempatan dengan alamat yang benar pada Worker.
 
 Membedakan putus jaringan dari host mati.
 
-**Done when:** Trafik bertahan 30 menit tanpa Manager, tugas lama tertolak dan pemindahan berisiko tetap diblokir.
+**Done when:** Trafik sah bertahan 30 menit tanpa Manager dan PostgreSQL. Saat tersambung kembali, perintah lama tertolak dan jumlah assignment tidak bertambah pada host yang belum terbukti berhenti.
 
 `SCP-0031` · M3 · P0 · Dependensi [SCP-0029](../mandor-manager/scope.md#scp-0029) · PRD 07, 10, 12, 13, KIR-02, FAIL-01, FAIL-02, FAIL-03, NET-05, REC-03 · Area sasaran `crates/mandor-agent/`, `crates/mandor-manager/` · Needs spec: yes
 
@@ -78,7 +78,7 @@ Membedakan putus jaringan dari host mati.
 - [ ] Build it: `/develop SCP-0031 Pulih dari crash dan putus kendali tanpa duplikasi`
   - [ ] Timeline batas 30, 60 dan 120 detik serta objek asing tetap utuh (AC-1)
   - [ ] Trafik klien dan jumlah assignment (AC-2)
-  - [ ] Panduan pemulihan tanpa duplikasi (AC-3)
+  - [ ] Perintah lama tertolak dan inventaris tetap tunggal setelah reconnect (AC-3)
 - [ ] Verify it: `/check verify SCP-0031 Pulih dari crash dan putus kendali tanpa duplikasi`
 - [ ] Test it: `/test SCP-0031 Pulih dari crash dan putus kendali tanpa duplikasi`
 - [ ] Review it: `/check review SCP-0031 Pulih dari crash dan putus kendali tanpa duplikasi`
