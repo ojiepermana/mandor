@@ -21,7 +21,7 @@
 
 Spesifikasi baru terakhir adalah [SCP-0060](../specs/_root/0012-prototipe-diagnosis.md). Gerbang akhir tetap [SCP-0051](../specs/_root/0010-rilis-produksi/index.md). Matriks web [SCP-0003 selesai](../scope/index/SCP-0003/final-report.md). Penerimaan produk masih terbuka.
 
-Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) setelah menerima profil lab dan keputusan pemilik ERP. Rekam pembanding sebelum operator melihat prototipe. SCP-0001 menunggu pengujian independen profil dengan filter sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
+Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) setelah menerima profil lab dan keputusan pemilik ERP. Rekam pembanding sebelum operator melihat prototipe. SCP-0001 menunggu penutupan dokumentasi setelah uji independen lulus. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
 
 | Gerbang | Scope | Tugas | HO tambahan | Minggu selesai realistis |
 | --- | ---: | ---: | ---: | ---: |
@@ -307,3 +307,12 @@ Setiap tautan membuka spec utama. Untuk keputusan besar, bagian Rationale menuju
 ### 2026-12-28T20:00:13+07:00 · M0 · SCP-0001 · tinjauan
 
 - [Tinjauan independen](../scope/index/SCP-0001/review-report.md) menyetujui eafb3e4 dengan dua catatan minor. Pelengkap prosedur menjelaskan LF pada berkas wajib, urutan probe dan pemeriksaan setelah stop. Berikutnya uji ulang profil final.
+
+### 2026-12-28T20:05:13+07:00 · M0 · SCP-0001 · pengujian independen · pemulihan lab
+
+- Enam restart pulih. Pada boot 45eda980 pengendali kehilangan koneksi setelah simulasi mount gagal. Wrapper membukukan satu penghentian akibat batas memori dan QEMU telah mati. Putaran ini dikeluarkan dari hasil.
+- QEMU dinyalakan kembali pada disk yang sama dengan cache translasi TCG 96 MiB. RAM guest, kebijakan Kiri dan batas aplikasi tetap. Pulihkan kondisi awal lalu jalankan tiga reboot lengkap.
+
+### 2026-12-28T20:11:43+07:00 · M0 · SCP-0001 · pengujian independen · selesai
+
+- [Uji ulang 6ea4cb4](../scope/index/SCP-0001/test-report.md) lulus. Tiga reboot lengkap setelah pemulihan, enam restart lainnya dan lima crash memenuhi matriks. Stop bertahan setelah restart daemon. Inventaris akhir kosong. Berikutnya dokumentasi dan sinkronisasi status.
