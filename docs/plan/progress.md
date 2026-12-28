@@ -1,6 +1,6 @@
 # Progres Mandor
 
-**PRD v1.2 · Persiapan baseline M0 sedang berjalan. Kode produk belum dibuat.** Persetujuan mencakup arah produk dan penyesuaian rencana. Semua angka kinerja masih berupa target. Matriks Gateway SCP-0002 dan web SCP-0003 lulus di lab lokal. Penerimaan produk dan klaim 10× masih menunggu bukti.
+**PRD v1.2 · Persiapan baseline M0 sedang berjalan. Kode produk belum dibuat.** Persetujuan mencakup arah produk dan penyesuaian rencana. Semua angka kinerja masih berupa target. Evaluasi Kiri SCP-0001 dimulai di VM lokal. Matriks Gateway SCP-0002 dan web SCP-0003 lulus di lab lokal. Penerimaan produk dan klaim 10× masih menunggu bukti.
 
 [PRD](../prd.md) · [Indeks scope](../scope/index.md) · [Urutan kerja](development-plan.md) · [Jadwal](timeline.md) · [Peta penerimaan](traceability.md) · [Daftar spec](#daftar-keputusan-desain)
 
@@ -21,7 +21,7 @@
 
 Spesifikasi baru terakhir adalah [SCP-0060](../specs/_root/0012-prototipe-diagnosis.md). Gerbang akhir tetap [SCP-0051](../specs/_root/0010-rilis-produksi/index.md). Matriks web [SCP-0003 selesai](../scope/index/SCP-0003/final-report.md). Penerimaan produk masih terbuka.
 
-Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) setelah menerima profil lab dan keputusan pemilik ERP. Rekam pembanding sebelum operator melihat prototipe. SCP-0001 menunggu lab privat. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
+Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) setelah menerima profil lab dan keputusan pemilik ERP. Rekam pembanding sebelum operator melihat prototipe. SCP-0001 menunggu tinjauan independen atas profil dengan filter sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
 
 | Gerbang | Scope | Tugas | HO tambahan | Minggu selesai realistis |
 | --- | ---: | ---: | ---: | ---: |
@@ -266,3 +266,40 @@ Setiap tautan membuka spec utama. Untuk keputusan besar, bagian Rationale menuju
 
 - [Hasil akhir](../scope/index/SCP-0002/final-report.md) dan prosedur pemulihan tersedia. B01 sampai B05 dan seluruh langkah GA selesai. Estimasi awal 7 HO dipertahankan karena realisasi HO manusia tidak diukur.
 - Hentikan pekerjaan di batas SCP-0002. T10 dengan Manager tetap untuk M2. M0b menunggu prasyarat lainnya.
+
+### 2026-12-28T19:38:22+07:00 · M0 · SCP-0001 · B01 · berjalan
+
+- Izin lab lokal khusus mencakup VM sementara. [B01](../specs/mandor-runtime-kiri/0001-pemulihan-linux.md#build-plan) menunggu inventaris sebelum dan sesudah siklus image sintetis. SHA512 Debian dan SHA256 paket Kiri cocok dengan daftar penerbit.
+- Rencana B01 1 HO dari 8 HO. Realisasi manusia belum diukur. AC-1 sampai AC-3 masih terbuka.
+
+### 2026-12-28T19:40:25+07:00 · M0 · SCP-0001 · B01 · selesai
+
+- [Siklus image](../scope/index/SCP-0001/development-report.md#b01) pada Kiri 0.3.4 berhasil. Inventaris 0 → 1 → 0 dan Gateway menerima 200. Berikutnya B02 untuk batas efektif dan port.
+
+### 2026-12-28T19:41:30+07:00 · M0 · SCP-0001 · B02 · selesai
+
+- [Batas efektif](../scope/index/SCP-0001/development-report.md#b02) sesuai inspect. Beban terpisah membuktikan throttling, batas memori dan penolakan PID ke 257. Bind privat cocok. Berikutnya B03 untuk tiga putaran per jenis restart.
+
+### 2026-12-28T19:44:18+07:00 · M0 · SCP-0001 · B03 · berjalan
+
+- [Enam putaran](../scope/index/SCP-0001/development-report.md#b03) memulihkan satu assignment dan tiga probe baru. Saat penghentian teratur daemon, PID lama hilang dan koneksi baru ditolak. Berikutnya periksa reboot guest nyata tanpa berkas wajib.
+
+### 2026-12-28T19:47:55+07:00 · M0 · SCP-0001 · B03 · putaran awal
+
+- [Tiga reboot](../scope/index/SCP-0001/development-report.md#reboot-guest) menyelesaikan sembilan restart. Nol exec aplikasi sebelum mount sah dan tiga probe baru masing masing setelah pemulihan. Berikutnya B04 memeriksa penolakan dan stop.
+
+### 2026-12-28T19:49:12+07:00 · M0 · SCP-0001 · B04 · pengujian ulang
+
+- [Bind tanpa filter dan filter INPUT gagal](../scope/index/SCP-0001/development-report.md#b04). Rute ke IP yang sama memberi 200 kepada jaringan lain. Filter PREROUTING membuang enam paket dan Gateway tetap mendapat 200. Berikutnya ulangi sembilan restart dengan ketergantungan systemd pada filter sebelum menguji stop.
+
+### 2026-12-28T19:53:56+07:00 · M0 · SCP-0001 · B04 · isolasi terverifikasi
+
+- [Profil PREROUTING](../scope/index/SCP-0001/development-report.md#profil-final-dengan-filter-sebelum-kiri) menjaga isolasi setelah sembilan restart. Filter aktif mendahului Kiri pada tiga boot. Berikutnya pastikan stop bertahan sesudah lima crash.
+
+### 2026-12-28T19:55:27+07:00 · M0 · SCP-0001 · B04 · selesai
+
+- [Lima crash dan stop](../scope/index/SCP-0001/development-report.md#penolakan-dan-penghentian) terverifikasi. Penghitung tetap lima dan PID nol setelah restart daemon. Digest salah menahan create. Berikutnya tetapkan batas dukungan.
+
+### 2026-12-28T19:55:56+07:00 · M0 · SCP-0001 · B05 dan verifikasi · selesai
+
+- [Matriks keputusan](../scope/index/SCP-0001/development-report.md#b05) memenuhi tiga AC pada profil lokal dengan PREROUTING. Bind saja dan INPUT gagal. Proxmox belum diuji. Berikutnya tinjauan independen dan pengujian ulang.

@@ -27,11 +27,11 @@ Menentukan runtime yang layak untuk aplikasi privat sebelum memberi akses host.
 `SCP-0001` · M0 · P0 · Dependensi tanpa pendahulu · PRD 07, 17, 32, KIR-01, KIR-02, SEC-03 · Area sasaran `crates/mandor-runtime-kiri/`, `tests/contract/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0001 Membuktikan pemulihan container pada Worker Linux` · [docs/specs/mandor-runtime-kiri/0001-pemulihan-linux.md](../../specs/mandor-runtime-kiri/0001-pemulihan-linux.md)
-- [ ] Build it: `/develop SCP-0001 Membuktikan pemulihan container pada Worker Linux`
-  - [ ] Sembilan jejak restart, batas resource dan probe pada satu assignment (AC-1)
-  - [ ] Hasil penolakan serta bukti stop (AC-2)
-  - [ ] Keputusan per versi dengan bukti start sesudah pemulihan tmpfs (AC-3)
-- [ ] Verify it: `/check verify SCP-0001 Membuktikan pemulihan container pada Worker Linux`
+- [x] Build it: `/develop SCP-0001 Membuktikan pemulihan container pada Worker Linux`
+  - [x] Sembilan jejak restart, batas resource dan probe pada satu assignment (AC-1)
+  - [x] Hasil penolakan serta bukti stop (AC-2)
+  - [x] Keputusan per versi dengan bukti start sesudah pemulihan tmpfs (AC-3)
+- [x] Verify it: `/check verify SCP-0001 Membuktikan pemulihan container pada Worker Linux`
 - [ ] Test it: `/test SCP-0001 Membuktikan pemulihan container pada Worker Linux`
 - [ ] Review it: `/check review SCP-0001 Membuktikan pemulihan container pada Worker Linux`
 - [ ] Document it: `/document SCP-0001 Membuktikan pemulihan container pada Worker Linux`

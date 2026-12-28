@@ -1,7 +1,7 @@
 # 0001. Membuktikan pemulihan container pada Worker Linux
 
 **Date**: 2026-12-27  
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -117,7 +117,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/mandor-runtime-kiri
 
 ## Follow-up
 
-- [ ] Pemilik Runtime mencatat versi, cakupan lulus, kegagalan dan keputusan sebelum fondasi disetujui untuk implementasi.
+- [x] Pemilik Runtime mencatat versi, cakupan lulus, kegagalan dan keputusan sebelum fondasi disetujui untuk implementasi.
 
 ## References
 
