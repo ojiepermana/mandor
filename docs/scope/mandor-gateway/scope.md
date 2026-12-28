@@ -36,7 +36,7 @@ Menguji isolasi domain serta kesinambungan koneksi.
   - [x] Kecocokan pasangan aktif dengan ACK setelah restart (AC-3)
 - [x] Verify it: `/check verify SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
 - [ ] Test it: `/test SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
-- [ ] Review it: `/check review SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
+- [x] Review it: `/check review SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
 - [ ] Document it: `/document SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
 
 
