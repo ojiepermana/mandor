@@ -29,11 +29,11 @@ Gunakan skill `$scope` yang terpasang beserta mode dan template yang sesuai. Cak
 
 | Fase | Hasil minimum |
 | --- | --- |
-| M0 | SCP-0059 menetapkan pembanding operator dan profil sampel calon pilot. Uji Kiri termasuk reboot tanpa tmpfs, rotasi Pingora, kompatibilitas Angular dan SDK. |
+| M0 | SCP-0059 mengukur baseline eksploratif. Gunakan lab lokal terisolasi dengan `approval-api` HTTP stateless sintetis, PostgreSQL berisi data dummy dan generator trafik sintetis. Jangan mengakses produksi. B01 dapat dimulai tanpa data ERP atau kehadiran operator. B02 memerlukan pembekuan rubrik, kasus tersamar dan tenggat oleh QA dengan kunci jawaban terpisah. B03 memerlukan minimal satu operator manusia independen yang menjalankan proses saat ini sebelum melihat prototipe. Uji Kiri termasuk reboot tanpa tmpfs, rotasi Pingora, kompatibilitas Angular dan SDK. |
 | M0b | Setelah baseline dan tiga matriks, SCP-0060 menguji insiden dua revisi, satu Manager minimal, satu Gateway dan dua Worker lab. Batasi satu putaran pada 4 HO. Tahan fondasi bila diagnosis atau tindakan aman belum terbukti. |
 | M1 | Fondasi monorepo dan identitas, dua Worker terdaftar, satu aplikasi contoh berjalan, doctor baca saja dan perbedaan Running dan Ready terlihat. Website dan Docs sebatas kerangka. |
 | M2 | Deploy melalui CLI dan Console menghasilkan respons HTTPS dari dua replica sehat. Uji atribusi trafik per revisi, diagnosis, uji baca bisnis, konflik snapshot dan status rollback sejak preview. |
-| M3 | Pilot internal dengan drain, rollback, pemulihan, backup, observabilitas, Website dan Docs. Syarat lulus mencakup 10 KPI dan 26 kasus T01 sampai T16 serta T21 sampai T30. |
+| M3 | Pada M3, SCP-0041 B06 memerlukan keputusan pemilik ERP atas API HTTP stateless berisiko rendah, histogram permintaan nyata per lima menit saat sibuk dan sepi, baseline 5xx yang sebanding dan kecukupan sampel. Tahan B07 bila bukti atau izin belum lengkap. Trafik sintetis dan probe tidak dihitung sebagai sampel nyata. Pilot internal dengan drain, rollback, pemulihan, backup, observabilitas, Website dan Docs. Syarat lulus mencakup 10 KPI dan 26 kasus T01 sampai T16 serta T21 sampai T30. |
 | M4 | Rilis produksi P1 dengan build, approval, ACME, dua Gateway, pemulihan data dan pengujian T01 sampai T30 beserta 10 KPI dan NFR. |
 
 P0 mencakup M0, M0b, M1, M2 dan M3. P1 melengkapi M4. Pisahkan P2 sebagai backlog tertunda dan jangan menghitungnya dalam target v1. Pastikan setiap requirement aktif punya pemilik dan setiap dependensi mengarah pada pekerjaan yang valid. Tandai konflik atau siklus sebelum lanjut.

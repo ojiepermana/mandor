@@ -40,7 +40,7 @@ Bekukan digest binary, Console, konfigurasi, skema dan versi Docs. Jalankan ulan
 
 ### Bukti diagnosis dan instalasi
 
-Ikuti [protokol pembanding](../0011-baseline-diagnosis.md) dan [10 KPI](../../../prd.md#01-hasil-yang-ingin-dicapai). Ulangi T29 dengan pasangan setara pada kandidat ini. Simpan hitungan per jenis, kedua median, penyebut penuh, bantuan, timeout, pilihan berbahaya dan keputusan tiap indikator. T30 memisahkan durasi VM bersih dari rilis setelah Worker siap. Catat profil prasyarat, waktu tunggu, kendala dan bantuan. Wajib ada pemeriksaan lokal tanpa Manager dan pemeriksaan online terotorisasi.
+Ikuti [protokol pembanding](../0011-baseline-diagnosis.md) dan [10 KPI](../../../prd.md#01-hasil-yang-ingin-dicapai). Ulangi T29 dengan pasangan baru yang setara pada kandidat ini. Simpan hitungan per jenis, kedua median, penyebut penuh, bantuan, timeout, pilihan berbahaya dan keputusan tiap indikator. T30 memisahkan durasi VM bersih dari rilis setelah Worker siap. Catat profil prasyarat, waktu tunggu, kendala dan bantuan. Wajib ada pemeriksaan lokal tanpa Manager dan pemeriksaan online terotorisasi.
 
 Rekam otomatis candidate_id, putaran, kasus, versi fixture, hasil dan jalur bukti tersanitasi sejak awal sesi. Simpan evaluasi operator secara terpisah dengan ID samaran. Tolak hasil simulasi M0b, identitas campuran, bukti tidak lengkap, KPI tidak terukur atau target gagal. Hasil lama tetap sebagai riwayat.
 

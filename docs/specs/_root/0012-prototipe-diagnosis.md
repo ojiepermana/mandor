@@ -34,7 +34,9 @@ Gabungkan jalur HTTP nyata dan simulasi terlabel. Prototipe visual murni tidak m
 
 ### Batas empat hari orang
 
-Pakai VM dan pasangan versi approval-api dari lab M0, satu Gateway Pingora, dua Worker dan pengendali minimal yang berperan sebagai Manager. Izinkan pengaturan rute manual dan pemutaran ulang event untuk bagian yang belum tersedia, termasuk simulasi ACK hilang. Tampilkan asal setiap bukti. Jangan menghubungkan data, pengguna atau jalur produksi. Jangan membawa jalan pintas prototipe ke produk.
+Mulai hanya setelah ketiga matriks dan baseline manusia SCP-0059 B03 lulus. Pertahankan isolasi lokal, PostgreSQL dummy dan generator sintetis dari B01. Data lab tidak membuktikan kecukupan sampel ERP.
+
+Pakai VM lab dengan dua versi approval-api sintetis, satu Gateway Pingora, dua Worker dan pengendali minimal yang berperan sebagai Manager. Izinkan pengaturan rute manual dan pemutaran ulang event untuk bagian yang belum tersedia, termasuk simulasi ACK hilang. Tampilkan asal setiap bukti. Jangan menghubungkan data, pengguna atau jalur produksi. Jangan membawa jalan pintas prototipe ke produk.
 
 Klien lab mencocokkan 100 respons dengan identitas versi yang disajikan oleh backend sintetis. Tahan satu respons selama perubahan rute. Kelompokkan menurut pilihan awal. Pisahkan kelas synthetic dari user dan probe. Gunakan rekaman buatan berlabel untuk menampilkan kelas user. Tampilkan satu ringkasan berisi status proses, readiness, ACK, respons per revisi, waktu dan kegagalan fungsi. Putuskan laporan lebih dari 15 detik dan bedakan dari laporan segar bernilai nol.
 

@@ -90,15 +90,15 @@ Membuktikan kecocokan layanan tanpa mengambil alih instalasi asal.
 
 Mengumpulkan bukti operasi normal dan gagal di Linux sasaran.
 
-**Done when:** Satu kandidat lulus 26 kasus P0, 10 KPI dan demo gagal lalu pulih. Pemilik ERP menyetujui pilot setelah bukti pengalihan lengkap.
+**Done when:** Satu kandidat lulus 26 kasus P0, 10 KPI dan demo gagal lalu pulih. Pemilik ERP memastikan sampel nyata cukup sebelum pengalihan dan menyetujui pilot setelah bukti pengalihan lengkap.
 
-`SCP-0041` · M3 · P0 · Dependensi [SCP-0039](operasi.md#scp-0039), [SCP-0040](operasi.md#scp-0040) · PRD DX-01, DX-02, 01, 02, 29, 30, 31, 32 · Area sasaran `tests/contract/`, `tests/e2e/`, `tests/failure/` · Needs spec: yes
+`SCP-0041` · M3 · P0 · Dependensi [SCP-0039](operasi.md#scp-0039), [SCP-0040](operasi.md#scp-0040) · PRD DX-01, DX-02, MIG-02, 01, 02, 25, 27, 29, 30, 31, 32 · Area sasaran `tests/contract/`, `tests/e2e/`, `tests/failure/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0041 Menerima pilot satu API ERP berisiko rendah` · [docs/specs/_root/0007-pilot-internal/index.md](../../specs/_root/0007-pilot-internal/index.md)
 - [ ] Build it: `/develop SCP-0041 Menerima pilot satu API ERP berisiko rendah`
   - [ ] Seluruh 26 kasus lulus untuk satu kandidat (AC-1)
   - [ ] 10 KPI, demo gagal pulih dan aturan pengulangan penuh terbukti (AC-2)
-  - [ ] Bukti campuran ditolak dan keputusan pilot dicatat (AC-3)
+  - [ ] B06 menolak bukti campuran dan memeriksa [profil ERP](../../engineering/scp-0041-b06.md) serta kecukupan sampel nyata. B07 memerlukan izin pengalihan dan catatan keputusan pilot (AC-3)
 - [ ] Verify it: `/check verify SCP-0041 Menerima pilot satu API ERP berisiko rendah`
 - [ ] Test it: `/test SCP-0041 Menerima pilot satu API ERP berisiko rendah`
 - [ ] Review it: `/check review SCP-0041 Menerima pilot satu API ERP berisiko rendah`

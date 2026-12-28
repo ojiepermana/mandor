@@ -21,7 +21,7 @@
 
 Spesifikasi baru terakhir adalah [SCP-0060](../specs/_root/0012-prototipe-diagnosis.md). Gerbang akhir tetap [SCP-0051](../specs/_root/0010-rilis-produksi/index.md). Matriks web [SCP-0003 selesai](../scope/index/SCP-0003/final-report.md). Penerimaan produk masih terbuka.
 
-Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) setelah menerima profil lab dan keputusan pemilik ERP. Rekam pembanding sebelum operator melihat prototipe. [SCP-0001 selesai](../scope/index/SCP-0001/final-report.md) untuk lab lokal dengan filter PREROUTING aktif sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
+Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) di lab lokal terisolasi sesuai pilihan B. B01 dapat dimulai tanpa data ERP atau kehadiran operator. Rekam pembanding sebelum operator melihat prototipe. [SCP-0001 selesai](../scope/index/SCP-0001/final-report.md) untuk lab lokal dengan filter PREROUTING aktif sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
 
 | Gerbang | Scope | Tugas | HO tambahan | Minggu selesai realistis |
 | --- | ---: | ---: | ---: | ---: |
@@ -36,11 +36,11 @@ Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagno
 
 | Kapan | Pemilik dan bukti | Jika belum tersedia |
 | --- | --- | --- |
-| M0 dan M0b | QA membekukan rubrik, pilihan aman, pembanding dan histogram calon pilot. Pemilik ERP menilai kecukupan sampel. Prototipe memerlukan operator independen dan dua backend sintetis. | Tanpa baseline, tahan prototipe. Jika sampel pengguna kurang, tahan kelulusan pilot. Batas satu putaran prototipe 4 HO. |
+| M0 dan M0b | B02 memerlukan pembekuan rubrik, kasus tersamar dan tenggat oleh QA dengan kunci jawaban terpisah. B03 memerlukan minimal satu operator manusia independen yang menjalankan proses saat ini sebelum melihat prototipe. Prototipe memerlukan operator independen dan dua backend sintetis. | Tanpa baseline, tahan prototipe. Batas satu putaran prototipe 4 HO. |
 | M0 | Infrastruktur menyediakan VM Linux terisolasi. Runtime, Jaringan dan Frontend menguji Kiri, Pingora dengan kandidat awal OpenSSL dan kompatibilitas Angular beserta generator SDK. | Pertahankan pilihan versi sebagai kandidat sampai matriks lulus. Perbarui jadwal bila salah satu percobaan gagal. |
 | Sebelum kredensial nyata | Keamanan serta Infrastruktur mengesahkan IdP, MFA, pengelolaan kunci, penghitung epoch, jaringan, DNS dan retensi sesuai bagian 32. | Gunakan profil lab yang dapat diganti dan data sintetis. |
 | T29 dan T30 | Profil estimasi memakai lima operator independen, empat jenis insiden berpasangan dan VM bersih. | Jangan memakai hasil prototipe, label simulasi atau waktu rilis 15 menit sebagai bukti pengukuran ini. |
-| Sebelum pilot ERP | Pemilik ERP memvalidasi skema, idempotensi, probe, waktu drain, sampel trafik dan izin alih. Usulan awal 100 permintaan nyata per jendela lima menit untuk keputusan berbasis rasio. | Hanya latihan approval-api. Trafik sintetis tidak memenuhi kebutuhan sampel nyata. |
+| Sebelum pilot ERP | [SCP-0041 B06](../engineering/scp-0041-b06.md) memeriksa histogram nyata sibuk dan sepi serta baseline 5xx. Pemilik ERP memvalidasi skema, idempotensi, probe, waktu drain, sampel trafik dan izin alih. Usulan awal 100 permintaan nyata per jendela lima menit untuk keputusan berbasis rasio. | Hanya latihan approval-api. Trafik sintetis tidak memenuhi kebutuhan sampel nyata. |
 | M4 | Operasi menyiapkan dua Gateway, LB, host Build, profil CA terpisah, arsip dan lingkungan NFR. Pemilik perubahan menyediakan pemeriksa berbeda. | Tahan keputusan produksi tanpa bukti lengkap pada satu kandidat. |
 
 Belum ada tanggal mulai. Jadwal memakai satu developer dibantu Codex dan empat hari efektif per minggu.
@@ -75,7 +75,7 @@ Setiap tautan membuka spec utama. Untuk keputusan besar, bagian Rationale menuju
 
 | Fase dan scope | Spec | Keputusan | Dampak |
 | --- | --- | --- | --- |
-| M0 · SCP-0059 | [docs/specs/_root/0011-baseline-diagnosis.md](../specs/_root/0011-baseline-diagnosis.md) | Pengukuran operator sebelum prototipe | Pembanding memerlukan kasus setara dan sampel calon API |
+| M0 · SCP-0059 | [docs/specs/_root/0011-baseline-diagnosis.md](../specs/_root/0011-baseline-diagnosis.md) | Pengukuran operator sebelum prototipe | Lab sintetis, protokol QA beku dan baseline manusia independen |
 | M0 · SCP-0001 | [docs/specs/mandor-runtime-kiri/0001-pemulihan-linux.md](../specs/mandor-runtime-kiri/0001-pemulihan-linux.md) | Matriks Kiri termasuk reboot tanpa tmpfs | Awal proses menunggu berkas wajib dan tiga probe baru mendahului trafik |
 | M0 · SCP-0002 | [docs/specs/mandor-gateway/0001-rotasi-dua-domain.md](../specs/mandor-gateway/0001-rotasi-dua-domain.md) | Penanda persisten sebelum pergantian memori | Uji urutan terbalik dan proses mati pada tiap batas aktivasi |
 | M0 · SCP-0003 | [docs/specs/_root/0001-kompatibilitas-web.md](../specs/_root/0001-kompatibilitas-web.md) | Matriks artefak terbit dan build beku | Pembaruan tertahan jika satu konsumen gagal |
@@ -117,7 +117,7 @@ Setiap tautan membuka spec utama. Untuk keputusan besar, bagian Rationale menuju
 | M3 · SCP-0038 | [docs/specs/website/0002-fitur-dan-unduhan.md](../specs/website/0002-fitur-dan-unduhan.md) | Manifest publik terverifikasi sebelum menampilkan unduhan | Penerbitan tergantung integritas manifest |
 | M3 · SCP-0039 | [docs/specs/_root/0005-artefak-terpisah.md](../specs/_root/0005-artefak-terpisah.md) | Graf dampak dengan publikasi terpisah | Peta dependensi harus mengikuti perubahan struktur |
 | M3 · SCP-0040 | [docs/specs/_root/0006-migrasi-percontohan.md](../specs/_root/0006-migrasi-percontohan.md) | Migrasi paralel satu API dengan jalur balik | Satu konsumen aktif dan seri 5xx terpisah di kedua arah |
-| M3 · SCP-0041 | [docs/specs/_root/0007-pilot-internal/index.md](../specs/_root/0007-pilot-internal/index.md) | Penerimaan P0 dan manfaat operator | Perubahan kandidat mengulang 26 kasus dan 10 KPI |
+| M3 · SCP-0041 | [docs/specs/_root/0007-pilot-internal/index.md](../specs/_root/0007-pilot-internal/index.md) | Penerimaan P0, manfaat operator dan validasi sampel ERP B06 | Perubahan kandidat mengulang 26 kasus dan 10 KPI |
 | M4 · SCP-0042 | [docs/specs/mandor-build/0001-build-terisolasi.md](../specs/mandor-build/0001-build-terisolasi.md) | Build terisolasi dengan satu digest hasil registry | HEAD yang tidak dapat diverifikasi menahan promosi |
 | M4 · SCP-0043 | [docs/specs/mandor-manager/0010-persetujuan-produksi.md](../specs/mandor-manager/0010-persetujuan-produksi.md) | Permintaan persetujuan terpisah dengan satu keputusan final | Pemilik token adalah pengusul. Sumber dan preview diperiksa ulang |
 | M4 · SCP-0044 | [docs/specs/mandor-gateway/0004-dua-gateway.md](../specs/mandor-gateway/0004-dua-gateway.md) | Keanggotaan wajib dibekukan per snapshot | Satu anggota terlambat dapat menahan drain |
@@ -321,3 +321,11 @@ Setiap tautan membuka spec utama. Untuk keputusan besar, bagian Rationale menuju
 
 - [Keputusan dan batas dukungan](../scope/index/SCP-0001/final-report.md) tersedia. Lab sementara sudah dibuang. B01 sampai B05 dan semua langkah GA selesai. Estimasi awal 8 HO dipertahankan, realisasi manusia tidak diukur.
 - Ketiga matriks teknis lokal lulus. M0b masih menunggu baseline SCP-0059. T02 produk tetap memerlukan pengujian integrasi. Pekerjaan sesi ini berhenti pada SCP-0001.
+
+### 2026-12-28T20:42:28+07:00 · SCP-0059 · Pilihan B
+
+- Keputusan pengguna menggantikan prasyarat ERP pada B01. Gunakan lab lokal terisolasi dengan `approval-api` HTTP stateless sintetis, PostgreSQL berisi data dummy dan generator trafik sintetis. Jangan mengakses produksi. [Formulir B01](../engineering/scp-0059-b01.md) siap diisi. Belum ada hasil pengukuran atau pengesahan QA.
+- B02 memerlukan pembekuan rubrik, kasus tersamar dan tenggat oleh QA dengan kunci jawaban terpisah. B03 memerlukan minimal satu operator manusia independen yang menjalankan proses saat ini sebelum melihat prototipe. M0b tetap menunggu B03. Ketiga matriks lokal tetap lulus. T29 memakai pasangan baru untuk menguji target 10×.
+- Pada M3, SCP-0041 B06 memerlukan keputusan pemilik ERP atas API HTTP stateless berisiko rendah, histogram permintaan nyata per lima menit saat sibuk dan sepi, baseline 5xx yang sebanding dan kecukupan sampel. Tahan B07 bila bukti atau izin belum lengkap. Trafik sintetis dan probe tidak dihitung sebagai sampel nyata. [Formulir ERP](../engineering/scp-0041-b06.md) memuat kebutuhan awal yang dipindahkan. Estimasi tetap 465 HO dengan asumsi [jadwal](timeline.md).
+- OP-01 menyatakan bersedia sebagai operator independen dan belum melihat prototipe. Simulasikan proses pembanding dengan Dokploy, log aplikasi dan pemeriksaan HTTP di lab terisolasi. Kesediaan ini belum membuktikan hasil B03. QA menyimpan kunci, rincian insiden dan jawaban peserta di luar Git dan percakapan. Bagikan hanya rekap tersanitasi dan referensi bukti tanpa isi jawaban.
+- Langkah berikutnya adalah merekonsiliasi checkpoint lama dengan keputusan ini dan menjalankan B01. Semua AC SCP-0059 masih terbuka.

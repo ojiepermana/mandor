@@ -70,7 +70,9 @@ Tim mengelola layanan pada VM Proxmox atau cloud. Saat dua revisi berbagi rute, 
 
 ### DX-01 — Diagnosis yang dapat diuji
 
-Sebelum prototipe, QA dan operator merekam baseline pada cara kerja saat ini dan membekukan rubrik serta batas waktu. Pasangkan kasus setara, variasikan nama dan revisi, tukar urutan alat di sesi pembandingan. Operator penguji tidak membangun fitur. Profil awal T29 mengikuti [protokol pembandingan](specs/_root/0011-baseline-diagnosis.md), dengan asumsi lima operator dan empat pasangan kasus per orang. M0 boleh memakai sesi eksploratif yang lebih kecil. Waktu dihitung sejak gejala disajikan sampai operator benar menyebut revisi terdampak, penyebab atau ketidakpastian yang didukung bukti, dan langkah aman. Catat juga saat gejala hilang, waktu menunggu persetujuan dan waktu eksekusi pemulihan.
+Pada M0, ikuti SCP-0059. Gunakan lab lokal terisolasi dengan `approval-api` HTTP stateless sintetis, PostgreSQL berisi data dummy dan generator trafik sintetis. Jangan mengakses produksi. B01 dapat dimulai tanpa data ERP atau kehadiran operator. B02 memerlukan pembekuan rubrik, kasus tersamar dan tenggat oleh QA dengan kunci jawaban terpisah. B03 memerlukan minimal satu operator manusia independen yang menjalankan proses saat ini sebelum melihat prototipe. Agen tidak menggantikan peserta atau pengesahan QA. M0b menunggu baseline eksploratif dan ketiga matriks teknis.
+
+Pasangkan kasus setara, variasikan nama dan revisi, tukar urutan alat di sesi pembandingan. Operator penguji tidak membangun fitur. Profil awal T29 mengikuti [protokol pembandingan](specs/_root/0011-baseline-diagnosis.md), dengan asumsi lima operator dan empat pasangan kasus per orang. Gunakan pasangan baru pada setiap putaran T29. Waktu dihitung sejak gejala disajikan sampai operator benar menyebut revisi terdampak, penyebab atau ketidakpastian yang didukung bukti, dan langkah aman. Catat juga saat gejala hilang, waktu menunggu persetujuan dan waktu eksekusi pemulihan.
 
 Bandingkan median diagnosis benar pada pasangan yang lengkap dengan prosedur setara. Laporkan jumlah, cakupan, median per jenis, salah diagnosis, bantuan, timeout dan tindakan berbahaya. Tanpa pembanding positif atau tanpa pasangan benar untuk suatu jenis, hasil belum dapat dinilai. Simulasi M0b tidak membuktikan 10×. T29 dan T30 dijalankan pada kandidat M3 dan diulang pada M4. Sepuluh KPI harus lulus, termasuk empat KPI teknis semula.
 
@@ -985,7 +987,7 @@ Migrasikan satu aplikasi stateless terlebih dulu. Pertahankan jalur lama sampai 
 
 ### MIG-02 — Pengalihan trafik dengan jalur kembali
 
-Sejak M0, pilih calon API berdasarkan distribusi trafik nyata per lima menit. Usulan awal 100 permintaan nyata per jendela perlu dikonfirmasi pemilik ERP. Untuk trafik rendah, sepakati metode sampel yang representatif sebelum pengalihan atau pilih API lain. Jangan menambahkan transaksi sintetis ke penyebut. Jika sampel tidak cukup, tahan kelulusan. Kegagalan fungsi kritis memicu prosedur kembali tanpa menunggu sampel.
+Pada M3, SCP-0041 B06 memerlukan keputusan pemilik ERP atas API HTTP stateless berisiko rendah, histogram permintaan nyata per lima menit saat sibuk dan sepi, baseline 5xx yang sebanding dan kecukupan sampel. Tahan B07 bila bukti atau izin belum lengkap. Trafik sintetis dan probe tidak dihitung sebagai sampel nyata. Gunakan [formulir ERP](engineering/scp-0041-b06.md). Usulan awal 100 permintaan nyata per jendela perlu dikonfirmasi pemilik ERP. Untuk trafik rendah, sepakati metode sampel yang representatif sebelum pengalihan atau pilih API lain. Jangan menambahkan transaksi sintetis ke penyebut. Jika sampel tidak cukup, tahan kelulusan. Kegagalan fungsi kritis memicu prosedur kembali tanpa menunggu sampel.
 
 Siapkan Worker terpisah dari host Dokploy. Uji dengan hostname sementara, health check dan transaksi sintetis. Bekukan perubahan di sistem asal. Buktikan penghentian konsumen tunggal dan tugas terjadwal di sisi aktif sebelum mengaktifkan penggantinya pada kedua arah. Alihkan LB atau DNS, lalu pantau error dan latensi.
 
@@ -1144,7 +1146,7 @@ Perubahan yang hanya menyentuh Website atau Docs tidak boleh otomatis mengubah c
 
 | Tahap dan pemilik | Hasil | Kriteria keluar |
 | --- | --- | --- |
-| M0 / Produk, Platform dan QA | Baseline operator, sampel calon pilot, matriks Kiri termasuk tmpfs, Pingora dua SNI, Angular dan SDK | Rubrik dibekukan dan matriks wajib lulus. |
+| M0 / Produk, Platform dan QA | Profil lab sintetis dan baseline manusia, matriks Kiri termasuk tmpfs, Pingora dua SNI, Angular dan SDK | Rubrik dibekukan dan matriks wajib lulus. |
 | M0b / Produk dan QA | Prototipe lab terbatas setelah M0, satu Manager minimal, satu Gateway, dua Worker dengan approval-api sintetis | Operator menunjukkan revisi yang menjawab, menjelaskan kegagalan dan memilih langkah aman. Pisahkan bagian simulasi. Jika gagal, perbaiki dan ulang sebelum fondasi. |
 | M1 / Backend dan UI | Manager, PostgreSQL, OIDC, audit, Console, CLI, doctor, tiga kerangka build, registrasi Worker dan inventaris Kiri | Dua Worker terdaftar, satu aplikasi berjalan. UI membedakan Running dari Ready. |
 | M2 / Runtime dan jaringan | Scheduler, job, snapshot, TLS, pemeriksaan bisnis, bukti trafik dan preview rollback | HTTPS dua replica dari Console dan CLI. Diagnosis sesuai respons klien. |
@@ -1174,7 +1176,7 @@ Keputusan di bawah memungkinkan pekerjaan dimulai tanpa menganggap seluruh pilih
 
 1. Infrastruktur menentukan distribusi Linux, arsitektur CPU, CIDR privat, DNS, CA publik dan LB hulu. Pilihan pilot awal adalah VM Linux x86_64 pada jaringan privat Proxmox.
 2. Pemilik keamanan menunjuk IdP OIDC, penyimpanan kunci dan penanggung jawab pemulihan sebelum memasang secret nyata. Tetapkan retensi final menurut kebijakan organisasi.
-3. Pemilik ERP memilih satu service stateless dan membuktikan kompatibilitas skema, probe, idempotensi serta batas waktu drain sebelum cutover.
+3. Pada M3 sebelum B07, pemilik ERP memvalidasi sampel MIG-02, memilih satu service stateless dan membuktikan kompatibilitas skema, probe, idempotensi serta batas waktu drain sebelum cutover.
 4. Tim produk memutuskan setelah pilot apakah perlu Compose parsial, host build tambahan, gateway internal lintas lokasi atau Manager HA. Setiap perluasan membutuhkan kriteria penerimaan terpisah.
 
 > **Rekomendasi**  Tunda workload stateful hingga ada rancangan storage, fencing, replikasi dan pemulihan yang diuji khusus untuk masing-masing jenis data.

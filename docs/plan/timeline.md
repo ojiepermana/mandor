@@ -28,6 +28,8 @@ Biaya berasal dari 277 baris Build plan. Pekerjaan lokal lazimnya 1 HO, integras
 | Sedang | 4, 7, 8, 10, 18, 28, 30, 33, 34, 39, 46, 48, 59 | Kurang 1 HO | Tambah 2 HO |
 | Tinggi | 1, 2, 3, 11, 13, 14, 19, 20, 21, 22, 23, 24, 25, 29, 31, 32, 35, 40, 41, 42, 43, 44, 45, 47, 50, 51, 60 | Kurang 2 HO | Tambah 4 HO |
 
+SCP-0059 tetap 3 HO jika perangkat lab tersedia dan tiap tugas selesai dalam 1 HO. SCP-0041 tetap 17 HO jika agregat tersanitasi siap diperiksa dalam 3 HO B06. Catat waktu tunggu QA, operator dan pemilik ERP terpisah. Hitung ulang jadwal bila persiapan atau pemeriksaan melebihi alokasi.
+
 Penyesuaian berlaku per scope berdasarkan risiko integrasi, ketersediaan bukti dan jumlah kondisi gagal. Angka belum dikalibrasi dengan realisasi. Pada M0b skenario konservatif mencakup putaran kedua jika diperlukan. Jangan jumlahkan pengulangan yang sama dua kali.
 
 ### Perubahan setelah konfirmasi
@@ -36,7 +38,7 @@ Estimasi bertambah 48 HO dari 417 menjadi 465. Dua scope baru memakai 7 HO, peng
 
 | Scope | Fase sekarang | Tugas baru atau bertambah | Tambahan HO | Lingkup perubahan |
 | --- | --- | --- | ---: | --- |
-| [SCP-0059](../specs/_root/0011-baseline-diagnosis.md) | M0 | B01 (+1), B02 (+1), B03 (+1) | 3 | Mengukur diagnosis awal dan memilih calon pilot |
+| [SCP-0059](../specs/_root/0011-baseline-diagnosis.md) | M0 | B01 (+1), B02 (+1), B03 (+1) | 3 | Mengukur diagnosis awal di lab sintetis |
 | [SCP-0001](../specs/mandor-runtime-kiri/0001-pemulihan-linux.md) | M0 | B03 (+1) | 1 | Membuktikan pemulihan container pada Worker Linux |
 | [SCP-0002](../specs/mandor-gateway/0001-rotasi-dua-domain.md) | M0 | B04 (+1) | 1 | Mengganti sertifikat satu dari dua domain saat trafik aktif |
 | [SCP-0060](../specs/_root/0012-prototipe-diagnosis.md) | M0b | B01 (+1), B02 (+1), B03 (+1), B04 (+1) | 4 | Menguji diagnosis rilis campuran di lab |
@@ -69,7 +71,7 @@ Angka adalah nomor scope. Panah meringkas pertemuan cabang dan urutan fase. Tabe
 
 ```mermaid
 flowchart TD
-    A["59 Baseline dan calon API"] --> D["60 Prototipe M0b"]
+    A["59 Lab sintetis dan baseline manusia"] --> D["60 Prototipe M0b"]
     B["1–3 Matriks M0"] --> D
     D -->|Keputusan aman| E["4–15 Fondasi, doctor dan demo"]
     D -->|Bukti kurang| C["Revisi kasus dan estimasi ulang"]
@@ -99,7 +101,7 @@ Urutan di setiap baris mengikuti giliran satu developer. Angka sebelum B adalah 
 
 | Minggu | Fase | Scope dan spec | Tugas berurutan | Output yang dapat didemokan | HO | Dependensi awal | Kriteria keluar |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Minggu 1 | M0 | [SCP-0059](../specs/_root/0011-baseline-diagnosis.md)<br>[SCP-0001](../specs/mandor-runtime-kiri/0001-pemulihan-linux.md) | 59 · B01 Tinjau calon API dan histogram trafik<br>59 · B02 Bekukan rubrik dan pasangan insiden<br>59 · B03 Ukur cara kerja saat ini<br>1 · B01 Catat konfigurasi dan uji satu siklus image | profil tersanitasi dan keputusan sampel<br>kunci jawaban, jenis dan batas waktu<br>register baseline per percobaan<br>inventaris Linux sebelum dan sesudah | 4 / 4 | Profil dan operator | Bukti lengkap dan uji terkait lulus |
+| Minggu 1 | M0 | [SCP-0059](../specs/_root/0011-baseline-diagnosis.md)<br>[SCP-0001](../specs/mandor-runtime-kiri/0001-pemulihan-linux.md) | 59 · B01 Ukur trafik sintetis di lab lokal terisolasi<br>59 · B02 Bekukan rubrik dan pasangan insiden<br>59 · B03 Ukur proses saat ini bersama operator manusia independen<br>1 · B01 Catat konfigurasi dan uji satu siklus image | profil, prosedur ulang dan hasil trafik sintetis<br>protokol beku, kunci QA terpisah dan tenggat<br>register eksploratif per percobaan<br>inventaris Linux sebelum dan sesudah | 4 / 4 | Lab lokal terisolasi | Bukti lengkap dan uji terkait lulus |
 | Minggu 2 | M0 | [SCP-0001](../specs/mandor-runtime-kiri/0001-pemulihan-linux.md) | 1 · B02 Bandingkan limit dan port aktual<br>1 · B03 (1–2/3) Ulangi tiga jenis restart termasuk reboot tanpa sumber berkas | matriks resource dan bind privat | 4 / 4 | 1 · B01 | Lanjutkan 1 · B03 |
 | Minggu 3 | M0 | [SCP-0001](../specs/mandor-runtime-kiri/0001-pemulihan-linux.md)<br>[SCP-0002](../specs/mandor-gateway/0001-rotasi-dua-domain.md) | 1 · B03 (3/3) Ulangi tiga jenis restart termasuk reboot tanpa sumber berkas<br>1 · B04 Uji digest salah, isolasi dan penghentian loop<br>1 · B05 Periksa urutan start dan tetapkan batas dukungan<br>2 · B01 Catat versi dan hubungkan dua nama lab | sembilan jejak restart, pemulihan tmpfs dan probe<br>hasil penolakan serta bukti stop<br>matriks versi, hasil T02 lab dan cara mengulang<br>dua respons dengan identitas pembeda | 4 / 4 | Lanjutan 1 · B03 | Bukti lengkap dan uji terkait lulus |
 | Minggu 4 | M0 | [SCP-0002](../specs/mandor-gateway/0001-rotasi-dua-domain.md) | 2 · B02 Putar A di bawah beban dan ukur koneksi<br>2 · B03 Uji ketidakcocokan nama, masa berlaku dan kunci<br>2 · B04 (1/2) Matikan proses di setiap batas aktivasi bersama | jejak handshake serta kontinuitas A dan B<br>matriks penolakan TLS | 4 / 4 | 2 · B01 | Lanjutkan 2 · B04 |
@@ -218,7 +220,7 @@ Urutan di setiap baris mengikuti giliran satu developer. Angka sebelum B adalah 
 | Minggu 87 | M3 | [SCP-0040](../specs/_root/0006-migrasi-percontohan.md)<br>[SCP-0041](../specs/_root/0007-pilot-internal/index.md) | 40 · B05 Tinjau kesiapan bersama pemilik<br>41 · B01 Bekukan identitas kandidat dan profil uji<br>41 · B02 (1–2/3) Jalankan T01 sampai T10 | prosedur cutover dengan keputusan terpisah<br>manifest dengan digest serta konfigurasi | 4 / 4 | 40 · B04 | Lanjutkan 41 · B02 |
 | Minggu 88 | M3 | [SCP-0041](../specs/_root/0007-pilot-internal/index.md) | 41 · B02 (3/3) Jalankan T01 sampai T10<br>41 · B03 Jalankan T11 sampai T16<br>41 · B04 (1/3) Jalankan T21 sampai T30 | hasil host, trafik dan kompensasi A/B<br>hasil akses, gangguan dan restore | 4 / 4 | Lanjutan 41 · B02 | Lanjutkan 41 · B04 |
 | Minggu 89 | M3 | [SCP-0041](../specs/_root/0007-pilot-internal/index.md) | 41 · B04 (2–3/3) Jalankan T21 sampai T30<br>41 · B05 (1–2/3) Ukur 10 KPI dan demo gagal pulih | hasil klien, diagnosis berpasangan dan instalasi bersih | 4 / 4 | Lanjutan 41 · B04 | Lanjutkan 41 · B05 |
-| Minggu 90 | M3 | [SCP-0041](../specs/_root/0007-pilot-internal/index.md) | 41 · B05 (3/3) Ukur 10 KPI dan demo gagal pulih<br>41 · B06 Periksa kesamaan kandidat dan perbaiki temuan | register KPI dan rekaman klien<br>bukti campuran ditolak dan aturan uji ulang terbukti | 4 / 4 | Lanjutan 41 · B05 | Bukti lengkap dan uji terkait lulus |
+| Minggu 90 | M3 | [SCP-0041](../specs/_root/0007-pilot-internal/index.md) | 41 · B05 (3/3) Ukur 10 KPI dan demo gagal pulih<br>41 · B06 Periksa kesamaan kandidat, perbaiki temuan dan validasi sampel ERP | register KPI dan rekaman klien<br>bukti campuran ditolak, aturan uji ulang terbukti dan sampel nyata disahkan | 4 / 4 | Lanjutan 41 · B05 | Bukti lengkap dan uji terkait lulus |
 | Minggu 91 | M3 / M4 | [SCP-0041](../specs/_root/0007-pilot-internal/index.md)<br>[SCP-0042](../specs/mandor-build/0001-build-terisolasi.md) | 41 · B07 Verifikasi izin pemilik dan amati pengalihan pilot<br>42 · B01 Migrasikan delivery dan rekaman build<br>42 · B02 (1/2) Pilih SHA dengan event terverifikasi dan HEAD | konsumen tunggal, rasio terpisah dan berita acara<br>deduplikasi per sumber | 4 / 4 | 41 · B06 | M3 · Pilot internal. Lanjutkan 42 · B02 |
 
 ### Minggu 92 sampai 104
@@ -263,10 +265,10 @@ Total 465 dari 468 HO. Minggu terakhir menyisakan 3 HO akibat pembulatan.
 
 | Kondisi | Dampak dan penyesuaian |
 | --- | --- |
-| M0 | Bila lab belum tersedia, kerjakan rubrik dan sampel tersanitasi. Bila Kiri gagal mengendalikan start tanpa berkas, tahan adapter. Bila Pingora tidak menjaga pasangan sah saat restart, tahan TLS. Bila Angular atau generator gagal, tahan fondasi web. Lanjutkan percobaan independen dan hitung ulang setelah versi baru diuji. |
+| M0 | B01 dapat dimulai tanpa data ERP atau kehadiran operator. B02 memerlukan pembekuan rubrik, kasus tersamar dan tenggat oleh QA dengan kunci jawaban terpisah. B03 memerlukan minimal satu operator manusia independen yang menjalankan proses saat ini sebelum melihat prototipe. Bila Kiri gagal mengendalikan start tanpa berkas, tahan adapter. Bila Pingora tidak menjaga pasangan sah saat restart, tahan TLS. Bila Angular atau generator gagal, tahan fondasi web. Lanjutkan percobaan independen dan hitung ulang setelah versi baru diuji. |
 | M0b | Maksimal 4 HO per putaran. Kegagalan atribusi atau keputusan operator menahan fondasi. Pisahkan waktu perbaikan dan putaran ulang. |
 | Migrasi | SCP-0040 B03–B04 minggu 86 melatih dua arah dan mengamati sekurangnya 24 jam serta satu TTL, ambil durasi terpanjang. Asumsi TTL lab maksimal 24 jam. |
-| Pilot | SCP-0041 B04–B05 minggu 88–90 mencakup sesi operator. B07 minggu 91 memerlukan izin ERP, jalur balik, bukti konsumen dan trafik nyata yang memadai. Amati setidaknya 24 jam dan satu TTL. |
+| Pilot | SCP-0041 B04–B05 minggu 88–90 mencakup sesi operator. B06 minggu 90 mencakup verifikasi histogram sibuk dan sepi, baseline 5xx dan keputusan pemilik ERP. B07 minggu 91 memerlukan izin ERP, jalur balik, bukti konsumen dan trafik nyata yang memadai. Amati setidaknya 24 jam dan satu TTL. |
 | Kinerja | SCP-0050 B01 minggu 110 mengunci profil. B04 minggu 111 memulai soak. B05 minggu 112 memerlukan 24 jam kontinu. Jika terputus, ulangi. Cocokkan dengan SCP-0051 B01 minggu 114. |
 | Produksi | SCP-0051 B04 minggu 116 mengulangi upgrade dan migrasi balik. Pada tiap pengalihan sediakan operator siaga. Tambahkan waktu bila TTL, volume trafik atau waktu observasi melampaui slot kalender. |
 | Kalibrasi | Perbarui setelah dua minggu data nyata, setiap akhir fase, pergantian tim, revisi kontrak atau kegagalan lab. Durasi observasi adalah waktu kalender. HO hanya menghitung penyiapan dan evaluasi. |

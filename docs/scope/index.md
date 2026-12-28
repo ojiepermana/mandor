@@ -8,7 +8,7 @@ Operator dapat menentukan revisi yang menjawab pengguna, menjelaskan gangguan da
 
 Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID tetap. Bukti penerimaan produk mengikuti [PRD](../prd.md).
 
-Mulai dengan [baseline operator](_root/fondasi.md#scp-0059) dan lanjutkan ke [prototipe diagnosis](_root/fondasi.md#scp-0060) setelah matriks M0 lulus. Gunakan [urutan kerja](../plan/development-plan.md) untuk memilih tugas berikutnya, [jadwal](../plan/timeline.md) untuk melihat kapasitas dan [peta penerimaan](../plan/traceability.md) untuk menelusuri bukti. [Progres](../plan/progress.md) menyimpan keputusan dan prasyarat eksekusi.
+Mulai dengan [baseline operator](_root/fondasi.md#scp-0059) dan lanjutkan ke [prototipe diagnosis](_root/fondasi.md#scp-0060) setelah baseline manusia dan ketiga matriks M0 lulus. Validasi trafik nyata berada di [SCP-0041 B06](_root/operasi.md#scp-0041) sebelum pengalihan. Gunakan [urutan kerja](../plan/development-plan.md) untuk memilih tugas berikutnya, [jadwal](../plan/timeline.md) untuk melihat kapasitas dan [peta penerimaan](../plan/traceability.md) untuk menelusuri bukti. [Progres](../plan/progress.md) menyimpan keputusan dan prasyarat eksekusi.
 
 ## Workspace
 
@@ -38,7 +38,7 @@ Baris mengikuti urutan pelaksanaan. Kolom `#` menyimpan nomor awal agar tautan d
 
 | # | Feature | Phase | Status |
 | --- | --- | --- | --- |
-| 59 | [Mengukur diagnosis awal dan memilih calon pilot](_root/fondasi.md#scp-0059) · `SCP-0059` | M0 · P0 | in-progress |
+| 59 | [Mengukur diagnosis awal di lab sintetis](_root/fondasi.md#scp-0059) · `SCP-0059` | M0 · P0 | in-progress |
 | 1 | [Membuktikan pemulihan container pada Worker Linux](mandor-runtime-kiri/scope.md#scp-0001) · `SCP-0001` | M0 · P0 | done |
 | 2 | [Mengganti sertifikat satu dari dua domain saat trafik aktif](mandor-gateway/scope.md#scp-0002) · `SCP-0002` | M0 · P0 | done |
 | 3 | [Membuktikan komponen web dan generator SDK kompatibel](_root/fondasi.md#scp-0003) · `SCP-0003` | M0 · P0 | done |

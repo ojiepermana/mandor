@@ -8,7 +8,7 @@
 Mengumpulkan bukti operasi normal dan gagal di Linux sasaran. Penerimaan P0 terukur sebelum pilot terbatas menjadi pendekatan yang diusulkan. Keputusan pilot dapat ditelusuri hingga hasil sisi klien.
 
 [SCP-0041](../../../scope/_root/operasi.md#scp-0041) · M3 · P0 · _root · FEATURE · GA · Tracer Bullet<br>
-[PRD v1.2](../../../prd.md) · 01, 02, 29, 30, 31, 32<br>
+[PRD v1.2](../../../prd.md) · 01, 02, 25, 27, 29, 30, 31, 32, MIG-02<br>
 Prasyarat teknis · [SCP-0039](../0005-artefak-terpisah.md), [SCP-0040](../0006-migrasi-percontohan.md).<br>
 Area sasaran · `tests/contract/`, `tests/e2e/`, `tests/failure/`.
 
@@ -24,7 +24,7 @@ Sebagai penanggung jawab penerimaan, saya ingin menerima pilot satu API ERP beri
 
 - **AC-1**: T01 sampai T16 dan T21 sampai T30 seluruhnya lulus pada versi kandidat sama. Rilis pertama maksimal 15 menit, 100 replay satu efek, rollback lima menit dan trafik tanpa Manager 30 menit.
 - **AC-2**: Perubahan kandidat membatalkan kelulusan sebelumnya. Seluruh 26 kasus dan 10 KPI wajib diulang. Demo gagal tidak menghasilkan sukses palsu. Syarat bagian 32 tetap memblokir peralihan bila belum dipenuhi.
-- **AC-3**: Satu kandidat lulus 26 kasus P0, 10 KPI dan demo gagal lalu pulih. Pemilik ERP menyetujui pilot setelah bukti pengalihan lengkap.
+- **AC-3**: Satu kandidat lulus 26 kasus P0, 10 KPI dan demo gagal lalu pulih. Pemilik ERP memastikan sampel nyata cukup sebelum pengalihan dan menyetujui pilot setelah bukti pengalihan lengkap.
 
 ## Decision
 
@@ -40,7 +40,7 @@ Gunakan Linux target, dua Worker, satu Gateway dan satu Manager. Dua proyek dan 
 
 ### Bukti diagnosis dan instalasi
 
-Ikuti [protokol pembanding](../0011-baseline-diagnosis.md) dan [10 KPI](../../../prd.md#01-hasil-yang-ingin-dicapai). Ulangi T29 dengan pasangan setara pada kandidat ini. Simpan hitungan per jenis, kedua median, penyebut penuh, bantuan, timeout, pilihan berbahaya dan keputusan tiap indikator. T30 memisahkan durasi VM bersih dari rilis setelah Worker siap. Catat profil prasyarat, waktu tunggu, kendala dan bantuan. Wajib ada pemeriksaan lokal tanpa Manager dan pemeriksaan online terotorisasi.
+Ikuti [protokol pembanding](../0011-baseline-diagnosis.md) dan [10 KPI](../../../prd.md#01-hasil-yang-ingin-dicapai). Ulangi T29 dengan pasangan baru yang setara pada kandidat ini. Simpan hitungan per jenis, kedua median, penyebut penuh, bantuan, timeout, pilihan berbahaya dan keputusan tiap indikator. T30 memisahkan durasi VM bersih dari rilis setelah Worker siap. Catat profil prasyarat, waktu tunggu, kendala dan bantuan. Wajib ada pemeriksaan lokal tanpa Manager dan pemeriksaan online terotorisasi.
 
 Rekam otomatis candidate_id, putaran, kasus, versi fixture, hasil dan jalur bukti tersanitasi sejak awal sesi. Simpan evaluasi operator secara terpisah dengan ID samaran. Tolak hasil simulasi M0b, identitas campuran, bukti tidak lengkap, KPI tidak terukur atau target gagal. Hasil lama tetap sebagai riwayat.
 
@@ -74,6 +74,12 @@ Rekam otomatis candidate_id, putaran, kasus, versi fixture, hasil dan jalur bukt
 | T28 | Ubah hanya satu artikel Docs, lalu ubah skema manifest bersama. | Perubahan pertama hanya menerbitkan Docs. Perubahan kedua menjalankan seluruh pemeriksaan terdampak tanpa otomatis men-deploy cluster. |
 | T29 | Uji operator independen pada pasangan insiden DX-01, dua antarmuka dan bukti usang. | Enam KPI operator bagian 01 lulus, pembanding dan seluruh percobaan tercatat. |
 | T30 | Mulai dari VM bersih, jalankan doctor lokal dan online, uji prasyarat hilang lalu ikuti panduan sampai HTTPS. | Diagnosis tepat tanpa mutasi atau kebocoran. Waktu, kendala dan bantuan tercatat terpisah dari KPI 15 menit. |
+
+### B06 · Bukti trafik sebelum izin pengalihan
+
+Pemilik ERP memilih satu API HTTP stateless berisiko rendah. Gunakan [formulir ERP](../../../engineering/scp-0041-b06.md) dan agregat tersanitasi. QA memeriksa histogram pengguna per lima menit saat sibuk dan sepi, cakupan, kesegaran dan baseline 5xx pada jendela sebanding. Pisahkan probe dan transaksi sintetis. Hitung 5xx aplikasi dan Gateway sekali per respons pengguna. Abaikan jendela tidak lengkap atau usang untuk keputusan. Penyebut nol menghasilkan rasio tidak tersedia.
+
+Pemilik mengesahkan metode dan keputusan kecukupan per periode. Angka 100 permintaan nyata per lima menit masih usulan. Jika kurang, pilih API lain atau sahkan metode representatif dan buktikan kecukupannya. Tahan B07 sampai pemeriksaan B06 lulus. Simulasi M0, M0b dan latihan SCP-0040 tidak menggantikan bukti nyata. Periksa izin dan seluruh syarat PRD §32 sebelum mengalihkan trafik.
 
 **Waktu pilot B07.** Pengalihan nyata mengikuti prosedur yang sama dengan latihan SCP-0040. Simpan jalur kembali selama satu TTL penuh dan setidaknya 24 jam observasi sebelum keputusan akhir.
 
@@ -113,7 +119,7 @@ Kandidat → uji → ditahan atau disetujui → pilot terbatas. Satu berkas bukt
 
 - AC-1 · Bekukan identitas kandidat dan profil uji. Periksa manifest dengan digest serta konfigurasi.
 - AC-2 · Pada B06 gunakan contoh hasil dari konfigurasi lain. Pastikan hasil itu ditolak dan seluruh 26 kasus serta 10 KPI diminta kembali. Bila kandidat yang diuji benar-benar berubah, ulangi B01 sampai B05 lalu periksa lagi B06. Sertakan demo slot kedua gagal, diagnosis di Console dan deploy perbaikan.
-- AC-3 · Sisipkan satu T29 dari kandidat berbeda lalu satu T30 tanpa catatan waktu. Tolak keduanya sebelum B07. Tahan pengalihan jika sampel atau tanda tangan belum lengkap.
+- AC-3 · Sisipkan satu T29 dari kandidat berbeda lalu satu T30 tanpa catatan waktu. Tolak keduanya sebelum B07. Pastikan 50 permintaan nyata ditambah 1.000 sintetis tetap dihitung 50. Tahan pengalihan jika sampel atau tanda tangan belum lengkap.
 
 ## Build plan
 
@@ -126,7 +132,7 @@ ID tugas bersifat lokal. Rujukan lengkap memakai `docs/specs/_root/0007-pilot-in
 | B03 | B02 | Jalankan T11 sampai T16 | hasil akses, gangguan dan restore | AC-1 | 2 |
 | B04 | B03 | Jalankan T21 sampai T30 | hasil klien, diagnosis berpasangan dan instalasi bersih | AC-1 | 3 |
 | B05 | B04 | Ukur 10 KPI dan demo gagal pulih | register KPI dan rekaman klien | AC-2 | 3 |
-| B06 | B05 | Periksa kesamaan kandidat dan perbaiki temuan | bukti campuran ditolak dan aturan uji ulang terbukti | AC-3 | 3 |
+| B06 | B05 | Periksa kesamaan kandidat, perbaiki temuan dan validasi sampel ERP | bukti campuran ditolak, aturan uji ulang terbukti dan sampel nyata disahkan | AC-3 | 3 |
 | B07 | B06 | Verifikasi izin pemilik dan amati pengalihan pilot | konsumen tunggal, rasio terpisah dan berita acara | AC-3 | 2 |
 
 ## Consequences

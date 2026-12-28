@@ -12,7 +12,7 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 | # | Feature | Phase | Status |
 | --- | --- | --- | --- |
-| 59 | Mengukur diagnosis awal dan memilih calon pilot · `SCP-0059` | M0 · P0 | in-progress |
+| 59 | Mengukur diagnosis awal di lab sintetis · `SCP-0059` | M0 · P0 | in-progress |
 | 3 | Membuktikan komponen web dan generator SDK kompatibel · `SCP-0003` | M0 · P0 | done |
 | 60 | Menguji diagnosis rilis campuran di lab · `SCP-0060` | M0b · P0 | in-progress |
 | 4 | Membangun satu binary dan tiga aplikasi terpisah · `SCP-0004` | M1 · P0 | in-progress |
@@ -22,23 +22,23 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 <a id="scp-0059"></a>
 
-### 59. Mengukur diagnosis awal dan memilih calon pilot · in-progress
+### 59. Mengukur diagnosis awal di lab sintetis · in-progress
 
-Menyiapkan pembanding yang adil dan memeriksa apakah trafik API cukup untuk keputusan pilot.
+Siapkan lab lokal terisolasi untuk mengukur cara kerja operator sebelum ia melihat prototipe Mandor.
 
-**Done when:** Baseline proses saat ini memuat durasi, hasil setiap percobaan dan batas interpretasi.
+**Done when:** Baseline eksploratif merekam proses saat ini dari minimal satu operator manusia independen sebelum paparan prototipe, termasuk durasi, hasil tiap percobaan dan batas interpretasi.
 
-`SCP-0059` · M0 · P0 · Dependensi tanpa pendahulu · PRD 01, 27, 32, DX-01, MIG-02 · Area sasaran `docs/engineering/` · Needs spec: yes
+`SCP-0059` · M0 · P0 · Dependensi tanpa pendahulu · PRD 01, 25, DX-01 · Area sasaran `docs/engineering/`, `tests/` · Needs spec: yes
 
-- [x] Design it (spec): `/architect SCP-0059 Mengukur diagnosis awal dan memilih calon pilot` · [docs/specs/_root/0011-baseline-diagnosis.md](../../specs/_root/0011-baseline-diagnosis.md)
-- [ ] Build it: `/develop SCP-0059 Mengukur diagnosis awal dan memilih calon pilot`
-  - [ ] Pemilik menetapkan API HTTP stateless, profil trafik dan keputusan kecukupan sampel. (AC-1)
-  - [ ] QA menyepakati pasangan kasus, rubrik, timeout dan penilaian tindakan berbahaya sebelum sesi. (AC-2)
-  - [ ] Baseline proses saat ini memuat durasi, hasil setiap percobaan dan batas interpretasi. (AC-3)
-- [ ] Verify it: `/check verify SCP-0059 Mengukur diagnosis awal dan memilih calon pilot`
-- [ ] Test it: `/test SCP-0059 Mengukur diagnosis awal dan memilih calon pilot`
-- [ ] Review it: `/check review SCP-0059 Mengukur diagnosis awal dan memilih calon pilot`
-- [ ] Document it: `/document SCP-0059 Mengukur diagnosis awal dan memilih calon pilot`
+- [x] Design it (spec): `/architect SCP-0059 Mengukur diagnosis awal di lab sintetis` · [docs/specs/_root/0011-baseline-diagnosis.md](../../specs/_root/0011-baseline-diagnosis.md)
+- [ ] Build it: `/develop SCP-0059 Mengukur diagnosis awal di lab sintetis`
+  - [ ] Profil dan hasil pengukuran sintetis dapat direproduksi di lab lokal terisolasi tanpa akses produksi. (AC-1)
+  - [ ] QA membekukan pasangan kasus tersamar, rubrik, tenggat dan penilaian tindakan berbahaya sebelum sesi serta menyimpan kunci jawaban terpisah. (AC-2)
+  - [ ] Baseline eksploratif merekam proses saat ini dari minimal satu operator manusia independen sebelum paparan prototipe, termasuk durasi, hasil tiap percobaan dan batas interpretasi. (AC-3)
+- [ ] Verify it: `/check verify SCP-0059 Mengukur diagnosis awal di lab sintetis`
+- [ ] Test it: `/test SCP-0059 Mengukur diagnosis awal di lab sintetis`
+- [ ] Review it: `/check review SCP-0059 Mengukur diagnosis awal di lab sintetis`
+- [ ] Document it: `/document SCP-0059 Mengukur diagnosis awal di lab sintetis`
 
 <a id="scp-0003"></a>
 
@@ -69,7 +69,7 @@ Mencari satu kombinasi paket yang dapat dipasang ulang untuk tiga aplikasi.
 
 ### 60. Menguji diagnosis rilis campuran di lab · in-progress
 
-Menguji apakah operator dapat memilih langkah aman dari satu ringkasan sebelum membangun fondasi lengkap.
+Setelah baseline manusia B03 dan ketiga matriks M0 lulus, uji apakah operator dapat memilih langkah aman dari satu ringkasan sebelum membangun fondasi lengkap.
 
 **Done when:** Operator independen mengenali revisi terdampak, menjelaskan bukti dan memilih langkah aman tanpa SSH. Simulasi ditandai.
 

@@ -58,13 +58,13 @@ Operator dapat mengembalikan trafik tanpa memindahkan data aplikasi. Pilihan ini
 
 ## Feature design
 
-Tinjau ulang distribusi trafik dari [SCP-0059](0011-baseline-diagnosis.md). Sepakati metode sampel untuk layanan sepi sebelum cutover atau pilih API lain. Pertahankan pemisahan kelas OBS-04, termasuk saat transaksi baca REL-04 terus berjalan.
+Latihan SCP-0040 menggunakan seri buatan. Untuk pilot nyata, [SCP-0041 B06](0007-pilot-internal/index.md) memvalidasi histogram ERP dan baseline 5xx sebelum B07. Sepakati metode sampel untuk layanan sepi sebelum cutover atau pilih API lain. Pertahankan pemisahan kelas OBS-04, termasuk saat transaksi baca REL-04 terus berjalan.
 
 ### Satu konsumen aktif di kedua arah
 
 Sebelum cutover maupun failback, pemilik ERP membekukan perubahan dan menonaktifkan seluruh konsumen tunggal serta tugas terjadwal di sisi yang sedang aktif. Rekam ID beban, waktu, pihak yang memeriksa serta bukti proses berhenti atau hak memproses dicabut pada sumber. Bila bukti belum ada, jangan aktifkan konsumen pengganti. Pengalihan LB atau DNS sendiri tidak membuktikan penghentian. Jalur lama boleh tetap tersedia untuk pemulihan, dengan konsumen tetap dinonaktifkan.
 
-Pisahkan transaksi sintetis melalui identitas pengirim uji terpercaya. Untuk tiap jalur dan kelas trafik, hitung persentase respons 5xx dari jumlah 5xx dibagi seluruh permintaan kelas itu selama lima menit. Bandingkan trafik nyata dengan baseline nyata sebelum pengalihan pada jendela setara. Gunakan usulan awal 100 permintaan nyata per jendela untuk keputusan berbasis rasio. Pemilik ERP memvalidasi ambang ini sebelum pilot. Jika kurang, lanjutkan pengamatan tanpa menambah sampel sintetis ke penyebut. Pada latihan tanpa trafik nyata, laporkan hasil sintetis saja dan tandai data nyata belum tersedia. Latihan dapat lulus bila dua seri buatan yang diberi label berbeda membuktikan perhitungan dan keputusan benar. Bukti ini tidak dapat meluluskan pilot ERP. Kegagalan fungsi kritis selalu memicu prosedur kembali tanpa menunggu sampel.
+Pisahkan transaksi sintetis melalui identitas pengirim uji terpercaya. Untuk tiap jalur dan kelas trafik, hitung persentase respons 5xx dari jumlah 5xx dibagi seluruh respons kelas itu selama lima menit, termasuk 5xx Gateway tanpa hitung ganda. Jika penyebut nol, rasio tidak tersedia. Bandingkan trafik nyata dengan baseline nyata sebelum pengalihan pada jendela setara. Gunakan usulan awal 100 permintaan nyata per jendela untuk keputusan berbasis rasio. Pemilik ERP memvalidasi ambang ini sebelum pilot. Jika kurang, lanjutkan pengamatan tanpa menambah sampel sintetis ke penyebut. Pada latihan tanpa trafik nyata, laporkan hasil sintetis saja dan tandai data nyata belum tersedia. Latihan dapat lulus bila dua seri buatan yang diberi label berbeda membuktikan perhitungan dan keputusan benar. Bukti ini tidak dapat meluluskan pilot ERP. Kegagalan fungsi kritis selalu memicu prosedur kembali tanpa menunggu sampel.
 
 **Data model sketch** dan **State transitions**
 

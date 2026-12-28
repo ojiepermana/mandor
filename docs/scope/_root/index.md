@@ -18,7 +18,7 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 | # | Feature | Phase | Status |
 | --- | --- | --- | --- |
-| 59 | [Mengukur diagnosis awal dan memilih calon pilot](fondasi.md#scp-0059) · `SCP-0059` | M0 · P0 | in-progress |
+| 59 | [Mengukur diagnosis awal di lab sintetis](fondasi.md#scp-0059) · `SCP-0059` | M0 · P0 | in-progress |
 | 3 | [Membuktikan komponen web dan generator SDK kompatibel](fondasi.md#scp-0003) · `SCP-0003` | M0 · P0 | done |
 | 60 | [Menguji diagnosis rilis campuran di lab](fondasi.md#scp-0060) · `SCP-0060` | M0b · P0 | in-progress |
 | 4 | [Membangun satu binary dan tiga aplikasi terpisah](fondasi.md#scp-0004) · `SCP-0004` | M1 · P0 | in-progress |

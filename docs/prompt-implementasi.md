@@ -50,24 +50,26 @@ Gunakan [docs/plan/progress.md](plan/progress.md) sebagai catatan lintas sesi. *
 
 ### 3. Kerjakan SCP-0059 pada sesi pertama
 
-Ikuti [spec baseline diagnosis](specs/_root/0011-baseline-diagnosis.md) berurutan. Alokasinya 3 hari orang (HO). Simpan artefak pengukuran yang aman dibagikan di `docs/engineering/`. Batasi pekerjaan pada pengukuran, persiapan bukti dan pencatatan. Jangan membuat kerangka aplikasi atau prototipe.
+Ikuti [spec baseline diagnosis](specs/_root/0011-baseline-diagnosis.md) berurutan. Alokasinya 3 hari orang (HO). Simpan artefak pengukuran yang aman dibagikan di `docs/engineering/`. Izinkan perangkat uji lokal di `tests/`. Batasi pekerjaan pada pengukuran, persiapan bukti dan pencatatan. Jangan membuat kerangka aplikasi atau prototipe.
 
 | Tugas | Pekerjaan | Bukti untuk melanjutkan |
 | --- | --- | --- |
-| B01 · AC-1 | Periksa profil lab, pemilik ERP dan operator penguji. Tinjau calon API HTTP stateless, histogram permintaan nyata per lima menit saat sibuk dan sepi serta baseline 5xx pada jendela sebanding. | Profil tersanitasi dan keputusan pemilik ERP tentang API serta kecukupan sampel. Angka 100 permintaan nyata per lima menit masih usulan. Pastikan 50 permintaan nyata ditambah 1.000 sintetis tetap dihitung 50. |
+| B01 · AC-1 | Gunakan lab lokal terisolasi dengan `approval-api` HTTP stateless sintetis, PostgreSQL berisi data dummy dan generator trafik sintetis. Jangan mengakses produksi. B01 dapat dimulai tanpa data ERP atau kehadiran operator. | Isi [profil B01](engineering/scp-0059-b01.md), ulangi beban, cocokkan respons dan 5xx dengan klien, pisahkan probe dan catat selisih. |
 | B02 · AC-2 | Setelah B01, siapkan pasangan kasus tersamar untuk readiness gagal, uji baca bisnis gagal walau siap, ACK Gateway belum pasti dan data trafik usang. Seimbangkan urutan alat. | Sebelum sesi, QA membekukan peserta, pasangan setara, rubrik, batas waktu dan penilaian tindakan berbahaya. QA menyimpan kunci jawaban terpisah dari materi operator. |
-| B03 · AC-3 | Setelah B02, ukur proses saat ini bersama operator independen sebelum ia melihat prototipe. Catat ID samaran, kasus, urutan, waktu gejala, identifikasi, diagnosis, tindakan aman, bantuan, SSH, timeout serta persetujuan dan pemulihan bila relevan. | Register per percobaan, durasi, hasil, batas interpretasi dan keputusan lanjut, ulang atau tahan beserta pemiliknya. Tautkan ke T29. Beri label eksploratif jika hanya satu operator. |
+| B03 · AC-3 | Setelah B02, ukur proses saat ini bersama minimal satu operator manusia independen sebelum ia melihat prototipe. Catat ID samaran, kasus, urutan, waktu gejala, identifikasi, diagnosis, tindakan aman, bantuan, SSH, timeout serta persetujuan dan pemulihan bila relevan. | Register per percobaan, durasi, hasil, batas interpretasi dan keputusan lanjut, ulang atau tahan beserta pemiliknya. Tautkan ke T29. Beri label eksploratif. Tahan B03 tanpa pengesahan QA atau peserta yang sah. |
+
+Ikuti [rencana sesi M0](engineering/scp-0059-b01.md#rencana-sesi-m0). QA menyimpan kunci, rincian insiden dan jawaban peserta di luar Git dan percakapan. Bagikan hanya rekap tersanitasi dan referensi bukti tanpa isi jawaban.
 
 Jika masukan belum tersedia, periksa dulu bahan yang sudah diberikan. Siapkan formulir kosong atau daftar kebutuhan untuk tugas aktif. Minta hanya data agregat tersanitasi dan keputusan yang masih kurang dalam satu pesan ringkas. Catat pemilik, dampak dan syarat untuk membuka hambatan. Biarkan AC terkait terbuka. Jangan mengakses produksi untuk eksperimen, menebak keputusan pemilik, atau menggantikan operator dengan simulasi sendiri.
 
-Sampel nyata yang kurang menahan pilot. Keputusan bahwa sampel kurang tetap dapat dicatat di B01. Simulasi lab dapat berlanjut setelah rubrik, baseline dan prasyarat teknis tersedia. Ikuti [DX-01](prd.md#01-hasil-yang-ingin-dicapai) untuk penyebut dan median. Sertakan timeout dalam penyebut dan hitung pilihan berbahaya meskipun sistem menolaknya. Klaim 10× menunggu T29 dengan pasangan baru, median diagnosis benar paling lama sepersepuluh pembanding dan tingkat keberhasilan setidaknya sama.
+Ikuti [DX-01](prd.md#01-hasil-yang-ingin-dicapai) untuk penyebut dan median. Sertakan timeout dalam penyebut dan hitung pilihan berbahaya meskipun sistem menolaknya. Klaim 10× menunggu T29 dengan pasangan baru, median diagnosis benar paling lama sepersepuluh pembanding dan tingkat keberhasilan setidaknya sama.
 
 ### 4. Penuhi gerbang setiap tahap
 
 - **M0** — Setelah SCP-0059, ikuti matriks SCP-0001 (Kiri), SCP-0002 (Pingora) dan SCP-0003 (Angular dan SDK). Jika sesi operator tertunda, mode LANJUT boleh mengambil matriks independen yang siap.
 - **M0b** — [SCP-0060](specs/_root/0012-prototipe-diagnosis.md) menunggu baseline dan ketiga matriks lulus. Batasi setiap putaran lab hingga 4 HO. Tahan SCP-0004 sampai operator independen mengenali revisi terdampak, menjelaskan bukti dan memilih langkah aman tanpa SSH. Catat keputusan dan biaya pengulangan bila gagal.
 - **M1–M2** — Ikuti urutan global untuk demo privat, lalu rilis HTTPS dua slot melalui CLI dan Console. Buktikan hasil tiap fase sebelum berpindah.
-- **M3–M4** — Periksa seluruh syarat pilot dan produksi dalam PRD, spec gerbang dan timeline. M3 memerlukan 26 kasus dan 10 KPI. M4 memerlukan 30 kasus, 10 KPI, enam NFR, soak 24 jam dan latihan pemulihan. Gunakan satu kandidat per gerbang dan [ulangi penerimaan bila kandidat berubah](plan/timeline.md#biaya-jika-kandidat-berubah). Biarkan P2 di backlog.
+- **M3–M4** — Periksa seluruh syarat pilot dan produksi dalam PRD, spec gerbang dan timeline. Pada M3, SCP-0041 B06 memerlukan keputusan pemilik ERP atas API HTTP stateless berisiko rendah, histogram permintaan nyata per lima menit saat sibuk dan sepi, baseline 5xx yang sebanding dan kecukupan sampel. Tahan B07 bila bukti atau izin belum lengkap. Trafik sintetis dan probe tidak dihitung sebagai sampel nyata. Gunakan [formulir ERP](engineering/scp-0041-b06.md). M3 memerlukan 26 kasus dan 10 KPI. M4 memerlukan 30 kasus, 10 KPI, enam NFR, soak 24 jam dan latihan pemulihan. Gunakan satu kandidat per gerbang dan [ulangi penerimaan bila kandidat berubah](plan/timeline.md#biaya-jika-kandidat-berubah). Biarkan P2 di backlog.
 
 ### 5. Verifikasi dan tutup sesi
 

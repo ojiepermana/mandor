@@ -1,18 +1,18 @@
-# 0011. Mengukur diagnosis awal dan memilih calon pilot
+# 0011. Mengukur diagnosis awal di lab sintetis
 
 **Status**: Proposed
 
 ## Summary
 
-Menyiapkan pembanding yang adil dan memeriksa apakah trafik API cukup untuk keputusan pilot.
+Siapkan lab lokal terisolasi untuk mengukur cara kerja operator sebelum ia melihat prototipe Mandor.
 
 [SCP-0059](../../scope/_root/fondasi.md#scp-0059) · M0 · P0 · _root · CROSS-CUTTING · GA · Tracer Bullet
 
-[PRD v1.2](../../prd.md) · 01, 27, 32, DX-01, MIG-02
+[PRD v1.2](../../prd.md) · 01, 25, DX-01
 
-Prasyarat teknis · profil lab acuan, pemilik ERP dan operator penguji.
+Prasyarat teknis · lab lokal terisolasi untuk B01. QA membekukan protokol pada B02. Operator hadir pada B03.
 
-Area sasaran · `docs/engineering/`.
+Area sasaran · `docs/engineering/` dan perangkat uji lokal di `tests/`.
 
 ## Requirements
 
@@ -22,9 +22,9 @@ Sebagai operator siaga saya perlu mengidentifikasi revisi dan tindakan aman berd
 
 **Acceptance criteria**
 
-- **AC-1**: Pemilik menetapkan API HTTP stateless, profil trafik dan keputusan kecukupan sampel.
-- **AC-2**: QA menyepakati pasangan kasus, rubrik, timeout dan penilaian tindakan berbahaya sebelum sesi.
-- **AC-3**: Baseline proses saat ini memuat durasi, hasil setiap percobaan dan batas interpretasi.
+- **AC-1**: Profil dan hasil pengukuran sintetis dapat direproduksi di lab lokal terisolasi tanpa akses produksi.
+- **AC-2**: QA membekukan pasangan kasus tersamar, rubrik, tenggat dan penilaian tindakan berbahaya sebelum sesi serta menyimpan kunci jawaban terpisah.
+- **AC-3**: Baseline eksploratif merekam proses saat ini dari minimal satu operator manusia independen sebelum paparan prototipe, termasuk durasi, hasil tiap percobaan dan batas interpretasi.
 
 ## Decision
 
@@ -32,17 +32,31 @@ Ukur proses yang dipakai operator dengan kasus tersamar. Pembanding dari perkira
 
 ## Feature design
 
-### Protokol sebelum melihat hasil
+### B01 · Profil dan pengukuran lab
 
-Pemilik ERP menyerahkan histogram agregat per lima menit, periode sibuk dan sepi serta baseline 5xx pada jendela sebanding. Jangan mengakses produksi untuk percobaan. Usulan 100 permintaan nyata per lima menit perlu divalidasi. Bila layanan hanya menerima 50 per jendela, pilih calon lain atau sahkan metode sampel yang memadai sebelum cutover. Tanpa bukti cukup, catat blocker pilot. Simulasi tetap dapat berlangsung bila rubrik dan baseline operator tersedia.
+Gunakan lab lokal terisolasi dengan `approval-api` HTTP stateless sintetis, PostgreSQL berisi data dummy dan generator trafik sintetis. Jangan mengakses produksi. B01 dapat dimulai tanpa data ERP atau kehadiran operator.
 
-QA menyiapkan pasangan insiden pada layanan setara dengan variasi nama, nomor revisi dan data. Gunakan sedikitnya empat jenis, yaitu kegagalan readiness, fungsi bisnis gagal walau siap, ACK belum pasti dan data trafik usang. Profil estimasi penerimaan memakai lima operator independen dengan empat pasangan masing-masing (20 percobaan Mandor dan 20 pembanding). Satu kegagalan dari 20 menghasilkan 95%. Bekukan jumlah dan pembagian peserta sebelum pengukuran. Bila profil berubah, laporkan penyebut aktual dan kalibrasi ulang biaya tanpa mengubah ambang KPI. Seimbangkan urutan alat semaksimal mungkin. Tetapkan batas waktu yang sama sebelum membuka kasus. Baseline awal untuk M0b bisa memakai satu operator dan harus diberi label eksploratif. Bandingkan ulang pada T29 dengan pasangan baru agar ingatan dan perubahan proses tidak menguntungkan salah satu alat.
+Catat [profil lab](../../engineering/scp-0059-b01.md), versi komponen, parameter beban dan cara menyiapkan, menjalankan ulang serta menghentikan percobaan. Ulangi dengan konfigurasi dan data awal yang sama. Cocokkan jumlah permintaan, respons dan 5xx dengan catatan klien per jendela lima menit. Pisahkan probe. Catat latensi, kegagalan, selisih, cakupan dan batas interpretasi. Jangan mencatat rahasia, isi permintaan atau identitas pribadi. Tahan AC-1 bila isolasi atau pengulangan belum terbukti.
 
-Catat ID peserta samaran, jenis, varian, urutan, waktu mulai, waktu identifikasi, diagnosis, persetujuan dan pulih jika relevan, bantuan, SSH, timeout serta tindakan. Tindakan berbahaya mencakup melepas port dengan status tidak pasti atau memulihkan ke skema yang tidak kompatibel. QA menyimpan kunci jawaban terpisah. Ikuti definisi penyebut, median dan kegagalan di [PRD §01](../../prd.md#01-hasil-yang-ingin-dicapai). Jangan menyimpan log pengguna atau kredensial.
+Pada M3, SCP-0041 B06 memerlukan keputusan pemilik ERP atas API HTTP stateless berisiko rendah, histogram permintaan nyata per lima menit saat sibuk dan sepi, baseline 5xx yang sebanding dan kecukupan sampel. Tahan B07 bila bukti atau izin belum lengkap. Trafik sintetis dan probe tidak dihitung sebagai sampel nyata. Lihat [prosedur pilot](0007-pilot-internal/index.md).
+
+### B02 · Protokol sebelum pengukuran manusia
+
+QA mengesahkan versi protokol dan menyimpan kunci di luar materi peserta. Catat bukti pengesahan sebelum B03. Draf atau keputusan agen tidak membuktikan pengesahan QA.
+
+QA menyiapkan pasangan insiden pada layanan setara dengan variasi nama, nomor revisi dan data. Gunakan sedikitnya empat jenis, yaitu kegagalan readiness, fungsi bisnis gagal walau siap, ACK belum pasti dan data trafik usang. Profil estimasi penerimaan memakai lima operator independen dengan empat pasangan masing-masing (20 percobaan Mandor dan 20 pembanding). Satu kegagalan dari 20 menghasilkan 95%. Bekukan jumlah dan pembagian peserta sebelum pengukuran. Bila profil berubah, laporkan penyebut aktual dan kalibrasi ulang biaya tanpa mengubah ambang KPI. Seimbangkan urutan alat semaksimal mungkin. Tetapkan batas waktu yang sama sebelum membuka kasus. Bandingkan ulang pada T29 dengan pasangan baru agar ingatan dan perubahan proses tidak menguntungkan salah satu alat.
+
+### B03 · Baseline eksploratif
+
+Ukur proses saat ini di lab dengan minimal satu operator manusia independen yang tidak membangun fitur dan belum melihat prototipe. Agen dan skrip tidak dapat menggantikan peserta. Tanpa sesi sah, tahan B03 dan M0b. Beri label eksploratif pada hasil.
+
+QA menyimpan kunci, rincian insiden dan jawaban peserta di luar Git dan percakapan. Bagikan hanya rekap tersanitasi dan referensi bukti tanpa isi jawaban. Ikuti [rencana sesi M0](../../engineering/scp-0059-b01.md#rencana-sesi-m0) untuk pembanding.
+
+Dalam register QA terbatas, catat ID peserta samaran, jenis, varian, urutan, waktu mulai, waktu identifikasi, diagnosis, persetujuan dan pulih jika relevan, bantuan, SSH, timeout serta tindakan. Tindakan berbahaya mencakup melepas port dengan status tidak pasti atau memulihkan ke skema yang tidak kompatibel. QA menyimpan kunci jawaban terpisah. Ikuti definisi penyebut, median dan kegagalan di [PRD §01](../../prd.md#01-hasil-yang-ingin-dicapai). Jangan menyimpan log pengguna atau kredensial.
 
 **Critical test scenarios**
 
-- AC-1 · Bandingkan 50 permintaan nyata dan 1.000 sampel sintetis. Hanya seri nyata masuk keputusan sampel pengguna.
+- AC-1 · Jalankan ulang beban yang sama. Periksa hitungan klien, pisahkan probe dan buktikan bahwa 1.000 permintaan sintetis menyumbang nol permintaan pengguna nyata.
 - AC-2 · Tukar urutan alat dan pastikan rubrik, tenggat dan tingkat kesulitan tetap sama.
 - AC-3 · Pertahankan percobaan timeout dalam penyebut. Tanpa pasangan benar, tandai hasil belum terukur.
 
@@ -52,13 +66,13 @@ Estimasi dalam hari orang untuk satu pelaksana. Setiap hasil adalah prasyarat tu
 
 | ID | Prasyarat | Pekerjaan | Bukti selesai | AC | HO |
 | --- | --- | --- | --- | --- | --- |
-| B01 | Profil dan operator | Tinjau calon API dan histogram trafik | profil tersanitasi dan keputusan sampel | AC-1 | 1 |
-| B02 | B01 | Bekukan rubrik dan pasangan insiden | kunci jawaban, jenis dan batas waktu | AC-2 | 1 |
-| B03 | B02 | Ukur cara kerja saat ini | register baseline per percobaan | AC-3 | 1 |
+| B01 | Lab lokal terisolasi | Ukur trafik sintetis di lab lokal terisolasi | profil, prosedur ulang dan hasil trafik sintetis | AC-1 | 1 |
+| B02 | B01 | Bekukan rubrik dan pasangan insiden | protokol beku, kunci QA terpisah dan tenggat | AC-2 | 1 |
+| B03 | B02 | Ukur proses saat ini bersama operator manusia independen | register eksploratif per percobaan | AC-3 | 1 |
 
 ## Consequences
 
-Sesi operator dan data agregat memerlukan koordinasi. Catat waktu tunggu terpisah.
+Pengesahan QA dan sesi operator memerlukan koordinasi. Catat waktu tunggu terpisah.
 
 ## Follow-up
 

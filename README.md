@@ -123,11 +123,11 @@ Untuk uji coba internal (*pilot*), tim dapat memakai sistem build yang sudah ada
 
 | Tahap | Target selesai | Hasil yang ingin dibuktikan |
 | --- | ---: | --- |
-| M0 · Pengukuran awal dan kompatibilitas | Minggu 6 | Ukur waktu diagnosis saat ini, nilai trafik calon pilot, dan uji Kiri, Pingora, Angular serta SDK. |
+| M0 · Pengukuran awal dan kompatibilitas | Minggu 6 | Ukur proses diagnosis saat ini bersama operator independen di lab sintetis dan uji Kiri, Pingora, Angular serta SDK. |
 | M0b · Prototipe diagnosis | Minggu 7 | Operator mengenali revisi bermasalah dan memilih tindakan aman di lab dengan satu Gateway dan dua Worker. |
 | M1 · Demo privat | Minggu 29 | Daftarkan dua Worker, periksa instalasi dengan `doctor`, dan bedakan `Running` dari `Ready`. |
 | M2 · Rilis HTTPS | Minggu 56 | Rilis dua salinan melalui Console dan CLI. Cocokkan trafik per revisi, hasil uji bisnis, dan pilihan pemulihan. |
-| M3 · Pilot internal | Minggu 91 | Lengkapi Website dan Docs. Uji pemulihan, 26 skenario dan 10 indikator sebelum mengalihkan satu API ERP berisiko rendah. |
+| M3 · Pilot internal | Minggu 91 | Lengkapi Website dan Docs. Uji pemulihan, 26 skenario dan 10 indikator. Validasi sampel nyata dan izin pemilik sebelum mengalihkan satu API ERP berisiko rendah. |
 | M4 · Keputusan produksi v1 | Minggu 117 | Uji 30 skenario, 10 indikator, kinerja, stabilitas 24 jam, pemulihan data, dan migrasi balik pada satu kandidat. |
 
 ### Target keberhasilan pilot
@@ -161,4 +161,4 @@ Waktu instalasi dari VM kosong sampai HTTPS pertama diukur terpisah, termasuk wa
 | Cara setiap kebutuhan akan diuji | [Peta kebutuhan dan skenario penerimaan](docs/plan/traceability.md) |
 | Status terbaru dan pekerjaan berikutnya | [Catatan progres](docs/plan/progress.md) |
 
-Pekerjaan pertama yang direncanakan adalah [mengukur waktu diagnosis awal dan memilih calon pilot](docs/specs/_root/0011-baseline-diagnosis.md). Eksperimen teknis dimulai dengan [pemulihan aplikasi pada Worker Linux](docs/specs/mandor-runtime-kiri/0001-pemulihan-linux.md). Setelah pengukuran awal tersedia dan ketiga uji kompatibilitas lulus, tim dapat [menguji prototipe diagnosis di lab](docs/specs/_root/0012-prototipe-diagnosis.md).
+Untuk [baseline diagnosis](docs/specs/_root/0011-baseline-diagnosis.md), gunakan lab lokal terisolasi dengan `approval-api` sintetis, PostgreSQL dummy dan generator trafik sintetis tanpa akses produksi. B01 dapat dimulai tanpa data ERP atau kehadiran operator. B02 memerlukan pembekuan rubrik, kasus tersamar dan tenggat oleh QA dengan kunci jawaban terpisah. B03 memerlukan minimal satu operator manusia independen yang menjalankan proses saat ini sebelum melihat prototipe. Setelah baseline dan ketiga uji kompatibilitas lulus, tim dapat [menguji prototipe diagnosis di lab](docs/specs/_root/0012-prototipe-diagnosis.md).
