@@ -6,9 +6,9 @@ Percobaan ini menjalankan Pingora dengan OpenSSL di container Linux Kiri. Perset
 
 ## Hasil 28 Desember 2026
 
-Putaran 11.32.47 sampai 11.37.54 UTC memakai Linux aarch64 6.18.58, Pingora 0.9.1 dan OpenSSL 3.0.22. Klien memeriksa 15.000 respons per nama. Tiap nama mencakup 300 respons pada socket lama, 1.200 HTTP baru, 6.000 TLS 1.2 baru dan 7.500 TLS 1.3 baru. Semua cocok, termasuk dua permintaan A yang beririsan dengan aktivasi. B mempertahankan sidik sertifikat awal. Seluruh kasus penolakan dan 12 pemulihan sesuai tabel di bawah.
+Putaran 11.41.57 sampai 11.47.03 UTC memakai Linux aarch64 6.18.58, Pingora 0.9.1 dan OpenSSL 3.0.22. Klien memeriksa 15.000 respons per nama. Tiap nama mencakup 300 respons pada socket lama, 1.200 HTTP baru, 6.000 TLS 1.2 baru dan 7.500 TLS 1.3 baru. Semua cocok, termasuk tiga permintaan A yang beririsan dengan aktivasi. B mempertahankan sidik sertifikat awal. Seluruh kasus penolakan dan 12 pemulihan sesuai tabel di bawah.
 
-Jadwal 100 permintaan per detik menghasilkan 30.000 respons dalam 300,0411 detik, setara 99,99 per detik. Keterlambatan mulai maksimum mencapai 2.968,68 ms. Bukti ini tidak menjamin laju aktual seragam pada setiap detik. Hasil mendukung percobaan kompatibilitas M0 pada profil ini. Pengukuran NFR tetap terpisah.
+Jadwal 100 permintaan per detik menghasilkan 30.000 respons dalam 300,0447 detik, setara 99,99 per detik. Keterlambatan mulai maksimum mencapai 136,16 ms. Bukti ini tidak menjamin laju aktual seragam pada setiap detik. Hasil mendukung percobaan kompatibilitas M0 pada profil ini. Pengukuran NFR tetap terpisah.
 
 ## Cara mengulang
 
@@ -38,7 +38,7 @@ Setiap putaran memakai `--network none`, tanpa publikasi port atau mount direkto
 | B04 · AC-2, AC-3 | Untuk dua urutan kedatangan, kirim SIGKILL sebelum dan sesudah penulisan penanda, pertukaran referensi memori dan ACK. Setiap kasus dimulai dari v1. Setelah menerima satu bagian saja, Gateway tetap harus melayani v1. |
 | B05 · AC-3 | Cocokkan penanda dengan hasil klien, keadaan aktif dan ACK setelah pengiriman ulang identik. Gateway harus gagal memulai layanan ketika isi snapshot berubah atau penanda hilang. |
 
-Pengukuran B02 memakai jam monoton. `counts` menghitung respons yang cocok menurut domain, revisi dan jenis koneksi. `held` menandai socket lama. `max_lag_ms` adalah selisih terburuk dari waktu mulai yang dijadwalkan. `crossing` menghitung permintaan A baru yang beririsan dengan jendela pengiriman sampai ACK. Pada jendela itu hanya pasangan v1 atau v2 yang lengkap diterima. Setiap permintaan A baru yang mulai sesudah ACK wajib memakai v2. Semua permintaan B dan kedua socket lama mempertahankan v1. Waktu tunggu, kegagalan socket atau respons yang keliru menggagalkan putaran.
+Pengukuran B02 memakai jam monoton. `counts` menghitung respons yang cocok menurut domain, revisi dan jenis koneksi. `held` menandai socket lama. Tiap socket lama memiliki satu pekerja dan klien memastikan waktu permintaannya tidak bertumpang tindih. `fresh_tls` menghitung koneksi TLS baru yang selesai sebelum pengiriman atau mulai setelah ACK. Setiap domain wajib memiliki sampel TLS 1.2 dan 1.3 pada kedua periode. `max_lag_ms` adalah selisih terburuk dari waktu mulai yang dijadwalkan. `crossing` menghitung permintaan A baru yang beririsan dengan jendela pengiriman sampai ACK. Pada jendela itu hanya pasangan v1 atau v2 yang lengkap diterima. Setiap permintaan A baru yang mulai sesudah ACK wajib memakai v2. Semua permintaan B dan kedua socket lama mempertahankan v1. Waktu tunggu, kegagalan socket atau respons yang keliru menggagalkan putaran.
 
 ## Matriks pemulihan T10
 

@@ -245,3 +245,11 @@ Setiap tautan membuka spec utama. Untuk keputusan besar, bagian Rationale menuju
 ### 2026-12-28T18:38:38+0700 · M0 · SCP-0002 · B02 sampai B05 dan verifikasi · selesai
 
 - [Verifikasi AC-1 sampai AC-3](../scope/index/SCP-0002/development-report.md) mencakup 30.000 permintaan, penolakan TLS, 12 penghentian proses dan dua kegagalan startup yang diharapkan. Laju rata-rata 99,986 per detik dengan jeda penjadwalan hingga 2.968,68 ms. Berikutnya review independen dan pengulangan oleh Tester.
+
+### 2026-12-28T18:40:59+0700 · M0 · SCP-0002 · review · perbaikan
+
+- [BUG-001](../scope/index/SCP-0002/bugs/BUG-001.md) menahan kelulusan. Ulangi pengujian setelah klien menjamin satu pembaca per socket dan memeriksa cakupan handshake di luar jendela aktivasi.
+
+### 2026-12-28T18:47:19+0700 · M0 · SCP-0002 · verifikasi ulang
+
+- [Perbaikan klien dan pengulangan](../scope/index/SCP-0002/development-report.md) memenuhi delapan kelompok handshake dan semua batas penghentian. Jeda penjadwalan terbesar 136,16 ms. Lanjutkan review ulang sebelum tes independen.

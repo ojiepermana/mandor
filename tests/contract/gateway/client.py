@@ -6,6 +6,7 @@ import os
 from collections import Counter
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, closing
 import socket
 import ssl
 import sys
@@ -120,11 +121,16 @@ def sample(name, version, conn):
 
 
 def load(seconds, fingerprints):
-    held = [Connection(name, VERSIONS[i]) for i, name in enumerate(NAMES)]
     counts = Counter()
     total = seconds * 100
     samples = []
-    with ThreadPoolExecutor(max_workers=12) as pool:
+    with ExitStack() as stack:
+        held = [stack.enter_context(closing(Connection(name, VERSIONS[i])))
+                for i, name in enumerate(NAMES)]
+        # One worker per held socket keeps each HTTP/1.1 round trip serial.
+        # sample() timestamps the actual start after any queueing delay.
+        workers = [stack.enter_context(ThreadPoolExecutor(max_workers=1)) for _ in held]
+        pool = stack.enter_context(ThreadPoolExecutor(max_workers=10))
         started = time.monotonic_ns()
         for i in range(total):
             # Keep scheduling work while the Manager stages and commits changes.
@@ -138,7 +144,8 @@ def load(seconds, fingerprints):
             conn = held[index] if slot == 0 else None
             version = None if slot % 10 == 0 else VERSIONS[slot % 2]
             kind = "held" if conn else version or "http"
-            task = pool.submit(sample, name, version, conn)
+            executor = workers[index] if conn else pool
+            task = executor.submit(sample, name, version, conn)
             samples.append((task, target, name, kind))
     time.sleep(max(0, seconds - (time.monotonic_ns() - started) / 1e9))
     elapsed = (time.monotonic_ns() - started) / 1e9
@@ -146,12 +153,22 @@ def load(seconds, fingerprints):
     assert all(reply["version"] == 2 for reply in replies)
     change = replies[0]
     crossing = max_lag = 0
+    last_held = {}
+    fresh_tls = Counter()
     for task, target, name, kind in samples:
         sent, received, result = task.result()
         max_lag = max(max_lag, sent - target)
-        if name == "b.test" or kind == "held" or received < change["sent_ns"]:
+        before = received < change["sent_ns"]
+        after = sent >= change["ack_ns"]
+        if kind == "held":
+            assert sent >= last_held.get(name, 0), (name, "overlapping requests")
+            last_held[name] = received
+        elif kind in VERSIONS and (before or after):
+            phase = "before" if before else "after"
+            fresh_tls[f"{name} {phase} {kind}"] += 1
+        if name == "b.test" or kind == "held" or before:
             revision = 1
-        elif sent >= change["ack_ns"]:
+        elif after:
             revision = 2
         else:
             # The request can straddle the commit. Still reject a mixed pair.
@@ -164,11 +181,13 @@ def load(seconds, fingerprints):
         counts[f"{name} v{revision} {kind}"] += 1
     assert elapsed < seconds + 1 and sum(counts.values()) == total, elapsed
     assert counts["a.test v1 held"] == counts["b.test v1 held"] == seconds
-    assert all(counts[f"a.test v2 {v}"] for v in VERSIONS)
-    for conn in held:
-        conn.close()
+    for name in NAMES:
+        for phase in ("before", "after"):
+            for version in VERSIONS:
+                assert fresh_tls[f"{name} {phase} {version}"], (name, phase, version)
     return dict(requests=total, elapsed_s=round(elapsed, 4), max_lag_ms=round(max_lag / 1e6, 2),
-                crossing=crossing, held_ports=[c.peer["source_port"] for c in held], counts=counts)
+                crossing=crossing, held_ports=[c.peer["source_port"] for c in held],
+                counts=counts, fresh_tls=fresh_tls)
 
 
 def main():

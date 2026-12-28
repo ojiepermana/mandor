@@ -13,11 +13,11 @@ Verifikasi Leader pada 28 Desember 2026 pukul 11.30.46 UTC dengan `LAB_NAME=mand
 
 Setiap putaran membuat CA dan sertifikat sementara baru. Bandingkan sidik sebelum dan sesudah aktivasi dalam putaran yang sama.
 
-## B02 sampai B05
+## B02 sampai B05 pada 4a6ea84
 
 Basis diperbarui secara fast forward ke 9cfbfa0 setelah percobaan web diterbitkan. Tidak ada perubahan sumber Gateway dari pembaruan itu. Docker Buildx menjalankan pemeriksaan format, Clippy dengan peringatan sebagai kesalahan, build dan satu tes unit. Build Linux berhasil setelah menyediakan CMake di image build.
 
-`LAB_NAME=mandor-scp0002-dev ./lab.sh full` keluar 0. Leader memantau log Docker secara langsung, membandingkan dengan [20 peristiwa](../../../../tests/contract/gateway/evidence.jsonl) dan memeriksa ulang jumlah serta pasangan hasil. Pengulangan `LAB_NAME=mandor-scp0002-verify ./lab.sh smoke` keluar 0 setelah pembaruan basis.
+`LAB_NAME=mandor-scp0002-dev ./lab.sh full` keluar 0. Leader memantau log Docker secara langsung, membandingkan dengan 20 peristiwa pada revisi awal dan memeriksa ulang jumlah serta pasangan hasil. Pengulangan `LAB_NAME=mandor-scp0002-verify ./lab.sh smoke` keluar 0 setelah pembaruan basis.
 
 | Kriteria | Hasil verifikasi runtime |
 | --- | --- |
@@ -26,3 +26,9 @@ Basis diperbarui secara fast forward ke 9cfbfa0 setelah percobaan web diterbitka
 | AC-3 | Enam titik penghentian untuk masing-masing dari dua urutan pengiriman menghasilkan dua pemulihan v1 dan sepuluh v2. B mempertahankan v1. Semua ACK ulang cocok dengan penanda dan klien. Snapshot rusak atau penanda hilang mencegah Gateway mulai. |
 
 Jadwal beban 100 permintaan per detik menghasilkan rata-rata 99,986 per detik. Keterlambatan awal permintaan maksimum 2.968,68 ms membatasi interpretasi laju tiap detik. Angka ini bukan pengukuran kapasitas produksi.
+
+## Verifikasi ulang setelah BUG-001
+
+Sesi fix02 (gpt-6.3-astra high, dikonfirmasi Codex) memisahkan pekerja untuk tiap koneksi lama. Build, smoke dan full keluar 0. Leader membandingkan keluaran Docker dengan [bukti akhir](../../../../tests/contract/gateway/evidence.jsonl). Dari 30.000 permintaan dalam 300,0447 detik, masing-masing nama mempertahankan 300 respons melalui satu socket dan menerima 13.500 handshake baru. Tiga permintaan baru A beririsan dengan perubahan. Jeda penjadwalan maksimum 136,16 ms.
+
+Untuk setiap nama, 1.200 handshake TLS 1.2 dan 1.499 TLS 1.3 selesai sebelum perubahan. Sebanyak 4.799 dan 5.999 lainnya dimulai setelah ACK. Semua kelompok terisi tanpa mengandalkan sampel saat aktivasi. Hasil penolakan, dua belas pemulihan dan dua kegagalan startup sesuai dengan putaran awal.
