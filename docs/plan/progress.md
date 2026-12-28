@@ -21,7 +21,7 @@
 
 Spesifikasi baru terakhir adalah [SCP-0060](../specs/_root/0012-prototipe-diagnosis.md). Gerbang akhir tetap [SCP-0051](../specs/_root/0010-rilis-produksi/index.md). Matriks web [SCP-0003 selesai](../scope/index/SCP-0003/final-report.md). Penerimaan produk masih terbuka.
 
-Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) setelah menerima profil lab dan keputusan pemilik ERP. Rekam pembanding sebelum operator melihat prototipe. SCP-0001 dan SCP-0002 menunggu lab privat. Izin lab lokal hanya berlaku bagi matriks web. Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
+Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) setelah menerima profil lab dan keputusan pemilik ERP. Rekam pembanding sebelum operator melihat prototipe. SCP-0001 menunggu lab privat. SCP-0002 telah mendapat izin lab lokal dan menunggu tinjauan independen. Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
 
 | Gerbang | Scope | Tugas | HO tambahan | Minggu selesai realistis |
 | --- | ---: | ---: | ---: | ---: |
@@ -224,3 +224,24 @@ Setiap tautan membuka spec utama. Untuk keputusan besar, bagian Rationale menuju
 - Keputusan dan hambatan — Catatan SCP-0059 tetap lokal. Izin push hanya mencakup SCP-0003 dan progres bersama.
 - Waktu — Rencana 6 HO, realisasi dan waktu tunggu belum diukur.
 - Berikutnya — Koordinator menunggu bukti profil dan keputusan ERP untuk SCP-0059 B01. M0b tetap tertahan.
+
+### 2026-12-28T18:22:22+0700 · M0 · SCP-0002 · B01 · berjalan
+
+- Izin lab lokal dikonfirmasi. Pemeriksaan Linux aarch64 dengan jaringan terisolasi berhasil. AC masih terbuka. Rencana 7 HO, realisasi belum diukur.
+- Berikutnya rekam versi serta identitas kedua backend dari sisi klien.
+
+### 2026-12-28T18:27:06+0700 · M0 · SCP-0002 · B01 · persiapan build
+
+- Cargo.lock merekam Pingora 0.9.1. Clippy di host keluar 101 karena CMake tidak tersedia. Build dan lint dipindahkan ke lingkungan Linux yang menyertakan CMake. Belum ada hasil trafik.
+
+### 2026-12-28T18:31:01+0700 · M0 · SCP-0002 · B01 · selesai
+
+- [Enam respons 200](../scope/index/SCP-0002/development-report.md#b01) dari dua backend, diperiksa ulang secara terpisah. Pemeriksaan antarmuka lab hanya menghitung perangkat jaringan. Berikutnya B02 untuk kontinuitas AC-1.
+
+### 2026-12-28T18:31:36+0700 · M0 · SCP-0002 · B02 · kalibrasi
+
+- Klien berurutan memerlukan sekitar 13 detik untuk 500 permintaan. Percobaan itu gagal mencapai target. Klien menjadwalkan permintaan setiap 10 ms dengan 12 thread, tetap memeriksa setiap respons. Tunggu hasil lima menit sebelum menilai AC-1.
+
+### 2026-12-28T18:38:38+0700 · M0 · SCP-0002 · B02 sampai B05 dan verifikasi · selesai
+
+- [Verifikasi AC-1 sampai AC-3](../scope/index/SCP-0002/development-report.md) mencakup 30.000 permintaan, penolakan TLS, 12 penghentian proses dan dua kegagalan startup yang diharapkan. Laju rata-rata 99,986 per detik dengan jeda penjadwalan hingga 2.968,68 ms. Berikutnya review independen dan pengulangan oleh Tester.

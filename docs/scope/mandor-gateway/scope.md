@@ -30,11 +30,11 @@ Menguji isolasi domain serta kesinambungan koneksi.
 `SCP-0002` · M0 · P0 · Dependensi tanpa pendahulu · PRD 14, 15, 32, GW-01, GW-02, TLS-01 · Area sasaran `crates/mandor-gateway/`, `tests/contract/` · Needs spec: yes
 
 - [x] Design it (spec): `/architect SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif` · [docs/specs/mandor-gateway/0001-rotasi-dua-domain.md](../../specs/mandor-gateway/0001-rotasi-dua-domain.md)
-- [ ] Build it: `/develop SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
-  - [ ] Identitas backend, sidik sertifikat dan kontinuitas koneksi A dan B (AC-1)
-  - [ ] Matriks penolakan TLS dan crash pada kedua urutan kedatangan (AC-2)
-  - [ ] Kecocokan pasangan aktif dengan ACK setelah restart (AC-3)
-- [ ] Verify it: `/check verify SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
+- [x] Build it: `/develop SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
+  - [x] Identitas backend, sidik sertifikat dan kontinuitas koneksi A dan B (AC-1)
+  - [x] Matriks penolakan TLS dan crash pada kedua urutan kedatangan (AC-2)
+  - [x] Kecocokan pasangan aktif dengan ACK setelah restart (AC-3)
+- [x] Verify it: `/check verify SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
 - [ ] Test it: `/test SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
 - [ ] Review it: `/check review SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
 - [ ] Document it: `/document SCP-0002 Mengganti sertifikat satu dari dua domain saat trafik aktif`
