@@ -1,0 +1,11 @@
+{
+  "targets": [
+    {
+      "input": "openapi.yaml",
+      "output": "generated",
+      "mode": "standalone",
+      "clientName": "Mandor",
+      "splitByDomain": false
+    }
+  ]
+}

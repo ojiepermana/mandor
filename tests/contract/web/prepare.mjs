@@ -17,14 +17,16 @@ import { provideRouter, RouterOutlet } from '@angular/router';
 import { ${shell}, provide${shell} } from '@ojiepermana/angular/layout/shell/${admin ? 'app' : 'web'}';
 import { PageComponent, PageContentComponent } from '@ojiepermana/angular/layout/page';
 import { DEFAULT_THEME_MODE } from '@ojiepermana/angular/theme/styles';
-${admin ? "import { Controls } from '../controls';" : ''}
+${admin ? `import { Controls } from '../controls';
+import { labDiagnosis, labHttp } from '../client';` : ''}
 
 @Component({
   imports: [PageComponent, PageContentComponent${admin ? ', Controls' : ''}],
-  template: '<Page><PageContent>Mandor ${page} {{ mode }}${admin ? '<lab-controls />' : ''}</PageContent></Page>'
+  template: '<Page><PageContent>Mandor ${page} {{ mode }}${admin ? '<p>{{ diagnosis }}</p><lab-controls />' : ''}</PageContent></Page>'
 })
 class Home {
   mode = DEFAULT_THEME_MODE;
+  ${admin ? 'diagnosis = labDiagnosis();' : ''}
 }
 
 @Component({
@@ -34,7 +36,7 @@ class Home {
 })
 export class App {}
 
-export const config = { providers: [provide${shell}(), provideRouter([{ path: '', component: Home }])] };`);
+export const config = { providers: [provide${shell}(), ${admin ? 'labHttp, ' : ''}provideRouter([{ path: '', component: Home }])] };`);
   const options = {
     browser: name + '/main.ts',
     index: name + '/index.html',

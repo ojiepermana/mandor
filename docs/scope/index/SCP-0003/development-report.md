@@ -35,3 +35,17 @@ Ekspor publik terkonfirmasi melalui manifest terpasang untuk layout/shell/app, l
 ## B02
 
 Pada 2026-12-28T11:24:24Z sampai 11:24:33Z, Leader menguji salinan bersih. `bun install --frozen-lockfile --ignore-scripts`, `node prepare.mjs`, lalu `ng build <target> --progress=false` untuk website, docs dan console keluar 0. Output optimasi aktif. Uji tambahan `node prepare.mjs --render-console` dan build Console keluar 0, satu rute statis. HTML memuat nama dan shell masing masing serta kedua jenis grafik di Console. `npm ls --all` dan `cmp bun.lock /fixture/bun.lock` keluar 0. AC-1 lulus pada fixture B02. Periksa kembali sesudah integrasi SDK.
+
+## B03
+
+Leader menjalankan `ng generate @ojiepermana/angular:sdk --config sdk.config.json` dua kali dalam salinan Linux B02. Direktori pertama dipindah sebelum putaran kedua. Masing masing memuat 26 berkas termasuk manifest. `diff -r first generated` tidak menghasilkan perbedaan. `tsc --noEmit --strict --target ES2022 --module preserve --experimentalDecorators --ignoreConfig generated/public-api.ts` keluar 0 tanpa melewati pemeriksaan deklarasi. BaseService menginjeksi HttpClient. DeploymentsService menyediakan listDeployments dan createDeployment. Diagnosis mempertahankan observed_at sebagai string, Deployment memuat traffic numerik dan stale boolean. Fixture OpenAPI 3.0.3 mencakup respons 200 dengan nol dan status usang, 503 dengan Problem serta 202 dengan Operation.
+
+Pada 11:26:06 UTC, build prerender Console dengan client.ts dan keluaran kedua mencetak `STALE 0 true 202 sample 503 true` di HTML. Backend uji HttpClient memeriksa dua GET dan satu POST sintetis, tanpa akses Manager.
+
+## B04
+
+Dalam salinan terpisah, Leader mengganti listDeployments menjadi browseDeployments lalu menjalankan skematik. Diff mendeteksi perubahan nama berkas fungsi, layanan, izin, public-api dan manifest. Simulasi registry tidak tersedia menghentikan resolusi. Simulasi tag 23.0.0 melaporkan perubahan peer @angular/core dari >=22.3.0 <23.0.0 ke ^23. Versi tersebut hanya data simulasi. Lockfile awal tetap identik.
+
+Pemeriksaan awal mencari stats.json dan gagal karena Angular memisahkan browser-stats.json dan server-stats.json. Setelah membaca kedua graf, Leader menemukan nol input client.ts atau generated/ di Website dan Docs. Console memuat keduanya. String rute privat hanya ada dalam JavaScript Console. Simulasi manifest 22.3.40 dengan lock 22.3.41 ditolak Bun dengan pesan lockfile beku. Perbandingan lock sesudahnya tetap cocok.
+
+Pada salinan lain, `node sdk.mjs` menghasilkan SHA256 `8fc4e80975fc38dd6dc2f165ce32d0dc8ca73e3da14dbb8cab5621d90bdc38c1` dua kali. Pemeriksaan tambahan dengan operationId otherList menghasilkan kegagalan yang diharapkan, SDK berubah. Gunakan model DeploymentList bernama dan origin sintetis https://mandor.invalid agar pemeriksaan URL dan tipe klien tidak bergantung pada normalisasi SSR.

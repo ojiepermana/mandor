@@ -1,0 +1,74 @@
+openapi: 3.0.3
+info:
+  title: Mandor lab
+  version: 0.0.1
+paths:
+  /lab/private/deployments:
+    get:
+      operationId: listDeployments
+      tags: [Deployments]
+      responses:
+        '200':
+          description: Daftar deployment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeploymentList' }
+              example:
+                items:
+                  - traffic: 0
+                    stale: true
+                    diagnosis:
+                      code: STALE
+                      evidence: [sample]
+                      next_action: refresh
+                      observed_at: '2026-01-01T00:00:00Z'
+        '503':
+          description: Sumber sementara tidak tersedia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    post:
+      operationId: createDeployment
+      tags: [Deployments]
+      responses:
+        '202':
+          description: Aksi diterima
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Operation' }
+components:
+  schemas:
+    DeploymentList:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Deployment' } }
+    Deployment:
+      type: object
+      required: [traffic, stale, diagnosis]
+      properties:
+        traffic: { type: integer }
+        stale: { type: boolean }
+        diagnosis: { $ref: '#/components/schemas/Diagnosis' }
+    Diagnosis:
+      type: object
+      required: [code, evidence, next_action, observed_at]
+      properties:
+        code: { type: string }
+        evidence: { type: array, items: { type: string } }
+        next_action: { type: string }
+        observed_at: { type: string, format: date-time }
+    Problem:
+      type: object
+      required: [code, message, request_id, retryable, field_errors]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        request_id: { type: string }
+        retryable: { type: boolean }
+        field_errors: { type: object, additionalProperties: { type: string } }
+    Operation:
+      type: object
+      required: [operation_id]
+      properties:
+        operation_id: { type: string }
