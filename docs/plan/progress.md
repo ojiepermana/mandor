@@ -1,6 +1,6 @@
 # Progres Mandor
 
-**PRD v1.2 · Persiapan baseline M0 sedang berjalan. Kode produk belum dibuat.** Persetujuan mencakup arah produk dan penyesuaian rencana. Semua angka kinerja masih berupa target. Evaluasi Kiri SCP-0001 dimulai di VM lokal. Matriks Gateway SCP-0002 dan web SCP-0003 lulus di lab lokal. Penerimaan produk dan klaim 10× masih menunggu bukti.
+**PRD v1.2 · Persiapan baseline M0 sedang berjalan. Kode produk belum dibuat.** Persetujuan mencakup arah produk dan penyesuaian rencana. Semua angka kinerja masih berupa target. Matriks Kiri SCP-0001, Gateway SCP-0002 dan web SCP-0003 lulus di lab lokal. Penerimaan produk dan klaim 10× masih menunggu bukti.
 
 [PRD](../prd.md) · [Indeks scope](../scope/index.md) · [Urutan kerja](development-plan.md) · [Jadwal](timeline.md) · [Peta penerimaan](traceability.md) · [Daftar spec](#daftar-keputusan-desain)
 
@@ -10,7 +10,7 @@
 | --- | --- |
 | Produk | Diagnosis operator menjadi hasil utama. DX-01 mengukur enam KPI operator bersama empat KPI teknis. DX-02 memisahkan waktu instalasi dari rilis. Dukungan v1 dibatasi pada HTTP stateless. |
 | Cakupan | 60 ID stabil. Dari 53 scope aktif, 43 masuk P0 dan 10 masuk P1. Tujuh usulan P2 tetap di luar jadwal. SCP-0059 dan SCP-0060 ditempatkan sebelum fondasi. |
-| Desain | 53 spesifikasi dengan 159 AC dan 277 tugas, didukung 9 berkas alasan. 21 dokumen scope. Spec SCP-0002 dan SCP-0003 berstatus Accepted. |
+| Desain | 53 spesifikasi dengan 159 AC dan 277 tugas, didukung 9 berkas alasan. 21 dokumen scope. Spec SCP-0001, SCP-0002 dan SCP-0003 berstatus Accepted. |
 | Integrasi | Bukti per revisi, uji baca, diagnosis otomatis dan status rollback menghubungkan Gateway, Manager, CLI dan Console. Penerbitan per grup dan aktivasi rute bersama TLS diuji saat proses mati dan layanan lain berubah. |
 | Koreksi sebelumnya | Pertahankan [sembilan perbaikan](traceability.md#sembilan-perbaikan-yang-disetujui), termasuk ACK hilang, konflik reservasi, epoch eksternal, sampel nyata, satu kandidat, HEAD, pemilik token, CA dan akhir jendela drain. |
 | Penerimaan | 93 ID kebutuhan eksplisit dan 20 kontrol tanpa ID. M3 memerlukan 26 kasus dan 10 KPI. M4 mengulangnya, menambah T17–T20, enam NFR, latihan pemulihan dan soak 24 jam. |
@@ -21,7 +21,7 @@
 
 Spesifikasi baru terakhir adalah [SCP-0060](../specs/_root/0012-prototipe-diagnosis.md). Gerbang akhir tetap [SCP-0051](../specs/_root/0010-rilis-produksi/index.md). Matriks web [SCP-0003 selesai](../scope/index/SCP-0003/final-report.md). Penerimaan produk masih terbuka.
 
-Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) setelah menerima profil lab dan keputusan pemilik ERP. Rekam pembanding sebelum operator melihat prototipe. SCP-0001 menunggu penutupan dokumentasi setelah uji independen lulus. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
+Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) setelah menerima profil lab dan keputusan pemilik ERP. Rekam pembanding sebelum operator melihat prototipe. [SCP-0001 selesai](../scope/index/SCP-0001/final-report.md) untuk lab lokal dengan filter PREROUTING aktif sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
 
 | Gerbang | Scope | Tugas | HO tambahan | Minggu selesai realistis |
 | --- | ---: | ---: | ---: | ---: |
@@ -316,3 +316,8 @@ Setiap tautan membuka spec utama. Untuk keputusan besar, bagian Rationale menuju
 ### 2026-12-28T20:11:43+07:00 · M0 · SCP-0001 · pengujian independen · selesai
 
 - [Uji ulang 6ea4cb4](../scope/index/SCP-0001/test-report.md) lulus. Tiga reboot lengkap setelah pemulihan, enam restart lainnya dan lima crash memenuhi matriks. Stop bertahan setelah restart daemon. Inventaris akhir kosong. Berikutnya dokumentasi dan sinkronisasi status.
+
+### 2026-12-28T20:13:27+07:00 · M0 · SCP-0001 · selesai
+
+- [Keputusan dan batas dukungan](../scope/index/SCP-0001/final-report.md) tersedia. Lab sementara sudah dibuang. B01 sampai B05 dan semua langkah GA selesai. Estimasi awal 8 HO dipertahankan, realisasi manusia tidak diukur.
+- Ketiga matriks teknis lokal lulus. M0b masih menunggu baseline SCP-0059. T02 produk tetap memerlukan pengujian integrasi. Pekerjaan sesi ini berhenti pada SCP-0001.

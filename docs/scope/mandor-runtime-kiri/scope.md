@@ -12,15 +12,15 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 
 | # | Feature | Phase | Status |
 | --- | --- | --- | --- |
-| 1 | Membuktikan pemulihan container pada Worker Linux · `SCP-0001` | M0 · P0 | in-progress |
+| 1 | Membuktikan pemulihan container pada Worker Linux · `SCP-0001` | M0 · P0 | done |
 
 ## M0
 
 <a id="scp-0001"></a>
 
-### 1. Membuktikan pemulihan container pada Worker Linux · in-progress
+### 1. Membuktikan pemulihan container pada Worker Linux · done
 
-Menentukan runtime yang layak untuk aplikasi privat sebelum memberi akses host.
+Menentukan runtime yang layak untuk aplikasi privat sebelum memberi akses host. [Hasil lab](../index/SCP-0001/final-report.md) · [Cara mengulang](../../../tests/contract/kiri/README.md)
 
 **Done when:** Sembilan restart memenuhi batas resource dan menghasilkan satu assignment per putaran. Setelah reboot, proses yang memerlukan berkas menunggu pemulihan tmpfs, lalu lulus tiga probe baru.
 
@@ -32,9 +32,9 @@ Menentukan runtime yang layak untuk aplikasi privat sebelum memberi akses host.
   - [x] Hasil penolakan serta bukti stop (AC-2)
   - [x] Keputusan per versi dengan bukti start sesudah pemulihan tmpfs (AC-3)
 - [x] Verify it: `/check verify SCP-0001 Membuktikan pemulihan container pada Worker Linux`
-- [ ] Test it: `/test SCP-0001 Membuktikan pemulihan container pada Worker Linux`
-- [ ] Review it: `/check review SCP-0001 Membuktikan pemulihan container pada Worker Linux`
-- [ ] Document it: `/document SCP-0001 Membuktikan pemulihan container pada Worker Linux`
+- [x] Test it: `/test SCP-0001 Membuktikan pemulihan container pada Worker Linux`
+- [x] Review it: `/check review SCP-0001 Membuktikan pemulihan container pada Worker Linux`
+- [x] Document it: `/document SCP-0001 Membuktikan pemulihan container pada Worker Linux`
 
 ## Legend
 

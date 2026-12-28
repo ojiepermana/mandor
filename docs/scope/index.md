@@ -14,7 +14,7 @@ Mulai dengan [baseline operator](_root/fondasi.md#scp-0059) dan lanjutkan ke [pr
 
 | Area | Aktif | Ditunda | Status |
 | --- | --- | --- | --- |
-| [mandor-runtime-kiri/scope.md](mandor-runtime-kiri/scope.md) | 1 | 0 | in-progress |
+| [mandor-runtime-kiri/scope.md](mandor-runtime-kiri/scope.md) | 1 | 0 | done |
 | [mandor-gateway/scope.md](mandor-gateway/scope.md) | 4 | 0 | in-progress |
 | [_root/index.md](_root/index.md) | 12 | 7 | in-progress, planned |
 | [mandor-core/scope.md](mandor-core/scope.md) | 1 | 0 | in-progress |
@@ -39,7 +39,7 @@ Baris mengikuti urutan pelaksanaan. Kolom `#` menyimpan nomor awal agar tautan d
 | # | Feature | Phase | Status |
 | --- | --- | --- | --- |
 | 59 | [Mengukur diagnosis awal dan memilih calon pilot](_root/fondasi.md#scp-0059) · `SCP-0059` | M0 · P0 | in-progress |
-| 1 | [Membuktikan pemulihan container pada Worker Linux](mandor-runtime-kiri/scope.md#scp-0001) · `SCP-0001` | M0 · P0 | in-progress |
+| 1 | [Membuktikan pemulihan container pada Worker Linux](mandor-runtime-kiri/scope.md#scp-0001) · `SCP-0001` | M0 · P0 | done |
 | 2 | [Mengganti sertifikat satu dari dua domain saat trafik aktif](mandor-gateway/scope.md#scp-0002) · `SCP-0002` | M0 · P0 | done |
 | 3 | [Membuktikan komponen web dan generator SDK kompatibel](_root/fondasi.md#scp-0003) · `SCP-0003` | M0 · P0 | done |
 | 60 | [Menguji diagnosis rilis campuran di lab](_root/fondasi.md#scp-0060) · `SCP-0060` | M0b · P0 | in-progress |
