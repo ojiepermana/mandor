@@ -52,7 +52,7 @@ Mencari satu kombinasi paket yang dapat dipasang ulang untuk tiga aplikasi.
 
 - [x] Design it (spec): `/architect SCP-0003 Membuktikan komponen web dan generator SDK kompatibel` · [docs/specs/_root/0001-kompatibilitas-web.md](../../specs/_root/0001-kompatibilitas-web.md)
 - [ ] Build it: `/develop SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
-  - [ ] Matriks peer dari registry serta laporan ekspor dan render (AC-1)
+  - [x] Matriks peer dari registry serta laporan ekspor dan render (AC-1)
   - [ ] Diff kosong serta kompilasi SDK serta lockfile tetap dan pesan pemblokiran (AC-2)
   - [ ] Matriks kompatibilitas untuk CI (AC-3)
 - [ ] Verify it: `/check verify SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
