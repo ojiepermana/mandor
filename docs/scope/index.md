@@ -41,7 +41,7 @@ Baris mengikuti urutan pelaksanaan. Kolom `#` menyimpan nomor awal agar tautan d
 | 59 | [Mengukur diagnosis awal dan memilih calon pilot](_root/fondasi.md#scp-0059) · `SCP-0059` | M0 · P0 | in-progress |
 | 1 | [Membuktikan pemulihan container pada Worker Linux](mandor-runtime-kiri/scope.md#scp-0001) · `SCP-0001` | M0 · P0 | in-progress |
 | 2 | [Mengganti sertifikat satu dari dua domain saat trafik aktif](mandor-gateway/scope.md#scp-0002) · `SCP-0002` | M0 · P0 | in-progress |
-| 3 | [Membuktikan komponen web dan generator SDK kompatibel](_root/fondasi.md#scp-0003) · `SCP-0003` | M0 · P0 | in-progress |
+| 3 | [Membuktikan komponen web dan generator SDK kompatibel](_root/fondasi.md#scp-0003) · `SCP-0003` | M0 · P0 | done |
 | 60 | [Menguji diagnosis rilis campuran di lab](_root/fondasi.md#scp-0060) · `SCP-0060` | M0b · P0 | in-progress |
 | 4 | [Membangun satu binary dan tiga aplikasi terpisah](_root/fondasi.md#scp-0004) · `SCP-0004` | M1 · P0 | in-progress |
 | 5 | [Menolak perubahan yang melanggar standar proyek](_root/fondasi.md#scp-0005) · `SCP-0005` | M1 · P0 | in-progress |

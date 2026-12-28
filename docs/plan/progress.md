@@ -1,6 +1,6 @@
-# Progres perencanaan Mandor
+# Progres Mandor
 
-**PRD v1.2 · Rancangan diperbarui, implementasi belum dimulai.** Persetujuan mencakup arah produk dan penyesuaian rencana. Semua angka kinerja masih berupa target. Tidak ada hasil lab, instalasi, penerimaan atau bukti pencapaian 10×.
+**PRD v1.2 · Persiapan baseline M0 sedang berjalan. Kode produk belum dibuat.** Persetujuan mencakup arah produk dan penyesuaian rencana. Semua angka kinerja masih berupa target. Matriks web SCP-0003 lulus di lab lokal. Penerimaan produk dan klaim 10× masih menunggu bukti.
 
 [PRD](../prd.md) · [Indeks scope](../scope/index.md) · [Urutan kerja](development-plan.md) · [Jadwal](timeline.md) · [Peta penerimaan](traceability.md) · [Daftar spec](#daftar-keputusan-desain)
 
@@ -10,7 +10,7 @@
 | --- | --- |
 | Produk | Diagnosis operator menjadi hasil utama. DX-01 mengukur enam KPI operator bersama empat KPI teknis. DX-02 memisahkan waktu instalasi dari rilis. Dukungan v1 dibatasi pada HTTP stateless. |
 | Cakupan | 60 ID stabil. Dari 53 scope aktif, 43 masuk P0 dan 10 masuk P1. Tujuh usulan P2 tetap di luar jadwal. SCP-0059 dan SCP-0060 ditempatkan sebelum fondasi. |
-| Desain | 53 spesifikasi Proposed dengan 159 AC dan 277 tugas, didukung 9 berkas alasan. 21 dokumen scope. Hanya langkah desain yang ditandai. |
+| Desain | 53 spesifikasi dengan 159 AC dan 277 tugas, didukung 9 berkas alasan. 21 dokumen scope. Spec SCP-0003 berstatus Accepted. |
 | Integrasi | Bukti per revisi, uji baca, diagnosis otomatis dan status rollback menghubungkan Gateway, Manager, CLI dan Console. Penerbitan per grup dan aktivasi rute bersama TLS diuji saat proses mati dan layanan lain berubah. |
 | Koreksi sebelumnya | Pertahankan [sembilan perbaikan](traceability.md#sembilan-perbaikan-yang-disetujui), termasuk ACK hilang, konflik reservasi, epoch eksternal, sampel nyata, satu kandidat, HEAD, pemilik token, CA dan akhir jendela drain. |
 | Penerimaan | 93 ID kebutuhan eksplisit dan 20 kontrol tanpa ID. M3 memerlukan 26 kasus dan 10 KPI. M4 mengulangnya, menambah T17–T20, enam NFR, latihan pemulihan dan soak 24 jam. |
@@ -19,9 +19,9 @@
 
 ## Titik lanjut
 
-Spesifikasi baru terakhir adalah [SCP-0060](../specs/_root/0012-prototipe-diagnosis.md). Gerbang akhir tetap [SCP-0051](../specs/_root/0010-rilis-produksi/index.md). Belum ada langkah pembangunan atau verifikasi produk yang selesai.
+Spesifikasi baru terakhir adalah [SCP-0060](../specs/_root/0012-prototipe-diagnosis.md). Gerbang akhir tetap [SCP-0051](../specs/_root/0010-rilis-produksi/index.md). Matriks web [SCP-0003 selesai](../scope/index/SCP-0003/final-report.md). Penerimaan produk masih terbuka.
 
-Sesudah ada instruksi implementasi, mulai dari [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) untuk menilai sampel dan merekam pembanding sebelum operator melihat prototipe. Eksperimen teknis pertama tetap [SCP-0001](../specs/mandor-runtime-kiri/0001-pemulihan-linux.md). Matriks dapat dikerjakan bila sesi operator belum tersedia. Jangan memulai fondasi SCP-0004 sebelum ketiga matriks dan keputusan prototipe M0b lulus.
+Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) setelah menerima profil lab dan keputusan pemilik ERP. Rekam pembanding sebelum operator melihat prototipe. SCP-0001 dan SCP-0002 menunggu lab privat. Izin lab lokal hanya berlaku bagi matriks web. Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
 
 | Gerbang | Scope | Tugas | HO tambahan | Minggu selesai realistis |
 | --- | ---: | ---: | ---: | ---: |
@@ -128,3 +128,99 @@ Setiap tautan membuka spec utama. Untuk keputusan besar, bagian Rationale menuju
 | M4 · SCP-0050 | [docs/specs/_root/0009-kapasitas-dan-soak.md](../specs/_root/0009-kapasitas-dan-soak.md) | Tiga putaran identik dan observasi kontinu | Profil penuh perlu lab khusus dan waktu kalender |
 | M4 · SCP-0049 | [docs/specs/docs/0003-panduan-produksi.md](../specs/docs/0003-panduan-produksi.md) | Panduan produksi berpasangan dengan kegagalan nyata | Perubahan perilaku perlu memperbarui beberapa panduan |
 | M4 · SCP-0051 | [docs/specs/_root/0010-rilis-produksi/index.md](../specs/_root/0010-rilis-produksi/index.md) | Gerbang produksi untuk satu kandidat | Ulangi 30 kasus dan 10 KPI, NFR, pemulihan dan migrasi balik |
+
+## Log pelaksanaan
+
+### 2026-12-28T18:10:55+07:00 · M0 · SCP-0059 · B01 · berjalan
+
+- Leader memeriksa main pada 8856c94, 53 desain dicentang dan 7 usulan P2 ditunda. Catatan pemulihan lokal di `docs/scope/index/SCP-0059/resume-report.md`.
+- Sesi Developer menerima tugas memeriksa masukan AC-1. Estimasi 1 HO. Realisasi dan waktu tunggu belum terukur.
+- Berikutnya periksa profil lab, pilihan API, operator dan keputusan sampel. Belum ada pengukuran operator.
+
+### 2026-12-28T18:12:14+07:00 · M0 · SCP-0059 B01 terhambat · SCP-0003 B01 siap
+
+- Pemilik proyek mengonfirmasi data belum tersedia. Formulir B01 lokal di `docs/engineering/scp-0059-b01.md` masih kosong. Semua AC terbuka. Lanjutkan B01 saat Infrastruktur, QA dan pemilik ERP memberikan bukti.
+- Izin lab lokal terbatas pada SCP-0003. Pemeriksaan awal di container Linux arm64 dengan Node 26.10.0 berhasil membaca metadata npm untuk @ojiepermana/angular 22.3.41. Kompatibilitas belum terbukti.
+- Berikutnya uji matriks peer dan tiga target. Belum ada realisasi HO terverifikasi.
+
+### 2026-12-28T18:13:33+0700 · M0 · SCP-0003 · B01 berjalan
+
+- Sesi dev03web sudah mengonfirmasi penugasan dan menerima batas lab. Desain dipertahankan sesuai fondasi.md baris 53. Periksa matriks peer dan bukti ekspor sebelum B02. Belum ada AC lulus.
+
+### 2026-12-28T18:14:19+0700 · M0 · SCP-0003 · B01 · perubahan ekspor publik
+
+- Metadata npm dan deklarasi TypeScript dalam tarball 22.3.41 diperiksa terpisah oleh Developer dan Leader. /theme/shell/app, /theme/shell/web dan /theme/page tidak diekspor. Gunakan /layout/shell/app, /layout/shell/web dan /layout/page dengan PageComponent untuk percobaan. /theme/styles tetap berlaku.
+- Periksa build dan render sebelum menetapkan perubahan acuan. SDK memakai skematik resmi ng generate @ojiepermana/angular:sdk. AC-1 masih terbuka.
+
+### 2026-12-28T18:18:12+0700 · M0 · SCP-0003 · B01 dan B02 · hasil sementara
+
+- Di runner Linux arm64, Node 26.10.0 dan Bun 1.5.0 tersedia. npm ls --all keluar 0. Tiga target ada di lab, lockfile menunggu pengujian ulang.
+- Pemeriksaan HTML hasil prerender menemukan ShellWeb dan teks Mandor Website serta Mandor Docs. Satu perintah build keluar 1. Periksa penyebab dan hasil Console sebelum menutup AC-1.
+
+### 2026-12-28T18:19:57+0700 · M0 · SCP-0003 · B02 · serah terima ke sesi tersendiri
+
+- Developer melaporkan B01 dan tiga build produksi berhasil. Leader menemukan HTML Console dan kegagalan uji render tambahan NG0201 ChartContext2. Periksa penyedia konteks grafik di controls.ts lalu ulangi render. B03 sampai B05 belum berjalan.
+- Pekerja awal berhenti. Lanjutkan di thread khusus SCP-0003. SCP-0059, SCP-0001 dan SCP-0002 memiliki sesi pemeriksaan terpisah, tanpa izin perubahan saat terhambat.
+
+### 2026-12-28T18:21:02+0700 · M0 · SCP-0003 · B02 berjalan
+- Hasil dan bukti — Checkpoint diambil alih. [Bukti web](../scope/index/SCP-0003/development-report.md)
+- Pemeriksaan — Log Console gagal NG0201 pada ChartContext2.
+- Keputusan dan hambatan — AC-1 terbuka.
+- Waktu — Rencana 2 HO, realisasi dan waktu tunggu belum diukur.
+- Berikutnya — Uji provider di lab.
+
+### 2026-12-28T18:24:33+0700 · M0 · SCP-0003 · B02 selesai
+- Hasil dan bukti — BUG-001 selesai. ChartContainer menyediakan konteks. [Bukti web](../scope/index/SCP-0003/development-report.md)
+- Pemeriksaan — Developer mengulang render Console dari fixture, keluar 0. Leader memeriksa HTML tiga target dan metadata npm sebelum serta sesudah bun add.
+- Keputusan dan hambatan — Gunakan ekspor layout pada 22.3.41. Verifikasi terpadu masih diperlukan.
+- Waktu — Rencana 2 HO, realisasi dan waktu tunggu belum diukur.
+- Berikutnya — B03, bandingkan hasil generator SDK.
+
+### 2026-12-28T18:25:33+0700 · M0 · SCP-0003 · B03 pemeriksaan awal
+- Hasil dan bukti — Dua keluaran SDK berisi 26 berkas identik. [Bukti web](../scope/index/SCP-0003/development-report.md)
+- Pemeriksaan — diff -r dan tsc strict keluar 0 pada salinan Leader.
+- Keputusan dan hambatan — AC-2 menunggu uji penolakan drift dan isolasi artefak.
+- Waktu — Rencana 1 HO, realisasi dan waktu tunggu belum diukur.
+- Berikutnya — Periksa integrasi Console lalu B04.
+
+### 2026-12-28T18:27:17+0700 · M0 · SCP-0003 · B03 selesai, B04 berjalan
+- Hasil dan bukti — Model, HttpClient dan dua hash SDK cocok. HTML memuat STALE 0 true 202 sample 503 true. [Bukti web](../scope/index/SCP-0003/development-report.md)
+- Pemeriksaan — Generator, tsc dan SSR lulus. Nama stats.json keliru, pemeriksaan ulang memakai graf browser dan server Angular.
+- Keputusan dan hambatan — Tidak ada input SDK privat pada kedua situs. Manifest berbeda ditolak oleh Bun.
+- Waktu — Rencana 1 HO, realisasi dan waktu tunggu belum diukur.
+- Berikutnya — Jalankan perintah CI terpadu pada direktori baru.
+
+### 2026-12-28T18:30:01+0700 · M0 · SCP-0003 · B04 selesai
+- Hasil dan bukti — Bun memasang 259 paket dari lockfile beku. [Bukti web](../scope/index/SCP-0003/development-report.md)
+- Pemeriksaan — Registry, peer, integritas dan uji negatif berjalan. Dua hash SDK cocok.
+- Keputusan dan hambatan — Data berasal dari fixture saja.
+- Waktu — Rencana 1 HO, realisasi dan waktu tunggu belum diukur.
+- Berikutnya — B05, cocokkan graf artefak dan panduan CI.
+
+### 2026-12-28T18:31:33+0700 · M0 · SCP-0003 · B05 dan verifikasi selesai
+- Hasil dan bukti — Matriks CI selesai pada 11:30:27 UTC. AC-1 sampai AC-3 lulus di lab. [Bukti web](../scope/index/SCP-0003/development-report.md)
+- Pemeriksaan — Node matrix.mjs dan uji ulang build.mjs dengan pemeriksaan elemen formulir, dialog serta tabel keluar 0.
+- Keputusan dan hambatan — Pertahankan 22.3.41 dan jalur layout. T27 lengkap masih menunggu binary dan integrasi.
+- Waktu — Rencana 1 HO, realisasi dan waktu tunggu belum diukur.
+- Berikutnya — Review independen atas seluruh diff sejak 8856c94.
+
+### 2026-12-28T18:33:25+0700 · M0 · SCP-0003 · Review selesai
+- Hasil dan bukti — Astra 6.3 menyetujui dengan dua catatan kecil. [Tinjauan](../scope/index/SCP-0003/review-report.md) [Bukti web](../scope/index/SCP-0003/development-report.md)
+- Pemeriksaan — 14 berkas ekspor ada, runtime sesuai dan kegagalan rename direktori parsial dapat menutupi pesan awal.
+- Keputusan dan hambatan — Tidak ada temuan penghambat. CI tetap gagal apabila simulasi gagal.
+- Waktu — Rencana 6 HO, realisasi dan waktu tunggu belum diukur.
+- Berikutnya — Tester menguji revisi 06c0f3c secara terpisah.
+
+### 2026-12-28T18:34:51+0700 · M0 · SCP-0003 · Test selesai
+- Hasil dan bukti — [Tester](../scope/index/SCP-0003/test-report.md) mengekstrak arsip Git 06c0f3c ke direktori kosong. [Bukti web](../scope/index/SCP-0003/development-report.md)
+- Pemeriksaan — node matrix.mjs dan perbandingan lock sebelum serta sesudah keluar 0 pada 11:34:25 UTC.
+- Keputusan dan hambatan — Semua AC web lulus. Dua postinstall diblokir oleh kebijakan instalasi lab.
+- Waktu — Rencana 6 HO, realisasi dan waktu tunggu belum diukur.
+- Berikutnya — Tutup dokumentasi dan periksa commit sebelum push.
+
+### 2026-12-28T18:35:24+0700 · M0 · SCP-0003 · Dokumentasi selesai
+- Hasil dan bukti — [Laporan akhir](../scope/index/SCP-0003/final-report.md) dan indeks menandai eksperimen selesai. [Bukti web](../scope/index/SCP-0003/development-report.md)
+- Pemeriksaan — git diff --check sejak 8856c94 lulus, 1.079 tautan lokal mengarah ke berkas terlacak dan fixture identik dengan 06c0f3c.
+- Keputusan dan hambatan — Catatan SCP-0059 tetap lokal. Izin push hanya mencakup SCP-0003 dan progres bersama.
+- Waktu — Rencana 6 HO, realisasi dan waktu tunggu belum diukur.
+- Berikutnya — Koordinator menunggu bukti profil dan keputusan ERP untuk SCP-0059 B01. M0b tetap tertahan.

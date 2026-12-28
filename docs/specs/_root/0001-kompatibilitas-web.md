@@ -1,7 +1,7 @@
 # 0001. Membuktikan komponen web dan generator SDK kompatibel
 
 **Date**: 2026-12-27  
-**Status**: Proposed
+**Status**: Accepted
 
 ## Summary
 
@@ -12,7 +12,7 @@ Mencari satu kombinasi paket yang dapat dipasang ulang untuk tiga aplikasi. Matr
 Prasyarat teknis · profil lab terisolasi, akses uji dan izin pemilik sarana.<br>
 Area sasaran · `tests/contract/`, `packages/mandor-sdk/`.
 
-Rencana percobaan. Belum ada hasil. Batasnya lab sintetis dan keputusan kompatibilitas.
+[Hasil percobaan 28 Desember 2026](../../scope/index/SCP-0003/final-report.md) mencakup lab sintetis dan keputusan kompatibilitas.
 
 ## Context
 

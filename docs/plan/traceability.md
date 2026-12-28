@@ -6,6 +6,8 @@ Peta ini memeriksa ketersediaan rancangan pengujian. Belum ada uji produk yang d
 
 ## Hasil pemeriksaan
 
+**Bukti lab SCP-0003, 28 Desember 2026.** [AC-1 sampai AC-3](../scope/index/SCP-0003/development-report.md) dan [uji bagian web T27](../scope/index/SCP-0003/test-report.md) lulus di Linux arm64 pada 06c0f3c. Batas bukti adalah tiga fixture Angular, generator SDK dan pemasangan beku. Skenario T27 lengkap masih menunggu integrasi binary dan produk.
+
 | Unit hitung | Terpetakan | Tanpa spec | Tanpa rancangan uji |
 | --- | --- | --- | --- |
 | ID kebutuhan eksplisit termasuk dua NFR | 93 | 0 | 0 |

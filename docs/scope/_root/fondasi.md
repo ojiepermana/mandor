@@ -13,7 +13,7 @@ Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID 
 | # | Feature | Phase | Status |
 | --- | --- | --- | --- |
 | 59 | Mengukur diagnosis awal dan memilih calon pilot · `SCP-0059` | M0 · P0 | in-progress |
-| 3 | Membuktikan komponen web dan generator SDK kompatibel · `SCP-0003` | M0 · P0 | in-progress |
+| 3 | Membuktikan komponen web dan generator SDK kompatibel · `SCP-0003` | M0 · P0 | done |
 | 60 | Menguji diagnosis rilis campuran di lab · `SCP-0060` | M0b · P0 | in-progress |
 | 4 | Membangun satu binary dan tiga aplikasi terpisah · `SCP-0004` | M1 · P0 | in-progress |
 | 5 | Menolak perubahan yang melanggar standar proyek · `SCP-0005` | M1 · P0 | in-progress |
@@ -42,7 +42,7 @@ Menyiapkan pembanding yang adil dan memeriksa apakah trafik API cukup untuk kepu
 
 <a id="scp-0003"></a>
 
-### 3. Membuktikan komponen web dan generator SDK kompatibel · in-progress
+### 3. Membuktikan komponen web dan generator SDK kompatibel · done
 
 Mencari satu kombinasi paket yang dapat dipasang ulang untuk tiga aplikasi.
 
@@ -58,7 +58,9 @@ Mencari satu kombinasi paket yang dapat dipasang ulang untuk tiga aplikasi.
 - [x] Verify it: `/check verify SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
 - [x] Test it: `/test SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
 - [x] Review it: `/check review SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
-- [ ] Document it: `/document SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
+- [x] Document it: `/document SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
+
+[Fixture dan panduan CI](../../../tests/contract/web/README.md) · [Laporan akhir](../index/SCP-0003/final-report.md)
 
 
 ## M0b
