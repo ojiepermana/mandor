@@ -257,3 +257,7 @@ Setiap tautan membuka spec utama. Untuk keputusan besar, bagian Rationale menuju
 ### 2026-12-28T18:48:49+0700 · M0 · SCP-0002 · review · selesai
 
 - [Tinjauan independen](../scope/index/SCP-0002/review-report.md) menyetujui ee4c54d tanpa temuan tersisa. Berikutnya uji dari arsip bersih.
+
+### 2026-12-28T18:55:46+0700 · M0 · SCP-0002 · tes · selesai
+
+- [Pengujian arsip e3be3d3](../scope/index/SCP-0002/test-report.md) lulus, termasuk 30.000 respons, 12 pemulihan dan sembilan simulasi regresi. Berikutnya sinkronkan catatan keputusan dan batas lab.
