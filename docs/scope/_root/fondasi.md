@@ -57,7 +57,7 @@ Mencari satu kombinasi paket yang dapat dipasang ulang untuk tiga aplikasi.
   - [x] Matriks kompatibilitas untuk CI (AC-3)
 - [x] Verify it: `/check verify SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
 - [ ] Test it: `/test SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
-- [ ] Review it: `/check review SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
+- [x] Review it: `/check review SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
 - [ ] Document it: `/document SCP-0003 Membuktikan komponen web dan generator SDK kompatibel`
 
 

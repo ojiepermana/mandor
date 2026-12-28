@@ -63,3 +63,5 @@ Leader menjalankan `cd /tmp && PATH=/tmp:$PATH node /fixture/matrix.mjs` di lab 
 Keputusan Frontend untuk eksperimen M0 adalah mempertahankan kombinasi terkunci selama semua pemeriksaan lulus. Setiap perubahan tag memerlukan pemeriksaan ulang. Pengujian mencakup bagian web dari T27. Binary, interaksi browser produk, layanan Manager nyata, migrasi data dan penerimaan pilot berada di luar percobaan ini. Tidak ada perubahan produksi.
 
 Setelah menambah pemeriksaan HTML untuk dialog, tombol, input dan tabel, Leader mengulang `node prepare.mjs && node build.mjs` pada keluaran SDK kedua. Exit 0 pada 11:31:21 UTC, termasuk build Console dan HTML tambahan. Panduan eksekusi dan pemulihan tersedia di [README web](../../../../tests/contract/web/README.md).
+
+Developer menjalankan ulang perintah lengkap setelah penambahan pemeriksaan elemen. Exit 0 pada 2026-12-28T11:31:34.669Z. Revisi Git yang memuat fixture tersebut adalah 06c0f3c.
