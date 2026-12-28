@@ -1,6 +1,6 @@
 # 0011. Mengukur diagnosis awal di lab sintetis
 
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

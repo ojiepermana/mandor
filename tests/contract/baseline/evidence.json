@@ -1,0 +1,107 @@
+{
+  "profile": "B01-v1",
+  "images": {
+    "postgres:19-alpine": "sha256:c726edfe76fa67b7a1dc3f8c1c75d80e6e9c6b2fe8e3cad7ce947072a5fea57c",
+    "node:26.10.0-bookworm-slim": "sha256:8de53e0d49c343d2ca13c6cd127759c51ac60f90cf2c5a4de5a836430a83e196"
+  },
+  "windows": [
+    {
+      "startUtc": "2026-12-28T13:51:28.371Z",
+      "elapsedMs": 300001,
+      "client": {
+        "synthetic": {
+          "requests": 1000,
+          "responses": 1000,
+          "http200": 950,
+          "http5xx": 50,
+          "errors": 0,
+          "late": 0,
+          "latencyMs": {
+            "p50": 19.4,
+            "p95": 25.443,
+            "max": 40.632
+          }
+        },
+        "probes": {
+          "requests": 30,
+          "responses": 30,
+          "http200": 30,
+          "http5xx": 0,
+          "errors": 0,
+          "late": 0,
+          "latencyMs": {
+            "p50": 5.715,
+            "p95": 9.633,
+            "max": 25.622
+          }
+        }
+      },
+      "service": {
+        "counts": {
+          "S": 950,
+          "P": 30,
+          "F": 50
+        },
+        "sent": {
+          "S": 950,
+          "P": 30,
+          "F": 50
+        }
+      },
+      "isolationChecksPassed": [
+        "before",
+        "after"
+      ],
+      "realRequests": 0
+    },
+    {
+      "startUtc": "2026-12-28T13:56:29.740Z",
+      "elapsedMs": 300002,
+      "client": {
+        "synthetic": {
+          "requests": 1000,
+          "responses": 1000,
+          "http200": 950,
+          "http5xx": 50,
+          "errors": 0,
+          "late": 0,
+          "latencyMs": {
+            "p50": 14.624,
+            "p95": 22.478,
+            "max": 44.96
+          }
+        },
+        "probes": {
+          "requests": 30,
+          "responses": 30,
+          "http200": 30,
+          "http5xx": 0,
+          "errors": 0,
+          "late": 0,
+          "latencyMs": {
+            "p50": 4.193,
+            "p95": 6.84,
+            "max": 6.994
+          }
+        }
+      },
+      "service": {
+        "counts": {
+          "S": 950,
+          "P": 30,
+          "F": 50
+        },
+        "sent": {
+          "S": 950,
+          "P": 30,
+          "F": 50
+        }
+      },
+      "isolationChecksPassed": [
+        "before",
+        "after"
+      ],
+      "realRequests": 0
+    }
+  ]
+}

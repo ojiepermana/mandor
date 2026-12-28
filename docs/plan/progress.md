@@ -21,7 +21,7 @@
 
 Spesifikasi baru terakhir adalah [SCP-0060](../specs/_root/0012-prototipe-diagnosis.md). Gerbang akhir tetap [SCP-0051](../specs/_root/0010-rilis-produksi/index.md). Matriks web [SCP-0003 selesai](../scope/index/SCP-0003/final-report.md). Penerimaan produk masih terbuka.
 
-Koordinator dapat melanjutkan [SCP-0059 B01](../specs/_root/0011-baseline-diagnosis.md) di lab lokal terisolasi sesuai pilihan B. B01 dapat dimulai tanpa data ERP atau kehadiran operator. Rekam pembanding sebelum operator melihat prototipe. [SCP-0001 selesai](../scope/index/SCP-0001/final-report.md) untuk lab lokal dengan filter PREROUTING aktif sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
+[SCP-0059 B01](../engineering/scp-0059-b01.md) lulus di lab sintetis. Berikutnya siapkan [protokol B02](../specs/_root/0011-baseline-diagnosis.md) untuk pengesahan QA independen. Rekam pembanding sebelum operator melihat prototipe. [SCP-0001 selesai](../scope/index/SCP-0001/final-report.md) untuk lab lokal dengan filter PREROUTING aktif sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
 
 | Gerbang | Scope | Tugas | HO tambahan | Minggu selesai realistis |
 | --- | ---: | ---: | ---: | ---: |
@@ -329,3 +329,23 @@ Setiap tautan membuka spec utama. Untuk keputusan besar, bagian Rationale menuju
 - Pada M3, SCP-0041 B06 memerlukan keputusan pemilik ERP atas API HTTP stateless berisiko rendah, histogram permintaan nyata per lima menit saat sibuk dan sepi, baseline 5xx yang sebanding dan kecukupan sampel. Tahan B07 bila bukti atau izin belum lengkap. Trafik sintetis dan probe tidak dihitung sebagai sampel nyata. [Formulir ERP](../engineering/scp-0041-b06.md) memuat kebutuhan awal yang dipindahkan. Estimasi tetap 465 HO dengan asumsi [jadwal](timeline.md).
 - OP-01 menyatakan bersedia sebagai operator independen dan belum melihat prototipe. Simulasikan proses pembanding dengan Dokploy, log aplikasi dan pemeriksaan HTTP di lab terisolasi. Kesediaan ini belum membuktikan hasil B03. QA menyimpan kunci, rincian insiden dan jawaban peserta di luar Git dan percakapan. Bagikan hanya rekap tersanitasi dan referensi bukti tanpa isi jawaban.
 - Langkah berikutnya adalah merekonsiliasi checkpoint lama dengan keputusan ini dan menjalankan B01. Semua AC SCP-0059 masih terbuka.
+
+### 2026-12-28T20:47:13+07:00 · M0 · SCP-0059 · B01 berjalan
+
+Lanjut dari 784e532. Docker kiri Linux arm64 tersedia. Profil lokal menggantikan prasyarat ERP. Rencana 1 HO untuk dua jendela sintetis dan audit isolasi. Waktu tunggu QA dan operator terpisah.
+
+### 2026-12-28T20:51:46+07:00 · M0 · SCP-0059 · B01 pengukuran dimulai
+
+Uji singkat 6 detik lulus dengan 20 permintaan sintetis dan dua probe. Jendela penuh pertama dimulai sekitar 13.51 UTC. Audit langsung Docker kiri memeriksa tiga peran pada satu jaringan internal. Hasil AC-1 masih menunggu kedua jendela.
+
+### 2026-12-28T20:53:21+07:00 · M0 · SCP-0059 · B01 tinjauan awal
+
+Konteks kiri terverifikasi memakai socket Unix lokal. Audit langsung dikoreksi untuk menerima mount tmpfs saja. Tiga peran lulus pemeriksaan satu jaringan internal tanpa port terbit. Reviewer meminta pemeriksaan endpoint otomatis, pembersihan saat interupsi dan salinan tetap skrip bagi kedua putaran. Pengukuran tetap berjalan dengan sumber API dan generator yang sama.
+
+### 2026-12-28T20:57:03+07:00 · M0 · SCP-0059 · B01 putaran pertama
+
+Pengukuran pertama selama 300.001 ms mencatat 1.000 respons sintetis termasuk 50 HTTP 503 terkontrol dan 30 probe. Putaran kedua memakai jaringan baru. Audit independen memeriksa isolasi kedua putaran. Empat uji luring perubahan pemeriksaan socket dan pembersihan lulus. Verifikasi agregat dan uji singkat akhir masih menunggu.
+
+### 2026-12-28T21:03:15+07:00 · M0 · SCP-0059 · B01 selesai
+
+[AC-1 dan bukti](../scope/index/SCP-0059/development-report.md) lulus. Dua jendela lima menit menghasilkan hitungan yang sama. Satu peringatan penjadwalan Node tanpa respons terlambat. Tinjauan ulang disetujui, empat uji luring dan uji singkat terpisah lulus. Estimasi 1 HO, durasi beban sekitar 10 menit di luar persiapan. Realisasi HO belum dikalibrasi. Berikutnya B02 untuk QA manusia. B03 dan M0b tertahan.

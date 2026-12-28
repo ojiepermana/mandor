@@ -6,6 +6,8 @@ Peta ini memeriksa ketersediaan rancangan pengujian. Belum ada uji produk yang d
 
 ## Hasil pemeriksaan
 
+**Bukti lab SCP-0059, 28 Desember 2026.** [AC-1](../engineering/scp-0059-b01.md) lulus pada dua putaran lima menit. [Rekap](../../tests/contract/baseline/evidence.json) hanya memuat trafik sintetis dan probe. AC-2 menunggu pengesahan QA dan AC-3 menunggu sesi manusia. T29, klaim 10× dan validasi trafik ERP tetap terbuka.
+
 **Bukti lab SCP-0001, 28 Desember 2026.** [AC-1 sampai AC-3](../scope/index/SCP-0001/final-report.md) dan [bagian lokal T02](../scope/index/SCP-0001/test-report.md) lulus pada Kiri 0.3.4 di QEMU Linux amd64 dengan filter PREROUTING sebelum Kiri. Bind saja dan INPUT gagal. Proxmox, kontinuitas saat daemon berhenti dan penerimaan produk tetap di luar hasil ini.
 
 **Bukti lab SCP-0002, 28 Desember 2026.** [AC-1 sampai AC-3](../scope/index/SCP-0002/final-report.md) dan [bagian Gateway T10](../scope/index/SCP-0002/test-report.md) lulus di Linux arm64 pada sumber ee4c54d. Distribusi Manager dan penerimaan produk masih harus diuji.
