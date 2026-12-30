@@ -1,7 +1,5 @@
 """Single participant, loopback only. No subprocesses, proxies or outbound requests."""
-import fcntl
 import json
-import os
 import re
 import threading
 import time
@@ -9,9 +7,11 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from package_data import (COUNT, HERE, LIMIT, PROTOCOL, ROOT, case_data, case_path,
-                          digest, private, read_json, require, save, verify)
+                          completion_code, digest, exists, fingerprint, private, read_json,
+                          read_register, recovery_dir, require, save, session_lock,
+                          sync_directory, verify)
 
-ADDRESS = ("127.0.0.1", 59059)
+ADDRESS = ("127.0.0.1", 59060)
 HOST = "%s:%d" % ADDRESS
 ORIGIN = "http://" + HOST
 ASSETS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
@@ -41,10 +41,11 @@ class Register:
         self.initial_anchor = self.anchor
         self.blocked = False
         self.cassette = None
-        self.data = {"operator": "OP-01", "sequence": 0, "attempts": []}
-        if self.path.exists():
-            self.data = read_json(self.path)
-            require(self.approved())
+        self.data = {"operator": "OP-01", "sequence": 0, "attempts": [], "demo": root != ROOT}
+        if exists(self.path) or exists(recovery_dir(root)):
+            self.data = read_register(root, verify(root, protocol))
+            require(self.data["demo"] == (root != ROOT))
+            self.last_hash = fingerprint(self.data)
             if self.active:
                 self.load_case(self.active["case"])
                 row = self.active
@@ -62,8 +63,9 @@ class Register:
     def approved(self):
         try:
             receipt = verify(self.root, self.protocol)
-            if self.path.exists() or "receipt" in self.data:
-                return receipt == self.data.get("receipt")
+            if "receipt" in self.data:
+                return receipt == self.data["receipt"]
+            require(not exists(self.path) and not exists(recovery_dir(self.root)))
             return True
         except (ValueError, KeyError, TypeError, OSError):
             return False
@@ -81,12 +83,33 @@ class Register:
         require(hashes[f"cases/{number:02}.json"] == digest(path))
         self.cassette = case_data(path)
 
+    def confirm(self):
+        try:
+            stored = read_register(self.root, self.data["receipt"])
+            require(stored == self.data)
+            return stored
+        except (KeyError, ValueError, TypeError, OSError):
+            self.blocked = True
+            raise
+
     def commit(self):
         self.blocked = True
+        recovery = recovery_dir(self.root)
+        if self.data["sequence"] == 0:
+            require(not exists(self.path))
+            recovery.mkdir(mode=0o700)
+            sync_directory(recovery.parent)
+        else:
+            previous = read_register(self.root, self.data["receipt"])
+            require(previous and fingerprint(previous) == self.last_hash)
         self.data["sequence"] += 1
         if self.active:
             self.active["last_ms"] = self.clock()
-        save(self.path, self.data)
+        self.last_hash = fingerprint(self.data)
+        record = dict(self.data, checksum=self.last_hash)
+        save(recovery / "register.json", record)
+        save(self.path, record)
+        self.confirm()
         self.blocked = False
 
     def interrupt(self, reason):
@@ -114,7 +137,11 @@ class Register:
             return {"phase": "locked"}
         row = self.active
         if row is None:
-            result["phase"] = "done" if len(attempts) == COUNT else "ready"
+            result["phase"] = "ready"
+            if len(attempts) == COUNT:
+                code = completion_code(self.confirm())
+                require(code)
+                result.update(phase="done", completion_code=code)
         elif row["client"] != client:
             result["phase"] = "occupied"
         else:
@@ -216,22 +243,25 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(content)
 
     def local(self):
-        return (self.headers.get_all("Host") == [HOST]
+        return (self.headers.get_all("Host") == [self.server.host]
                 and self.headers.get("Sec-Fetch-Site", "none") in ("none", "same-origin")
-                and self.headers.get_all("Origin", [ORIGIN]) == [ORIGIN])
+                and self.headers.get_all("Origin", [self.server.origin]) == [self.server.origin])
 
     def do_GET(self):
-        navigation = (self.path == "/" and self.headers.get_all("Host") == [HOST]
+        navigation = (self.path == "/" and self.headers.get_all("Host") == [self.server.host]
                       and self.headers.get("Sec-Fetch-Mode") == "navigate"
                       and self.headers.get("Sec-Fetch-Dest") == "document")
         if not (self.local() or navigation) or self.path not in ASSETS:
             return self.send(403)
         name, mime = ASSETS[self.path]
-        self.send(200, (HERE / name).read_bytes(), mime)
+        content = (HERE / name).read_bytes()
+        if name == "index.html" and self.server.register.root != ROOT:
+            content = content.replace(b"R2", b"LATIHAN")
+        self.send(200, content, mime)
 
     def do_POST(self):
         if (not self.local() or self.path != "/command"
-                or self.headers.get_all("Origin") != [ORIGIN]
+                or self.headers.get_all("Origin") != [self.server.origin]
                 or self.headers.get_all("Content-Type") != ["application/json"]
                 or self.headers.get("Transfer-Encoding")):
             return self.send(403)
@@ -249,33 +279,33 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class LocalServer(ThreadingHTTPServer):
+    host = HOST
+    origin = ORIGIN
+
     def service_actions(self):
         with self.register.lock:
             try:
                 self.register.expire()
-            except OSError:
+            except (OSError, ValueError, KeyError, TypeError):
                 print("Penyimpanan gagal. Hentikan sesi dan hubungi QA.", flush=True)
 
     def handle_error(self, request, client_address):
         print("Permintaan terputus.", flush=True)
 
 
-def serve(register):
-    with LocalServer(ADDRESS, Handler) as server:
+def serve(register, demo=False):
+    address = (ADDRESS[0], 0) if demo else ADDRESS
+    with LocalServer(address, Handler) as server:
         server.register = register
-        print(ORIGIN, flush=True)
+        server.host = "%s:%d" % server.server_address
+        server.origin = "http://" + server.host
+        print(server.origin, flush=True)
         server.serve_forever(poll_interval=0.25)
 
 
-def launch(root, protocol):
-    private(root, directory=True)
-    lock = os.open(root / "session.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
-    try:
-        private(root / "session.lock")
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        serve(Register(root, protocol))
-    finally:
-        os.close(lock)
+def launch(root, protocol, demo=False):
+    with session_lock(root):
+        serve(Register(root, protocol), demo=demo)
 
 
 if __name__ == "__main__":

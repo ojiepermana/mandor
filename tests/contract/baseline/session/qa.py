@@ -9,6 +9,7 @@ from pathlib import Path
 
 from package_data import (LIMIT, PROTOCOL, RECEIPT_TYPE, ROOT, SCOPE, case_data, digest,
                           fingerprint, inventory, private, read_json, require, save,
+                          completion_code, exists, read_register, recover, recovery_dir,
                           tool_hash, validate_review, verify)
 
 
@@ -30,12 +31,13 @@ def inspect(root, protocol):
 def check(root, protocol):
     package = inspect(root, protocol)
     if not (root / "approval.json").exists():
-        require(not (root / "register.json").exists())
+        require(not exists(root / "register.json") and not exists(recovery_dir(root)))
         print("Paket siap diperiksa. Pembekuan belum ada.")
     else:
         verify(root, protocol)
         receipt = read_json(root / "approval.json")
         require(all(receipt[key] == value for key, value in package.items()))
+        read_register(root, digest(root / "approval.json"))
         print("Paket cocok dengan pembekuan eksplorasi QA AI.")
     print("Sidik privat:", fingerprint(package))
 
@@ -43,7 +45,8 @@ def check(root, protocol):
 def freeze(root, protocol, reviewer, reviewed_fingerprint, attestation):
     validate_review(reviewer, attestation)
     package = inspect(root, protocol)
-    require(not (root / "approval.json").exists() and not (root / "register.json").exists())
+    require(not exists(root / "approval.json") and not exists(root / "register.json"))
+    require(not exists(recovery_dir(root)))
     require(fingerprint(package) == reviewed_fingerprint)
     package.update(qa=reviewer, attestation=attestation, fingerprint=reviewed_fingerprint,
                    approved_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
@@ -60,12 +63,12 @@ def status(root, protocol):
     attempts = []
     approved = (root / "approval.json").exists()
     receipt = verify(root, protocol) if approved else None
-    if (root / "register.json").exists():
-        register = read_json(root / "register.json")
-        require(approved and register["receipt"] == receipt)
+    register = read_register(root, receipt)
+    if register:
         attempts = register["attempts"]
     print(json.dumps({
         "approved": approved,
+        "completion_code": completion_code(register) if register else None,
         "started": len(attempts),
         "submitted": sum("submitted_at" in row for row in attempts),
         "timeouts": sum(row["timeout"] for row in attempts),
@@ -78,6 +81,7 @@ def main(argv, root, protocol):
     options = parser.add_mutually_exclusive_group(required=True)
     options.add_argument("--check", action="store_true")
     options.add_argument("--status", action="store_true")
+    options.add_argument("--recover", action="store_true")
     options.add_argument("--freeze", action="store_true")
     parser.add_argument("--reviewer")
     parser.add_argument("--fingerprint")
@@ -90,6 +94,9 @@ def main(argv, root, protocol):
         parser.error("Keputusan QA AI hanya berlaku bersama --freeze.")
     if args.check:
         check(root, protocol)
+    elif args.recover:
+        recover(root, protocol)
+        status(root, protocol)
     elif args.status:
         status(root, protocol)
     else:

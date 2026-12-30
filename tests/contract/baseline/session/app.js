@@ -31,7 +31,7 @@ function render(data, op) {
       locked: "Sesi terkunci. Muat ulang halaman setelah koordinator mengonfirmasi kesiapan sesi.",
       occupied: "Kasus masih berjalan di tab lain. Kembali ke tab tersebut. Jika tab hilang, hubungi koordinator sebelum mengambil alih.",
       ready: `${state.completed} dari 4 kasus telah berakhir. Mulai saat Anda siap.`,
-      done: "Keempat kasus telah berakhir. Anda dapat menutup halaman ini."
+      done: `Keempat kasus telah berakhir. Kedua salinan telah diperiksa. Catat dan sampaikan hanya kode selesai ${state.completion_code} kepada koordinator.`
     };
     text("status", messages[state.phase]);
     text("start", `Mulai kasus ${state.completed + 1} dari 4`);

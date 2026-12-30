@@ -11,7 +11,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import qa
-from package_data import COUNT, LIMIT, REVIEW, case_path, private, read_json, save
+from package_data import fingerprint, session_lock
+from package_data import COUNT, LIMIT, REVIEW, case_path, private, read_json, recovery_dir, save
 from server import ADDRESS, HOST, ORIGIN, Handler, LocalServer, Register, launch
 
 CLIENT = "0" * 32
@@ -21,7 +22,8 @@ SECOND = "1" * 32
 @contextmanager
 def sandbox():
     with tempfile.TemporaryDirectory() as directory:
-        root = Path(directory)
+        root = Path(directory) / "demo"
+        root.mkdir(mode=0o700)
         protocol = root / "neutral.md"
         protocol.write_text("Latihan teknis")
         for folder in ("cases", "private-pairs"):
@@ -161,7 +163,7 @@ class LocalTest(unittest.TestCase):
         save(self.register.path, register)
         with self.assertRaises(ValueError):
             Register(self.root, self.protocol)
-        with self.assertRaises(KeyError):
+        with self.assertRaises(ValueError):
             qa.status(self.root, self.protocol)
 
     def test_mode(self):
@@ -169,7 +171,7 @@ class LocalTest(unittest.TestCase):
         self.assertEqual(self.command("open")["phase"], "locked")
 
     def test_single_service(self):
-        def check(register):
+        def check(register, demo):
             private(self.root / "session.lock")
             with self.assertRaises(BlockingIOError):
                 launch(self.root, self.protocol)
@@ -181,7 +183,7 @@ class LocalTest(unittest.TestCase):
 
         def visible(path):
             if path.is_relative_to(self.root):
-                self.assertIn(path.name, ("approval.json", "01.json", "neutral.md"))
+                self.assertIn(path.name, ("approval.json", "01.json", "neutral.md", "register.json"))
                 self.assertNotIn("private-pairs", path.parts)
 
         def checked_bytes(path):
@@ -259,9 +261,146 @@ class LocalTest(unittest.TestCase):
                 self.command("logs")
             with self.assertRaises(ValueError):
                 self.command("open")
+            if durable:
+                with self.assertRaises(ValueError):
+                    Register(self.root, self.protocol)
+                with self.assertRaises(ValueError):
+                    qa.recover(self.root, self.protocol)
+                return
             self.register = Register(self.root, self.protocol)
-            self.assertEqual(len(self.register.active["actions"]), int(durable))
+            self.assertEqual(len(self.register.active["actions"]), 0)
             self.assertTrue(self.register.active["interruptions"])
+
+    @contextmanager
+    def demo_http(self):
+        with LocalServer((ADDRESS[0], 0), Handler) as server:
+            server.register = Register(self.root, self.protocol)
+            server.host = "%s:%d" % server.server_address
+            server.origin = "http://" + server.host
+            thread = threading.Thread(target=server.serve_forever, args=(.02,), daemon=True)
+            thread.start()
+            sequence = 0
+
+            def send(op, status=200, **values):
+                nonlocal sequence
+                payload = dict(client=CLIENT, sequence=sequence, op=op, **values)
+                headers = {"Content-Type": "application/json", "Origin": server.origin}
+                connection = http.client.HTTPConnection(*server.server_address, timeout=3)
+                try:
+                    connection.request("POST", "/command", json.dumps(payload), headers)
+                    response = connection.getresponse()
+                    raw = response.read()
+                    self.assertEqual(response.status, status)
+                    if status != 200:
+                        self.assertEqual(raw, b"")
+                        return
+                    data = json.loads(raw)
+                    sequence = data["sequence"]
+                    return data
+                finally:
+                    connection.close()
+
+            try:
+                yield send
+            finally:
+                server.shutdown()
+                thread.join()
+
+    def status(self):
+        with redirect_stdout(io.StringIO()) as output:
+            qa.main(["--status"], self.root, self.protocol)
+            return json.loads(output.getvalue())
+
+    def test_http_completion_restart_and_recover(self):
+        primary = self.register.path
+        backup = recovery_dir(self.root) / "register.json"
+        self.assertTrue(backup.is_relative_to(self.root.parent))
+        self.assertFalse(backup.is_relative_to(self.root))
+        with self.demo_http() as send:
+            self.assertEqual(send("open")["phase"], "ready")
+            self.assertFalse(backup.exists())
+            for number in range(1, COUNT + 1):
+                self.assertNotIn("completion_code", send("start"))
+                self.assertNotIn("completion_code", send("identify", revision="demo"))
+                self.assertIsNone(self.status()["completion_code"])
+                result = send("submit", diagnosis="demo", action="demo")
+                self.assertEqual(read_json(primary), read_json(backup))
+                if number < COUNT:
+                    self.assertNotIn("completion_code", result)
+            self.assertEqual(result["phase"], "done")
+            code = result["completion_code"]
+            self.assertRegex(code, "^LATIHAN-[A-F0-9]{16}$")
+            self.assertEqual(self.status()["completion_code"], code)
+            self.assertEqual(self.status()["submitted"], COUNT)
+        private(backup.parent, directory=True)
+        private(backup)
+        with self.demo_http() as send:
+            self.assertEqual(send("open")["completion_code"], code)
+            primary.rename(self.root / "retained.json")
+            send("open", status=409)
+        for target in (primary, backup):
+            if target == backup:
+                backup.rename(backup.parent / "retained.json")
+            with self.assertRaises(OSError):
+                Register(self.root, self.protocol)
+            with self.assertRaises(OSError):
+                self.status()
+            with redirect_stdout(io.StringIO()):
+                qa.main(["--recover"], self.root, self.protocol)
+            self.assertEqual(self.status()["completion_code"], code)
+            self.assertEqual(target.read_bytes(), (target.parent / "retained.json").read_bytes())
+            with self.assertRaises(ValueError):
+                qa.recover(self.root, self.protocol)
+            with self.demo_http() as send:
+                self.assertEqual(send("open")["completion_code"], code)
+
+    def test_corrupt_copy_and_partial_save_withhold_confirmation(self):
+        backup = recovery_dir(self.root) / "register.json"
+        with self.demo_http() as send:
+            send("open")
+            for _ in range(COUNT):
+                send("start")
+                send("identify", revision="demo")
+                if _ < COUNT - 1:
+                    send("submit", diagnosis="demo", action="demo")
+            previous = read_json(backup)
+
+            def corrupt(path, data):
+                save(path, dict(data, sequence=0) if path == backup else data)
+
+            with patch("server.save", corrupt):
+                send("submit", status=409, diagnosis="demo", action="demo")
+            send("open", status=409)
+        with self.assertRaises(ValueError):
+            self.status()
+        save(backup, previous)
+        for check in (self.status, lambda: Register(self.root, self.protocol),
+                      lambda: qa.recover(self.root, self.protocol)):
+            with self.assertRaises(ValueError):
+                check()
+        self.assertEqual(previous, read_json(backup))
+        backup.chmod(0o644)
+        with self.assertRaises(ValueError):
+            self.status()
+
+    def test_reject_recovery_from_other_mode_before_writing(self):
+        self.command("start")
+        backup = recovery_dir(self.root) / "register.json"
+        data = read_json(backup)
+        data.pop("checksum")
+        data["demo"] = False
+        save(backup, dict(data, checksum=fingerprint(data)))
+        self.register.path.rename(self.root / "retained.json")
+        with self.assertRaises(ValueError):
+            qa.recover(self.root, self.protocol)
+        self.assertFalse(self.register.path.exists())
+
+    def test_reject_recovery_during_service(self):
+        self.command("start")
+        self.register.path.rename(self.root / "retained.json")
+        with session_lock(self.root), self.assertRaises(BlockingIOError):
+            qa.recover(self.root, self.protocol)
+        self.assertFalse(self.register.path.exists())
 
     def test_http(self):
         with LocalServer((ADDRESS[0], 0), Handler) as server:
@@ -276,7 +415,10 @@ class LocalTest(unittest.TestCase):
                     connection.request(method, path, json.dumps({"op": "open", "client": CLIENT}), headers)
                     response = connection.getresponse()
                     self.assertEqual(response.getheader("Cache-Control"), "no-store")
-                    response.read()
+                    body = response.read()
+                    if method == "GET" and path == "/" and response.status == 200:
+                        self.assertIn(b"LATIHAN", body)
+                        self.assertNotIn(b"R2", body)
                     connection.close()
                     return response.status
                 self.assertEqual(send("GET", "/"), 200)
@@ -300,7 +442,7 @@ if __name__ == "__main__":
             with sandbox() as (temp, sample):
                 demo_package(temp, sample)
                 print("Latihan teknis sementara. Tutup dengan Ctrl+C.", flush=True)
-                launch(temp, sample)
+                launch(temp, sample, demo=True)
         except KeyboardInterrupt:
             pass
     else:
