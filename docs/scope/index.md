@@ -8,7 +8,7 @@ Operator dapat menentukan revisi yang menjawab pengguna, menjelaskan gangguan da
 
 Anda dapat menyesuaikan urutan kerja setelah dependensi terpenuhi. Nomor dan ID tetap. Bukti penerimaan produk mengikuti [PRD](../prd.md).
 
-Mulai dengan [baseline operator](_root/fondasi.md#scp-0059) dan lanjutkan ke [prototipe diagnosis](_root/fondasi.md#scp-0060) setelah baseline manusia dan ketiga matriks M0 lulus. Validasi trafik nyata berada di [SCP-0041 B06](_root/operasi.md#scp-0041) sebelum pengalihan. Gunakan [urutan kerja](../plan/development-plan.md) untuk memilih tugas berikutnya, [jadwal](../plan/timeline.md) untuk melihat kapasitas dan [peta penerimaan](../plan/traceability.md) untuk menelusuri bukti. [Progres](../plan/progress.md) menyimpan keputusan dan prasyarat eksekusi.
+Mulai dengan [baseline operator](_root/fondasi.md#scp-0059) dan lanjutkan ke [prototipe diagnosis](_root/fondasi.md#scp-0060) setelah baseline manusia dan ketiga matriks M0 lulus. Sesi QA AI terpisah dari pembuat meninjau kesetaraan dan membekukan paket B02 khusus eksplorasi M0 dan M0b. Setelah B03, QA AI menilai hasil privat sesuai rubrik beku. Sebelum setiap T29 di M3 dan M4, QA manusia independen wajib mengesahkan protokol dan pasangan baru. Pengesahan AI eksploratif tidak berlaku untuk penerimaan atau klaim 10×. Validasi trafik nyata berada di [SCP-0041 B06](_root/operasi.md#scp-0041) sebelum pengalihan. Gunakan [urutan kerja](../plan/development-plan.md) untuk memilih tugas berikutnya, [jadwal](../plan/timeline.md) untuk melihat kapasitas dan [peta penerimaan](../plan/traceability.md) untuk menelusuri bukti. [Progres](../plan/progress.md) menyimpan keputusan dan prasyarat eksekusi.
 
 ## Workspace
 

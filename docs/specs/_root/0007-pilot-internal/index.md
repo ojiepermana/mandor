@@ -40,7 +40,7 @@ Gunakan Linux target, dua Worker, satu Gateway dan satu Manager. Dua proyek dan 
 
 ### Bukti diagnosis dan instalasi
 
-Ikuti [protokol pembanding](../0011-baseline-diagnosis.md) dan [10 KPI](../../../prd.md#01-hasil-yang-ingin-dicapai). Ulangi T29 dengan pasangan baru yang setara pada kandidat ini. Simpan hitungan per jenis, kedua median, penyebut penuh, bantuan, timeout, pilihan berbahaya dan keputusan tiap indikator. T30 memisahkan durasi VM bersih dari rilis setelah Worker siap. Catat profil prasyarat, waktu tunggu, kendala dan bantuan. Wajib ada pemeriksaan lokal tanpa Manager dan pemeriksaan online terotorisasi.
+Ikuti [protokol pembanding](../0011-baseline-diagnosis.md) dan [10 KPI](../../../prd.md#01-hasil-yang-ingin-dicapai). Sebelum setiap T29 di M3 dan M4, QA manusia independen wajib mengesahkan protokol dan pasangan baru. Pengesahan AI eksploratif tidak berlaku untuk penerimaan atau klaim 10×. Tolak bukti dari sesi eksplorasi meskipun hasilnya lengkap. Simpan hitungan per jenis, kedua median, penyebut penuh, bantuan, timeout, pilihan berbahaya dan keputusan tiap indikator. T30 memisahkan durasi VM bersih dari rilis setelah Worker siap. Catat profil prasyarat, waktu tunggu, kendala dan bantuan. Wajib ada pemeriksaan lokal tanpa Manager dan pemeriksaan online terotorisasi.
 
 Rekam otomatis candidate_id, putaran, kasus, versi fixture, hasil dan jalur bukti tersanitasi sejak awal sesi. Simpan evaluasi operator secara terpisah dengan ID samaran. Tolak hasil simulasi M0b, identitas campuran, bukti tidak lengkap, KPI tidak terukur atau target gagal. Hasil lama tetap sebagai riwayat.
 
@@ -72,7 +72,7 @@ Rekam otomatis candidate_id, putaran, kasus, versi fixture, hasil dan jalur bukt
 | T26 | Cari panduan rollback, ganti versi, salin perintah dan buka tautan bantuan dari Console. | Halaman sesuai versi, sintaks CLI sah, anchor utuh dan tidak ada informasi privat di URL. |
 | T27 | Instal dari checkout bersih, buat SDK dan bangun tiga aplikasi Angular serta binary. | Versi UI sama, lockfile tidak berubah, contoh lolos validasi dan pemeriksaan dependensi publik lulus. |
 | T28 | Ubah hanya satu artikel Docs, lalu ubah skema manifest bersama. | Perubahan pertama hanya menerbitkan Docs. Perubahan kedua menjalankan seluruh pemeriksaan terdampak tanpa otomatis men-deploy cluster. |
-| T29 | Uji operator independen pada pasangan insiden DX-01, dua antarmuka dan bukti usang. | Enam KPI operator bagian 01 lulus, pembanding dan seluruh percobaan tercatat. |
+| T29 | Setelah QA manusia independen mengesahkan protokol dan pasangan baru, uji operator independen pada dua antarmuka dengan insiden DX-01 dan bukti usang. | Enam KPI operator bagian 01 lulus, pembanding dan seluruh percobaan tercatat. |
 | T30 | Mulai dari VM bersih, jalankan doctor lokal dan online, uji prasyarat hilang lalu ikuti panduan sampai HTTPS. | Diagnosis tepat tanpa mutasi atau kebocoran. Waktu, kendala dan bantuan tercatat terpisah dari KPI 15 menit. |
 
 ### B06 · Bukti trafik sebelum izin pengalihan

@@ -1,16 +1,17 @@
 """Use generated neutral records only. No access to the participant directory."""
 import http.client
+import io
 import json
 import sys
 import tempfile
 import threading
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
 import qa
-from package_data import COUNT, LIMIT, case_path, private, read_json, save
+from package_data import COUNT, LIMIT, REVIEW, case_path, private, read_json, save
 from server import ADDRESS, HOST, ORIGIN, Handler, LocalServer, Register, launch
 
 CLIENT = "0" * 32
@@ -37,8 +38,53 @@ def sandbox():
 
 
 def demo_package(root, protocol):
-    package = qa.inspect(root, protocol)
-    save(root / "approval.json", dict(package, qa="QA-00", approved_at="technical-sample"))
+    with redirect_stdout(io.StringIO()):
+        qa.freeze(root, protocol, "AI-00", qa.fingerprint(qa.inspect(root, protocol)), REVIEW)
+
+
+class ReviewTest(unittest.TestCase):
+    def test_private_review_and_one_time_publication(self):
+        with sandbox() as (root, protocol), redirect_stdout(io.StringIO()) as output:
+            qa.main(["--check"], root, protocol)
+            reviewed = output.getvalue().split()[-1]
+            self.assertRegex(reviewed, r"^[a-f0-9]{64}$")
+            command = ["--freeze", "--reviewer", "AI-01", "--fingerprint", reviewed, "--attest", REVIEW]
+            qa.main(command, root, protocol)
+            qa.main(["--check"], root, protocol)
+            path = root / "approval.json"
+            receipt = read_json(path)
+            self.assertEqual(receipt["scope"], "M0/M0b")
+            self.assertEqual(receipt["type"], "independent-ai-exploration-v1")
+            self.assertEqual(receipt["fingerprint"], reviewed)
+            with self.assertRaises(ValueError):
+                qa.main(command, root, protocol)
+            self.assertEqual(read_json(path), receipt)
+            self.assertFalse((root / "register.json").exists())
+
+    def test_explicit_review_required(self):
+        with sandbox() as (root, protocol), redirect_stderr(io.StringIO()):
+            for command in ([], ["--freeze"], ["--check", "--freeze"], ["--freeze", "--reviewer", "AI-01"],
+                            ["--status", "--attest", REVIEW], ["--freeze", "--scope", "T29"]):
+                with self.subTest(command=command), self.assertRaises(SystemExit):
+                    qa.main(command, root, protocol)
+            reviewed = qa.fingerprint(qa.inspect(root, protocol))
+            for reviewer, statement in (("QA-01", REVIEW), ("OP-01", REVIEW), ("AI-01", "T29"),
+                                        ("AI-01", ""), ("AI-01", "SAHKAN"), ("AI-01 manusia", REVIEW)):
+                with self.subTest(reviewer=reviewer, statement=statement), self.assertRaises(ValueError):
+                    qa.freeze(root, protocol, reviewer, reviewed, statement)
+            self.assertFalse((root / "approval.json").exists())
+
+    def test_stale_review_and_existing_register(self):
+        with sandbox() as (root, protocol):
+            reviewed = qa.fingerprint(qa.inspect(root, protocol))
+            save(root / "key.json", {"test": False})
+            with self.assertRaises(ValueError):
+                qa.freeze(root, protocol, "AI-01", reviewed, REVIEW)
+            reviewed = qa.fingerprint(qa.inspect(root, protocol))
+            save(root / "register.json", {"attempts": []})
+            with self.assertRaises(ValueError):
+                qa.freeze(root, protocol, "AI-01", reviewed, REVIEW)
+            self.assertFalse((root / "approval.json").exists())
 
 
 class LocalTest(unittest.TestCase):
@@ -88,12 +134,35 @@ class LocalTest(unittest.TestCase):
         self.assertEqual(self.command("open")["phase"], "locked")
 
     def test_no_approval_and_no_register(self):
-        with sandbox() as (root, protocol):
+        with sandbox() as (root, protocol), redirect_stdout(io.StringIO()):
             qa.check(root, protocol)
-            qa.status(root)
+            qa.status(root, protocol)
             self.assertFalse((root / "approval.json").exists())
             self.assertEqual(Register(root, protocol).command({"op": "open", "client": CLIENT}),
                              {"phase": "locked"})
+
+    def test_receipt_restrictions(self):
+        receipt = self.root / "approval.json"
+        original = read_json(receipt)
+        for change in ({"qa": "QA-01"}, {"attestation": "SAHKAN"}, {"scope": "T29"},
+                       {"type": "human"}, {"approved_at": "sample"}, {"fingerprint": "0" * 64},
+                       {"verified_by_human": True}, {"participant": "AI-01"}):
+            with self.subTest(change=change):
+                save(receipt, dict(original, **change))
+                self.assertEqual(self.command("open")["phase"], "locked")
+                with self.assertRaises(ValueError):
+                    self.command("start")
+        self.assertFalse(self.register.path.exists())
+
+    def test_register_must_reference_frozen_receipt(self):
+        self.command("start")
+        register = read_json(self.register.path)
+        del register["receipt"]
+        save(self.register.path, register)
+        with self.assertRaises(ValueError):
+            Register(self.root, self.protocol)
+        with self.assertRaises(KeyError):
+            qa.status(self.root, self.protocol)
 
     def test_mode(self):
         case_path(self.root, 1).chmod(0o644)

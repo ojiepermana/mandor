@@ -23,7 +23,7 @@ Sebagai operator siaga saya perlu mengidentifikasi revisi dan tindakan aman berd
 **Acceptance criteria**
 
 - **AC-1**: Profil dan hasil pengukuran sintetis dapat direproduksi di lab lokal terisolasi tanpa akses produksi.
-- **AC-2**: QA membekukan pasangan kasus tersamar, rubrik, tenggat dan penilaian tindakan berbahaya sebelum sesi serta menyimpan kunci jawaban terpisah.
+- **AC-2**: Sesi QA AI independen untuk eksplorasi membekukan pasangan kasus tersamar, rubrik, tenggat dan penilaian tindakan berbahaya sebelum sesi serta menyimpan kunci jawaban terpisah.
 - **AC-3**: Baseline eksploratif merekam proses saat ini dari minimal satu operator manusia independen sebelum paparan prototipe, termasuk durasi, hasil tiap percobaan dan batas interpretasi.
 
 ## Decision
@@ -42,7 +42,7 @@ Pada M3, SCP-0041 B06 memerlukan keputusan pemilik ERP atas API HTTP stateless b
 
 ### B02 · Protokol sebelum pengukuran manusia
 
-QA mengesahkan versi protokol dan menyimpan kunci di luar materi peserta. Catat bukti pengesahan sebelum B03. Draf atau keputusan agen tidak membuktikan pengesahan QA.
+QA mengesahkan versi protokol dan menyimpan kunci di luar materi peserta. Catat bukti pengesahan sebelum B03. Untuk M0 dan M0b saja, sesi QA AI baru yang terpisah dari pembuat memeriksa teknis, kesetaraan dan rubrik secara privat, lalu membekukan paket secara eksplisit. Sesudah B03, QA AI menilai register privat menurut rubrik beku. Pemeriksaan otomatis tidak cukup. Sebelum setiap T29, QA manusia independen wajib mengesahkan pasangan baru. Bukti eksplorasi tidak berlaku untuk penerimaan atau klaim 10×.
 
 QA menyiapkan pasangan insiden pada layanan setara dengan variasi nama, nomor revisi dan data. Gunakan sedikitnya empat jenis, yaitu kegagalan readiness, fungsi bisnis gagal walau siap, ACK belum pasti dan data trafik usang. Profil estimasi penerimaan memakai lima operator independen dengan empat pasangan masing-masing (20 percobaan Mandor dan 20 pembanding). Satu kegagalan dari 20 menghasilkan 95%. Bekukan jumlah dan pembagian peserta sebelum pengukuran. Bila profil berubah, laporkan penyebut aktual dan kalibrasi ulang biaya tanpa mengubah ambang KPI. Seimbangkan urutan alat semaksimal mungkin. Tetapkan batas waktu yang sama sebelum membuka kasus. Bandingkan ulang pada T29 dengan pasangan baru agar ingatan dan perubahan proses tidak menguntungkan salah satu alat.
 

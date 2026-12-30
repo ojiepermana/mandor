@@ -1,6 +1,8 @@
 # Pembanding lokal untuk sesi M0
 
-Ikuti [protokol B02](../../../../docs/engineering/scp-0059-b02.md). Alat ini memakai Python 3.9+ pada macOS atau Linux dan peramban modern. Jalankan semua perintah dari akar repositori sebagai pemilik paket. Periksa jam komputer dan gunakan mesin lab satu pengguna di bawah pengawasan QA independen. QA memegang akun mesin, terminal dan penyimpanan privat. Peserta hanya mendapat halaman peramban.
+Ikuti [protokol B02](../../../../docs/engineering/scp-0059-b02.md). Alat ini khusus eksplorasi M0 dan M0b dengan pemeriksaan privat oleh sesi QA AI independen. Sebelum T29, QA manusia independen wajib mengesahkan pasangan baru di luar alat ini. Pembekuan eksplorasi tidak berlaku untuk penerimaan atau klaim 10×.
+
+Gunakan Python 3.9+ pada macOS atau Linux dan peramban modern. Jalankan semua perintah dari akar repositori sebagai pemilik paket. Periksa jam komputer dan gunakan mesin lab satu pengguna. Pengelola lab membatasi akses ke terminal dan penyimpanan privat. Peserta hanya mendapat halaman peramban.
 
 ## Pemeriksaan teknis terpisah
 
@@ -11,7 +13,7 @@ python3 -B tests/contract/baseline/session/test_session.py
 python3 -B tests/contract/baseline/session/test_session.py --demo
 ```
 
-QA dapat membuka [latihan lokal](http://127.0.0.1:59059/) di jendela privat baru setelah terminal latihan menampilkan alamat tersebut. Periksa navigasi keyboard, tampilan sempit, pencatatan dan pemuatan ulang. Tutup tab, hentikan latihan dengan Ctrl+C lalu tutup jendela privat sebelum membuka layanan sesi. Bila port sudah dipakai, tahan latihan sampai QA memastikan proses mana yang aktif. Alamat halaman latihan dan sesi terpandu identik. Gunakan perintah di terminal untuk membedakannya. Peserta hanya hadir saat sesi terpandu.
+QA dapat membuka [latihan lokal](http://127.0.0.1:59059/) di jendela privat baru setelah terminal latihan menampilkan alamat tersebut. Periksa navigasi keyboard, tampilan sempit, pencatatan dan pemuatan ulang. Tutup tab, hentikan latihan dengan Ctrl+C lalu tutup jendela privat sebelum membuka layanan sesi. Bila port sudah dipakai, tahan latihan sampai QA memastikan proses mana yang aktif. Alamat halaman latihan dan sesi mandiri identik. Gunakan perintah di terminal untuk membedakannya. Peserta hanya hadir saat sesi mandiri.
 
 ## Persiapan terbatas untuk QA
 
@@ -25,16 +27,21 @@ python3 -B tests/contract/baseline/session/qa.py --check
 python3 -B tests/contract/baseline/session/qa.py --status
 ```
 
-`--check` memeriksa struktur dan sidik seluruh paket tanpa menulis persetujuan. `--status` membaca jumlah dimulai, dikirim, melewati tenggat dan mengalami interupsi. Nilai `approved` menyatakan kecocokan catatan pengesahan lokal. Sebelum pengesahan nilai ini `false`.
+`--check` memeriksa struktur seluruh paket dan menampilkan sidik privat tanpa membekukannya. Jaga sidik tetap di terminal QA. `--status` membaca jumlah dimulai, dikirim, melewati tenggat dan mengalami interupsi. Nilai `approved` menyatakan kecocokan catatan pembekuan eksplorasi lokal. Sebelum pembekuan nilai ini `false`.
 
-Hanya QA manusia yang telah menyelesaikan [pemeriksaan protokol](../../../../docs/engineering/scp-0059-b02.md#pemeriksaan-sebelum-pengesahan) boleh menjalankan perintah interaktif berikut di terminal privat. Gunakan kode samaran QA yang berbeda dari OP-01. Catat waktu tunggu dan bukti independensi secara terpisah.
+Hanya sesi QA AI baru yang terpisah dari pembuat dan peserta boleh membekukan paket. Simpan waktu tunggu dan bukti independensi secara terpisah. Catat sidik dari `--check` sebelum [pemeriksaan protokol](../../../../docs/engineering/scp-0059-b02.md#pemeriksaan-sebelum-pengesahan). Tinjau sendiri alat, ketepatan kunci, kesetaraan setiap pasangan, penyamaran, rubrik dan tenggat secara privat. Bila perlu revisi, tahan pembekuan dan ulangi peninjauan pada versi baru. Periksa kembali kecocokan sidik sesudah peninjauan.
+
+Jika Anda memutuskan paket layak, masukkan sidik versi yang Anda tinjau ke variabel lokal `SIDIK_DITINJAU` dan ganti `AI-01` dengan ID samaran pemeriksa berupa `AI-` dan dua angka. Pernyataan berikut mencatat keputusan eksplisit untuk eksplorasi. Jangan menghubungkan hasil pemeriksaan otomatis ke perintah pembekuan.
 
 ```sh
-python3 -B tests/contract/baseline/session/qa.py
+python3 -B tests/contract/baseline/session/qa.py --freeze --reviewer AI-01 \
+  --fingerprint "${SIDIK_DITINJAU}" --attest REVIEW_INDEPENDEN_TEKNIS_KESETARAAN_RUBRIK_M0_M0B
 python3 -B tests/contract/baseline/session/qa.py --check
 ```
 
-Catatan `approval.json` mengikat waktu UTC, ID samaran, peserta, tenggat, protokol, alat, kaset, pasangan dan kunci melalui SHA256 dan metadata lokal. QA harus memeriksa kewenangan manusia secara langsung. Alat ini mengandalkan pengawasan fisik dan izin akun lokal. Orang dengan akses akun yang sama dapat membaca atau mengubah data. Peserta hanya menggunakan satu tab peramban privat tanpa ekstensi, berbagi layar, penyimpanan formulir, bantuan penulisan daring atau sinkronisasi. Jangan membuka terminal atau alat pengembang untuk peserta.
+Catatan `approval.json` memuat jenis keputusan AI, cakupan M0/M0b, pernyataan, waktu UTC dan ID samaran. Sidik SHA256 mencakup peserta, tenggat, protokol, alat, kaset, pasangan, kunci dan metadata lokal. CLI menolak sidik yang berubah, label manusia, cakupan penerimaan dan pembekuan ulang. ID samaran menyatakan peran. Koordinator memeriksa independensi sesi lewat bukti penugasan terpisah.
+
+Alat ini mengandalkan izin akun lokal dan kepatuhan peserta selama sesi mandiri. Orang dengan akses akun yang sama dapat membaca atau mengubah data. Peserta hanya menggunakan satu tab peramban privat tanpa ekstensi, berbagi layar, penyimpanan formulir, bantuan penulisan daring atau sinkronisasi. Jangan membuka terminal atau alat pengembang untuk peserta.
 
 ## Membuka dan memulihkan sesi
 
@@ -42,12 +49,13 @@ Catatan `approval.json` mengikat waktu UTC, ID samaran, peserta, tenggat, protok
 python3 -B tests/contract/baseline/session/server.py
 ```
 
-Buka [petunjuk](http://127.0.0.1:59059/) pada mesin yang sama. Halaman terkunci sampai ada pengesahan yang cocok. Muat ulang halaman sesudah QA mengesahkan. QA memeriksa kesiapan peserta dan jam sebelum setiap kasus. Hanya OP-01 yang menekan tombol mulai. Di antara kasus, QA dapat mencatat jeda secara terpisah. Gunakan Ctrl+C untuk menghentikan layanan.
+Buka [petunjuk](http://127.0.0.1:59059/) pada mesin yang sama. Halaman terkunci sampai ada pembekuan yang cocok. Muat ulang halaman sesudah pembekuan. Pengelola memeriksa jam sebelum sesi. OP-01 memastikan kesiapan sendiri sebelum setiap kasus. Membuka petunjuk belum menjalankan waktu. Hanya OP-01 yang menekan tombol mulai untuk setiap kasus. Di antara kasus, pengelola dapat mencatat jeda secara terpisah. Gunakan Ctrl+C untuk menghentikan layanan.
 
-- Jika koneksi terputus, periksa `qa.py --status`, kemudian gunakan tab semula dan muat ulang. Jika proses berhenti, jalankan lagi perintah server yang sama. Bila tab hilang, QA mengawasi peserta mengambil alih sesi aktif. Hanya satu klien memiliki kendali. Catatan yang belum dikirim dapat hilang saat pemuatan ulang.
+- Saat menjalani sesi sendiri, OP-01 mencatat waktu gangguan, perubahan jam, bantuan, SSH atau perpindahan tab di luar halaman dengan kode samaran tanpa isi kasus. Jika koneksi putus, muat ulang tab semula. Waktu tetap berjalan. Jika tab hilang atau layanan berhenti, tahan sesi dan beri tahu koordinator dengan jenis serta waktu gangguan saja. Jangan membuka terminal atau memulai kasus baru.
+- Pengelola memeriksa `qa.py --status` dan menjalankan lagi perintah server yang sama jika proses berhenti. Bila tab hilang, setelah akses dipastikan hanya OP-01 yang mengambil alih sesi aktif. Hanya satu klien memiliki kendali. Catatan yang belum dikirim dapat hilang saat pemuatan ulang. QA AI menilai dampak gangguan sesudah sesi. Tahan penilaian jika bukti diragukan.
 - Jika penyimpanan gagal, layanan memblokir permintaan sesi. Hentikan layanan dan laporkan kegagalan kepada QA. QA perlu memeriksa ruang, izin dan register, lalu melakukan pemulihan dari berkas terakhir yang tersimpan. Penulisan memakai penggantian atomik dan sinkronisasi. Bila bukti awal atau hasil permintaan diragukan, tahan sesi untuk peninjauan QA.
 - Jika paket berubah atau pengesahan gagal, tahan sesi. Pertahankan semua berkas dan minta QA meninjau versi lama serta menetapkan tindak lanjut sesuai protokol. Perintah pengesahan menolak penggantian bukti atau register yang telah ada.
-- QA mencatat gangguan, bantuan dan SSH yang terjadi di luar halaman secara privat. Tutup jendela privat sesudah sesi. Bagikan hanya rekap tersanitasi.
+- Pengelola lab mencatat gangguan, bantuan dan SSH yang terjadi di luar halaman secara privat. Tutup jendela privat sesudah sesi. Sesudah B03, sesi QA AI independen menilai register dan catatan tambahan secara privat memakai kunci serta rubrik beku. Bagikan hanya rekap tersanitasi tanpa jawaban, sidik privat atau rincian kasus.
 
 ## Waktu dan batas bukti
 

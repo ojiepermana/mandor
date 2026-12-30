@@ -62,7 +62,9 @@ class Register:
     def approved(self):
         try:
             receipt = verify(self.root, self.protocol)
-            return receipt == self.data.get("receipt", receipt)
+            if self.path.exists() or "receipt" in self.data:
+                return receipt == self.data.get("receipt")
+            return True
         except (ValueError, KeyError, TypeError, OSError):
             return False
 

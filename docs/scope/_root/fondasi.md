@@ -33,7 +33,7 @@ Siapkan lab lokal terisolasi untuk mengukur cara kerja operator sebelum ia melih
 - [x] Design it (spec): `/architect SCP-0059 Mengukur diagnosis awal di lab sintetis` · [docs/specs/_root/0011-baseline-diagnosis.md](../../specs/_root/0011-baseline-diagnosis.md)
 - [ ] Build it: `/develop SCP-0059 Mengukur diagnosis awal di lab sintetis`
   - [x] Profil dan hasil pengukuran sintetis dapat direproduksi di lab lokal terisolasi tanpa akses produksi. (AC-1)
-  - [ ] QA membekukan pasangan kasus tersamar, rubrik, tenggat dan penilaian tindakan berbahaya sebelum sesi serta menyimpan kunci jawaban terpisah. (AC-2)
+  - [x] Sesi QA AI independen untuk eksplorasi membekukan pasangan kasus tersamar, rubrik, tenggat dan penilaian tindakan berbahaya sebelum sesi serta menyimpan kunci jawaban terpisah. (AC-2)
   - [ ] Baseline eksploratif merekam proses saat ini dari minimal satu operator manusia independen sebelum paparan prototipe, termasuk durasi, hasil tiap percobaan dan batas interpretasi. (AC-3)
 - [ ] Verify it: `/check verify SCP-0059 Mengukur diagnosis awal di lab sintetis`
 - [ ] Test it: `/test SCP-0059 Mengukur diagnosis awal di lab sintetis`

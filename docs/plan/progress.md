@@ -21,7 +21,7 @@
 
 Spesifikasi baru terakhir adalah [SCP-0060](../specs/_root/0012-prototipe-diagnosis.md). Gerbang akhir tetap [SCP-0051](../specs/_root/0010-rilis-produksi/index.md). Matriks web [SCP-0003 selesai](../scope/index/SCP-0003/final-report.md). Penerimaan produk masih terbuka.
 
-[SCP-0059 B01](../engineering/scp-0059-b01.md) lulus di lab sintetis. Berikutnya QA manusia independen perlu meninjau [protokol B02](../engineering/scp-0059-b02.md) dan paket privat lalu mengesahkan versi sebelum sesi OP-01. Rekam pembanding sebelum operator melihat prototipe. [SCP-0001 selesai](../scope/index/SCP-0001/final-report.md) untuk lab lokal dengan filter PREROUTING aktif sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
+[SCP-0059 B01](../engineering/scp-0059-b01.md) lulus di lab sintetis. QA AI terpisah telah membekukan [protokol B02](../engineering/scp-0059-b02.md) dan paket eksplorasi. B03 menunggu OP-01 memulai [sesi lokal](http://127.0.0.1:59059/). Rekam pembanding sebelum operator melihat prototipe. [SCP-0001 selesai](../scope/index/SCP-0001/final-report.md) untuk lab lokal dengan filter PREROUTING aktif sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
 
 | Gerbang | Scope | Tugas | HO tambahan | Minggu selesai realistis |
 | --- | ---: | ---: | ---: | ---: |
@@ -36,7 +36,7 @@ Spesifikasi baru terakhir adalah [SCP-0060](../specs/_root/0012-prototipe-diagno
 
 | Kapan | Pemilik dan bukti | Jika belum tersedia |
 | --- | --- | --- |
-| M0 dan M0b | B02 memerlukan pembekuan rubrik, kasus tersamar dan tenggat oleh QA dengan kunci jawaban terpisah. B03 memerlukan minimal satu operator manusia independen yang menjalankan proses saat ini sebelum melihat prototipe. Prototipe memerlukan operator independen dan dua backend sintetis. | Tanpa baseline, tahan prototipe. Batas satu putaran prototipe 4 HO. |
+| M0 dan M0b | Sesi QA AI terpisah dari pembuat meninjau kesetaraan dan membekukan paket B02 khusus eksplorasi M0 dan M0b. Setelah B03, QA AI menilai hasil privat sesuai rubrik beku. Sebelum setiap T29 di M3 dan M4, QA manusia independen wajib mengesahkan protokol dan pasangan baru. Pengesahan AI eksploratif tidak berlaku untuk penerimaan atau klaim 10×. B03 memerlukan minimal satu operator manusia independen yang menjalankan proses saat ini sebelum melihat prototipe. Prototipe memerlukan operator independen dan dua backend sintetis. | Tanpa baseline, tahan prototipe. Batas satu putaran prototipe 4 HO. |
 | M0 | Infrastruktur menyediakan VM Linux terisolasi. Runtime, Jaringan dan Frontend menguji Kiri, Pingora dengan kandidat awal OpenSSL dan kompatibilitas Angular beserta generator SDK. | Pertahankan pilihan versi sebagai kandidat sampai matriks lulus. Perbarui jadwal bila salah satu percobaan gagal. |
 | Sebelum kredensial nyata | Keamanan serta Infrastruktur mengesahkan IdP, MFA, pengelolaan kunci, penghitung epoch, jaringan, DNS dan retensi sesuai bagian 32. | Gunakan profil lab yang dapat diganti dan data sintetis. |
 | T29 dan T30 | Profil estimasi memakai lima operator independen, empat jenis insiden berpasangan dan VM bersih. | Jangan memakai hasil prototipe, label simulasi atau waktu rilis 15 menit sebagai bukti pengukuran ini. |
@@ -365,3 +365,11 @@ Contoh temporer terpisah terkunci saat versi alat berubah di tengah latihan. Pad
 ### 2026-12-28T21:14:06+07:00 · M0 · SCP-0059 · B02 tertahan untuk QA manusia
 
 [Laporan persiapan](../scope/index/SCP-0059/development-report.md) memuat tinjauan teknis, 12 uji contoh lulus serta [halaman petunjuk lokal](http://127.0.0.1:59059/) yang terkunci tanpa timer. Batas 300 detik merupakan usulan sebelum pembekuan. QA manusia independen perlu memeriksa paket, menyetujui rubrik dan mengesahkan versi di mesin lab yang diawasi. Belum ada pengesahan atau pengukuran manusia. B03 dan M0b tertahan. Estimasi B02 1 HO, realisasi belum dikalibrasi. Catat waktu tunggu QA terpisah. Commit persiapan teknis tidak menutup scope.
+
+### 2026-12-30T14:16:25+07:00 · M0 · SCP-0059 · B02 LANJUT
+
+Pilihan pengguna menggantikan syarat QA manusia untuk eksplorasi saja. B01 tetap lulus. Layanan lama dihentikan tanpa percobaan. Periksa paket secara privat sebelum pembekuan.
+
+### 2026-12-30T14:21:18+07:00 · M0 · SCP-0059 · B02 lulus, B03 menunggu OP-01
+
+[Hasil pemeriksaan](../scope/index/SCP-0059/development-report.md) mencatat pembekuan oleh AI-01 untuk eksplorasi. Halaman petunjuk siap dengan nol percobaan saat diperiksa. Hanya OP-01 memulai pengukuran sebelum paparan prototipe. Setelah empat percobaan, QA AI menilai secara privat. Tahan M0b sampai keputusan dan seluruh gerbang terpenuhi. T29 tetap memerlukan pengesahan QA manusia independen dan pasangan baru.

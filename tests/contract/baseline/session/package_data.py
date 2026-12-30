@@ -1,4 +1,5 @@
 """Private inputs and durable writes for the local comparator."""
+import datetime
 import hashlib
 import json
 import os
@@ -12,6 +13,9 @@ HERE = Path(__file__).resolve().parent
 PROTOCOL = HERE.parents[3] / "docs/engineering/scp-0059-b02.md"
 COUNT = 4
 LIMIT = 300
+REVIEW = "REVIEW_INDEPENDEN_TEKNIS_KESETARAAN_RUBRIK_M0_M0B"
+RECEIPT_TYPE = "independent-ai-exploration-v1"
+SCOPE = "M0/M0b"
 
 
 def require(condition):
@@ -84,16 +88,36 @@ def case_path(root, number):
     return root / "cases" / f"{number:02}.json"
 
 
+def fingerprint(package):
+    canonical = json.dumps(package, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def validate_review(reviewer, statement):
+    require(isinstance(reviewer, str) and re.fullmatch(r"AI-[0-9]{2}", reviewer))
+    require(statement == REVIEW)
+
+
 def verify(root, protocol=PROTOCOL):
     """The HTTP process checks file identities without loading QA material."""
     private(root, directory=True)
-    approval = read_json(root / "approval.json")
-    require(approval["protocol"] == digest(protocol) and approval["tool"] == tool_hash())
-    require(approval["participant"] == "OP-01" and approval["seconds"] == LIMIT)
-    require(re.fullmatch(r"QA-[0-9]{2}", approval["qa"]) and approval["approved_at"])
-    require(approval["identity"] == inventory(root))
-    require(approval["identity"].keys() == approval["hashes"].keys())
-    require(all(re.fullmatch(r"[0-9a-f]{64}", value) for value in approval["hashes"].values()))
+    receipt = read_json(root / "approval.json")
+    require(isinstance(receipt, dict) and set(receipt) == {
+        "type", "scope", "participant", "seconds", "protocol", "tool", "identity", "hashes",
+        "qa", "attestation", "approved_at", "fingerprint",
+    })
+    validate_review(receipt["qa"], receipt["attestation"])
+    timestamp = datetime.datetime.fromisoformat(receipt["approved_at"])
+    require(timestamp.tzinfo == datetime.timezone.utc and timestamp.isoformat() == receipt["approved_at"])
+    package = {key: receipt[key] for key in ("type", "scope", "participant", "seconds",
+                                             "protocol", "tool", "identity", "hashes")}
+    require(package["type"] == RECEIPT_TYPE and package["scope"] == SCOPE)
+    require(package["protocol"] == digest(protocol) and package["tool"] == tool_hash())
+    require(package["participant"] == "OP-01" and package["seconds"] == LIMIT)
+    require(package["identity"] == inventory(root))
+    require(isinstance(package["hashes"], dict) and package["identity"].keys() == package["hashes"].keys())
+    require(all(re.fullmatch(r"[0-9a-f]{64}", value) for value in package["hashes"].values()))
+    require(receipt["fingerprint"] == fingerprint(package))
     return digest(root / "approval.json")
 
 

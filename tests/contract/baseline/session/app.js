@@ -28,8 +28,8 @@ function render(data, op) {
   if (state.phase !== "active") {
     clearCase();
     const messages = {
-      locked: "Sesi terkunci. Muat ulang halaman setelah QA memeriksa dan mengesahkan paket.",
-      occupied: "Kasus masih berjalan di tab lain. Kembali ke tab tersebut. Jika tab hilang, hubungi QA sebelum mengambil alih.",
+      locked: "Sesi terkunci. Muat ulang halaman setelah koordinator mengonfirmasi kesiapan sesi.",
+      occupied: "Kasus masih berjalan di tab lain. Kembali ke tab tersebut. Jika tab hilang, hubungi koordinator sebelum mengambil alih.",
       ready: `${state.completed} dari 4 kasus telah berakhir. Mulai saat Anda siap.`,
       done: "Keempat kasus telah berakhir. Anda dapat menutup halaman ini."
     };
@@ -87,7 +87,7 @@ async function request(op, fields = {}) {
     render(data, op);
   } catch {
     clearInterval(timer);
-    text("notice", "Status belum terkonfirmasi. Muat ulang halaman dan laporkan gangguan kepada QA. Waktu kasus tetap berjalan.");
+    text("notice", "Status belum terkonfirmasi. Muat ulang halaman dan laporkan waktu serta jenis gangguan kepada koordinator. Waktu kasus tetap berjalan.");
     el("notice").hidden = false;
     el("case").inert = true;
     el("guide").inert = true;

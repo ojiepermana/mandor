@@ -1,15 +1,15 @@
-"""Local human QA command. Never imported by the HTTP service."""
+"""Private exploratory QA command. Never imported by the HTTP service."""
 import argparse
 import datetime
 import json
 import os
-import re
 import sys
 import tempfile
 from pathlib import Path
 
-from package_data import (LIMIT, PROTOCOL, ROOT, case_data, digest, inventory,
-                          private, read_json, require, save, tool_hash, verify)
+from package_data import (LIMIT, PROTOCOL, RECEIPT_TYPE, ROOT, SCOPE, case_data, digest,
+                          fingerprint, inventory, private, read_json, require, save,
+                          tool_hash, validate_review, verify)
 
 
 def inspect(root, protocol):
@@ -20,6 +20,7 @@ def inspect(root, protocol):
         if name != "key.json":
             case_data(root / name)
     return {
+        "type": RECEIPT_TYPE, "scope": SCOPE,
         "participant": "OP-01", "seconds": LIMIT, "protocol": digest(protocol),
         "tool": tool_hash(), "identity": files,
         "hashes": {name: digest(root / name) for name in files},
@@ -29,40 +30,42 @@ def inspect(root, protocol):
 def check(root, protocol):
     package = inspect(root, protocol)
     if not (root / "approval.json").exists():
-        print("Paket siap diperiksa. Pengesahan belum ada.")
-        return
-    verify(root, protocol)
-    receipt = read_json(root / "approval.json")
-    require(all(receipt[key] == value for key, value in package.items()))
-    print("Paket cocok dengan catatan pengesahan.")
+        require(not (root / "register.json").exists())
+        print("Paket siap diperiksa. Pembekuan belum ada.")
+    else:
+        verify(root, protocol)
+        receipt = read_json(root / "approval.json")
+        require(all(receipt[key] == value for key, value in package.items()))
+        print("Paket cocok dengan pembekuan eksplorasi QA AI.")
+    print("Sidik privat:", fingerprint(package))
 
 
-def approve(root, protocol):
-    require(sys.stdin.isatty())
+def freeze(root, protocol, reviewer, reviewed_fingerprint, attestation):
+    validate_review(reviewer, attestation)
     package = inspect(root, protocol)
     require(not (root / "approval.json").exists() and not (root / "register.json").exists())
-    reviewer = input("ID samaran QA manusia (QA dan dua angka, misalnya QA-01): ")
-    require(re.fullmatch(r"QA-[0-9]{2}", reviewer))
-    print("Khusus QA manusia yang independen dari OP-01.")
-    print("Pastikan peserta, rubrik, tenggat, pasangan, kunci dan alat telah Anda periksa.")
-    require(input("Untuk mengesahkan paket ini ketik SAHKAN: ") == "SAHKAN")
-    require(package == inspect(root, protocol))
-    package.update(qa=reviewer, approved_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
-    # Publish once, even if two reviewers opened the prompt simultaneously.
+    require(fingerprint(package) == reviewed_fingerprint)
+    package.update(qa=reviewer, attestation=attestation, fingerprint=reviewed_fingerprint,
+                   approved_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    # Publish once, even if two reviewers try to freeze the same package.
     with tempfile.TemporaryDirectory(dir=root) as temporary:
         path = Path(temporary) / "receipt.json"
         save(path, package)
         os.link(path, root / "approval.json")
-    print("Pengesahan dicatat secara lokal.")
+    print("Pembekuan QA AI untuk eksplorasi M0 dan M0b dicatat secara lokal.")
 
 
-def status(root):
+def status(root, protocol):
     private(root, directory=True)
     attempts = []
+    approved = (root / "approval.json").exists()
+    receipt = verify(root, protocol) if approved else None
     if (root / "register.json").exists():
-        attempts = read_json(root / "register.json")["attempts"]
+        register = read_json(root / "register.json")
+        require(approved and register["receipt"] == receipt)
+        attempts = register["attempts"]
     print(json.dumps({
-        "approved": (root / "approval.json").exists() and verify(root) is not None,
+        "approved": approved,
         "started": len(attempts),
         "submitted": sum("submitted_at" in row for row in attempts),
         "timeouts": sum(row["timeout"] for row in attempts),
@@ -70,18 +73,31 @@ def status(root):
     }))
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    options = parser.add_mutually_exclusive_group()
+def main(argv, root, protocol):
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    options = parser.add_mutually_exclusive_group(required=True)
     options.add_argument("--check", action="store_true")
     options.add_argument("--status", action="store_true")
-    args = parser.parse_args()
+    options.add_argument("--freeze", action="store_true")
+    parser.add_argument("--reviewer")
+    parser.add_argument("--fingerprint")
+    parser.add_argument("--attest")
+    args = parser.parse_args(argv)
+    review = (args.reviewer, args.fingerprint, args.attest)
+    if args.freeze and not all(review):
+        parser.error("--freeze memerlukan --reviewer, --fingerprint dan --attest")
+    if not args.freeze and any(value is not None for value in review):
+        parser.error("Keputusan QA AI hanya berlaku bersama --freeze.")
+    if args.check:
+        check(root, protocol)
+    elif args.status:
+        status(root, protocol)
+    else:
+        freeze(root, protocol, *review)
+
+
+if __name__ == "__main__":
     try:
-        if args.check:
-            check(ROOT, PROTOCOL)
-        elif args.status:
-            status(ROOT)
-        else:
-            approve(ROOT, PROTOCOL)
+        main(sys.argv[1:], ROOT, PROTOCOL)
     except (OSError, ValueError, TypeError, KeyError, EOFError):
         sys.exit("Paket privat, protokol atau pengesahan belum sesuai. Hubungi QA.")

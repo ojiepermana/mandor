@@ -16,7 +16,7 @@ Pemeriksaan teknis ini tidak menutup tahap GA, membuktikan manfaat 10× atau mem
 
 Sesi penguji smoke59lab menjalankan `python3 -B tests/contract/baseline/test_lab.py` (4/4) dan `python3 -B tests/contract/baseline/lab.py --smoke` (6.001 ms). Keduanya keluar 0. Sebanyak 20 respons sintetis dan dua probe cocok, termasuk satu 503. Tidak ada kontainer, jaringan atau volume berlabel lab yang tertinggal.
 
-## B02 · Persiapan selesai, pengesahan tertunda
+## Riwayat B02 v1 · Persiapan pada 5edb731
 
 B01 terintegrasi pada `dd49d53`. [Protokol](../../../engineering/scp-0059-b02.md) dan [alat lokal](../../../../tests/contract/baseline/session/README.md) siap ditinjau. Empat pasangan tersamar dan kunci penilaian disiapkan oleh agen pendamping sebagai draf privat di luar repo. Draf ini belum dinilai setara atau disahkan QA manusia.
 
@@ -27,8 +27,17 @@ B01 terintegrasi pada `dd49d53`. [Protokol](../../../engineering/scp-0059-b02.md
 | `node --check tests/contract/baseline/session/app.js` | Keluar 0. |
 | Peramban pada `--demo` | Perubahan versi di tengah uji mengunci sesi. Pada versi tetap, tiga alat menampilkan bukti contoh, muat ulang mempertahankan waktu, identifikasi tersimpan dan pengiriman kembali ke jeda antarkasus. Sesudahnya perbaikan jam lintas restart diuji otomatis. |
 
-## Titik lanjut terbatas
+## Riwayat sebelum perubahan kebijakan QA
 
 Pada paket peserta, `qa.py --check` memeriksa struktur dan `qa.py --status` melaporkan nol percobaan serta belum ada pengesahan. Halaman petunjuk di [loopback](http://127.0.0.1:59059/) terverifikasi terkunci tanpa timer. Sesi macOS ini memakai layanan sementara `local.mandor.scp0059.operator`. Untuk menghentikannya setelah sesi, gunakan `launchctl remove local.mandor.scp0059.operator`. Jika layanan tidak aktif, jalankan `python3 -B tests/contract/baseline/session/server.py` dari akar repo.
 
 QA independen harus mengendalikan akun lab dan penyimpanan privat. Hak akses berkas saja tidak memisahkan dua orang pada akun yang sama. Sebelum pengesahan, pastikan peserta hanya dapat memakai peramban dan belum melihat materi penilaian. Ikuti prosedur QA pada panduan alat. Setelah pengesahan yang sah dan pemeriksaan kesiapan, OP-01 sendiri memulai setiap kasus. Catat hasil pengukuran secara privat dan bagikan hanya rekap tersanitasi. B03, M0b serta gerbang GA tetap tertahan.
+
+## B02 v2 · Bukti AC-2
+
+Pada 2026-12-30T07:21:00.475993+00:00, AI-01 (sesi QA AI qa59ai, terpisah dari penyusun materi dan pengembang) membekukan [protokol v2](../../../engineering/scp-0059-b02.md) dan paket lokal setelah meninjau kesetaraan empat pasangan, kecukupan bukti, kunci terpisah, rubrik dan tenggat 300 detik per kasus. Pemeriksaan di atas kertas mencakup 16 kombinasi dari empat pasangan, dua urutan alat dan dua penempatan varian. Rubrik, tenggat dan kebutuhan bukti tetap sama. Keputusan dan sidik disimpan privat. Kesetaraan merupakan penilaian sebelum pengukuran. Belum ada bukti kesetaraan waktu dari peserta.
+
+- dev59ai memperbarui [alat](../../../../tests/contract/baseline/session/README.md). verify59ai meninjau perubahan secara terpisah. Panduan lama yang ditemukan saat tinjauan telah disesuaikan.
+- `python3 -B tests/contract/baseline/session/test_session.py` dan `node --check tests/contract/baseline/session/app.js` keluar 0 dengan 17 tes lulus. Uji mencakup izin eksplorasi, penolakan bukti tidak sah, perubahan paket dan pencatatan waktu. Permintaan mulai hanya diuji pada demo sementara.
+- Sesudah pembekuan, pemeriksaan privat cocok. Layanan lokal dimulai ulang. GET / menghasilkan 200, operasi open menghasilkan ready dan status menunjukkan nol percobaan. Akses lokal bergantung pada kepercayaan terhadap pengguna akun lab.
+- B03 menunggu OP-01 memulai sendiri di [halaman petunjuk](http://127.0.0.1:59059/). Setelah sesi, QA AI menilai secara privat. Tahan M0b dan GA. Pembekuan hanya berlaku untuk eksplorasi M0/M0b. Setiap T29 memerlukan QA manusia independen dan pasangan baru. Belum ada klaim 10×.
