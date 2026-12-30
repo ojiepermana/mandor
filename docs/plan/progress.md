@@ -1,6 +1,6 @@
 # Progres Mandor
 
-**PRD v1.2 · Persiapan baseline M0 sedang berjalan. Kode produk belum dibuat.** Persetujuan mencakup arah produk dan penyesuaian rencana. Semua angka kinerja masih berupa target. Matriks Kiri SCP-0001, Gateway SCP-0002 dan web SCP-0003 lulus di lab lokal. Penerimaan produk dan klaim 10× masih menunggu bukti.
+**PRD v1.2 · Baseline M0 tertahan pada verifikasi register B03. Kode produk belum dibuat.** Persetujuan mencakup arah produk dan penyesuaian rencana. Semua angka kinerja masih berupa target. Matriks Kiri SCP-0001, Gateway SCP-0002 dan web SCP-0003 lulus di lab lokal. Penerimaan produk dan klaim 10× masih menunggu bukti.
 
 [PRD](../prd.md) · [Indeks scope](../scope/index.md) · [Urutan kerja](development-plan.md) · [Jadwal](timeline.md) · [Peta penerimaan](traceability.md) · [Daftar spec](#daftar-keputusan-desain)
 
@@ -21,7 +21,7 @@
 
 Spesifikasi baru terakhir adalah [SCP-0060](../specs/_root/0012-prototipe-diagnosis.md). Gerbang akhir tetap [SCP-0051](../specs/_root/0010-rilis-produksi/index.md). Matriks web [SCP-0003 selesai](../scope/index/SCP-0003/final-report.md). Penerimaan produk masih terbuka.
 
-[SCP-0059 B01](../engineering/scp-0059-b01.md) lulus di lab sintetis. QA AI terpisah telah membekukan [protokol B02](../engineering/scp-0059-b02.md) dan paket eksplorasi. B03 menunggu OP-01 memulai [sesi lokal](http://127.0.0.1:59059/). Rekam pembanding sebelum operator melihat prototipe. [SCP-0001 selesai](../scope/index/SCP-0001/final-report.md) untuk lab lokal dengan filter PREROUTING aktif sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
+[SCP-0059 B01](../engineering/scp-0059-b01.md) lulus di lab sintetis. QA AI terpisah telah membekukan [protokol B02](../engineering/scp-0059-b02.md) dan paket eksplorasi. OP-01 melaporkan B03 selesai. Koordinator perlu mencocokkan perangkat dan waktu pelaksanaan dengan [bukti register](../scope/index/SCP-0059/development-report.md) sebelum QA menilai. Pertahankan tab asli dan tunda pengulangan serta paparan prototipe. [SCP-0001 selesai](../scope/index/SCP-0001/final-report.md) untuk lab lokal dengan filter PREROUTING aktif sebelum Kiri. Proxmox belum diuji. [SCP-0002 selesai di lab lokal](../scope/index/SCP-0002/final-report.md). Tahan M0b sampai semua prasyarat terpenuhi dan tahan SCP-0004 sampai prototipe lulus.
 
 | Gerbang | Scope | Tugas | HO tambahan | Minggu selesai realistis |
 | --- | ---: | ---: | ---: | ---: |
@@ -373,3 +373,11 @@ Pilihan pengguna menggantikan syarat QA manusia untuk eksplorasi saja. B01 tetap
 ### 2026-12-30T14:21:18+07:00 · M0 · SCP-0059 · B02 lulus, B03 menunggu OP-01
 
 [Hasil pemeriksaan](../scope/index/SCP-0059/development-report.md) mencatat pembekuan oleh AI-01 untuk eksplorasi. Halaman petunjuk siap dengan nol percobaan saat diperiksa. Hanya OP-01 memulai pengukuran sebelum paparan prototipe. Setelah empat percobaan, QA AI menilai secara privat. Tahan M0b sampai keputusan dan seluruh gerbang terpenuhi. T29 tetap memerlukan pengesahan QA manusia independen dan pasangan baru.
+
+### 2026-12-30T14:49:47+07:00 · M0 · SCP-0059 · B03 · terhambat
+
+- Hasil dan bukti — [Rekonsiliasi B03](../scope/index/SCP-0059/development-report.md) mempertahankan AC-1 dan AC-2. AC-3 masih terbuka.
+- Pemeriksaan — Pada `a9346a2`, paket lulus pemeriksaan integritas. QA AI terpisah mengonfirmasi register tidak ditemukan pada instans lab dan seluruh penghitung lokal nol.
+- Keputusan dan hambatan — Tahan penilaian, M0b dan pengulangan. Koordinator menelusuri bukti di lingkungan asal bersama OP-01 tanpa mengumpulkan jawaban di percakapan.
+- Waktu — Rencana 1 HO. Durasi kerja peserta dan waktu tunggu belum terverifikasi.
+- Berikutnya — SCP-0059 B03 memerlukan register asli yang cocok dengan paket beku. Bila bukti tidak dapat dipulihkan, QA menentukan tindak lanjut sesuai [protokol](../engineering/scp-0059-b02.md).
